@@ -1,0 +1,85 @@
+package com.runetamer.battle;
+
+import com.runetamer.data.MoveRegistry;
+import com.runetamer.data.SpeciesRegistry;
+import com.runetamer.model.MonsterInstance;
+import com.runetamer.model.MonsterSpecies;
+import com.runetamer.model.Move;
+import com.runetamer.model.MoveSlot;
+import com.runetamer.model.Nature;
+import com.runetamer.model.PassiveAbility;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+
+public final class MonsterFactory
+{
+	private static final Random RNG = new Random();
+
+	private MonsterFactory()
+	{
+	}
+
+	public static MonsterInstance createWild(String speciesId, int level, boolean allowShiny, boolean allowElite, int shinyOdds, int eliteOdds)
+	{
+		boolean shiny = allowShiny && shinyOdds > 0 && RNG.nextInt(shinyOdds) == 0;
+		boolean elite = allowElite && eliteOdds > 0 && RNG.nextInt(eliteOdds) == 0;
+		return create(speciesId, level, shiny, elite);
+	}
+
+	public static MonsterInstance create(String speciesId, int level, boolean shiny, boolean elite)
+	{
+		MonsterSpecies species = SpeciesRegistry.get(speciesId);
+		if (species == null)
+		{
+			species = SpeciesRegistry.get("goblin");
+		}
+
+		int[] ivs = new int[6];
+		for (int i = 0; i < 6; i++)
+		{
+			ivs[i] = RNG.nextInt(16); // 0-15 Potential/IVs
+		}
+		if (elite)
+		{
+			for (int i = 0; i < 6; i++)
+			{
+				ivs[i] = Math.max(ivs[i], 10);
+			}
+		}
+
+		List<PassiveAbility> abilities = species.getPossibleAbilities();
+		PassiveAbility ability = abilities.get(RNG.nextInt(abilities.size()));
+		Nature nature = Nature.random(RNG);
+
+		List<MoveSlot> moves = buildStartingMoves(species, level);
+		MonsterInstance instance = new MonsterInstance(species.getId(), level, shiny, elite, nature, ability, ivs, moves);
+		instance.healFull(species);
+		return instance;
+	}
+
+	public static List<MoveSlot> buildStartingMoves(MonsterSpecies species, int level)
+	{
+		List<String> eligible = new ArrayList<>();
+		for (Map.Entry<Integer, String> entry : species.getLearnset().entrySet())
+		{
+			if (entry.getKey() <= level)
+			{
+				eligible.add(entry.getValue());
+			}
+		}
+		if (eligible.isEmpty())
+		{
+			eligible.add("slash");
+		}
+		int start = Math.max(0, eligible.size() - 4);
+		List<MoveSlot> slots = new ArrayList<>();
+		for (int i = start; i < eligible.size(); i++)
+		{
+			Move move = MoveRegistry.get(eligible.get(i));
+			slots.add(new MoveSlot(move.getId(), move.getMaxPp()));
+		}
+		return slots;
+	}
+}

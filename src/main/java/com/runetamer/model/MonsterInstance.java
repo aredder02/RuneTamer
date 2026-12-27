@@ -1,0 +1,328 @@
+package com.runetamer.model;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+public class MonsterInstance
+{
+	private String uid;
+	private String speciesId;
+	private String nickname;
+	private int level;
+	private int xp;
+	private boolean shiny;
+	private boolean elite;
+	private Nature nature;
+	private PassiveAbility ability;
+	private int[] ivs = new int[6]; // 0-15
+	private int[] evs = new int[6]; // 0-100
+	private int currentHp;
+	private StatusCondition status = StatusCondition.NONE;
+	private List<MoveSlot> moves = new ArrayList<>();
+	private String heldItemId;
+	private transient boolean vengeanceUsed;
+	private transient String lastMoveUsedId;
+
+	public MonsterInstance()
+	{
+	}
+
+	public MonsterInstance(
+		String speciesId,
+		int level,
+		boolean shiny,
+		boolean elite,
+		Nature nature,
+		PassiveAbility ability,
+		int[] ivs,
+		List<MoveSlot> moves)
+	{
+		this.uid = UUID.randomUUID().toString();
+		this.speciesId = speciesId;
+		this.level = Math.max(1, Math.min(99, level));
+		this.xp = xpForLevel(this.level);
+		this.shiny = shiny;
+		this.elite = elite;
+		this.nature = nature == null ? Nature.BALANCED : nature;
+		this.ability = ability == null ? PassiveAbility.PROTECT_MELEE : ability;
+		if (ivs != null && ivs.length == 6)
+		{
+			for (int i = 0; i < 6; i++)
+			{
+				this.ivs[i] = Math.max(0, Math.min(15, ivs[i]));
+			}
+		}
+		this.moves = moves == null ? new ArrayList<>() : new ArrayList<>(moves);
+		this.status = StatusCondition.NONE;
+	}
+
+	/**
+	 * Exact HP Formula from RuneTamer GDD:
+	 * HP = floor(((2 * Base + IV + EV) * Level) / 100) + Level + 10
+	 */
+	public int getMaxHp(MonsterSpecies species)
+	{
+		int base = species.getBaseHp();
+		int iv = ivs[StatType.HP.ordinal()];
+		int ev = evs[StatType.HP.ordinal()];
+		int eliteBonus = elite ? 10 : 0;
+		return (int) Math.floor(((2.0 * (base + eliteBonus) + iv + ev) * level) / 100.0) + level + 10;
+	}
+
+	/**
+	 * Exact Other Stat Formula from RuneTamer GDD:
+	 * Stat = floor((floor(((2 * Base + IV + EV) * Level) / 100) + 5) * NatureModifier)
+	 */
+	public int getStat(MonsterSpecies species, StatType stat)
+	{
+		if (stat == StatType.HP)
+		{
+			return getMaxHp(species);
+		}
+		int base = species.getBaseStat(stat);
+		int iv = ivs[stat.ordinal()];
+		int ev = evs[stat.ordinal()];
+		int eliteBonus = elite ? 10 : 0;
+		double inner = Math.floor(((2.0 * (base + eliteBonus) + iv + ev) * level) / 100.0) + 5.0;
+		double mod = nature == null ? 1.0 : nature.getModifier(stat);
+		return Math.max(1, (int) Math.floor(inner * mod));
+	}
+
+	public void addEv(StatType stat, int amount)
+	{
+		int idx = stat.ordinal();
+		evs[idx] = Math.max(0, Math.min(100, evs[idx] + amount));
+	}
+
+	public void healFull(MonsterSpecies species)
+	{
+		this.currentHp = getMaxHp(species);
+		this.status = StatusCondition.NONE;
+		this.vengeanceUsed = false;
+		if (moves != null)
+		{
+			for (MoveSlot slot : moves)
+			{
+				slot.restore();
+			}
+		}
+	}
+
+	public boolean isFainted()
+	{
+		return currentHp <= 0;
+	}
+
+	public String getDisplayName(MonsterSpecies species)
+	{
+		String base = (nickname != null && !nickname.isEmpty()) ? nickname : species.getName();
+		StringBuilder sb = new StringBuilder();
+		if (shiny)
+		{
+			sb.append("★ ");
+		}
+		if (elite)
+		{
+			sb.append("[Elite] ");
+		}
+		sb.append(base);
+		return sb.toString();
+	}
+
+	public static int xpForLevel(int level)
+	{
+		return level * level * level;
+	}
+
+	public int getXpToNextLevel()
+	{
+		if (level >= 99)
+		{
+			return 0;
+		}
+		return Math.max(0, xpForLevel(level + 1) - xp);
+	}
+
+	public int getXpIntoCurrentLevel()
+	{
+		if (level >= 99)
+		{
+			return 1;
+		}
+		return Math.max(0, xp - xpForLevel(level));
+	}
+
+	public int getXpNeededForCurrentLevel()
+	{
+		if (level >= 99)
+		{
+			return 1;
+		}
+		return Math.max(1, xpForLevel(level + 1) - xpForLevel(level));
+	}
+
+	public int getXpProgressPercent()
+	{
+		if (level >= 99)
+		{
+			return 100;
+		}
+		return Math.max(0, Math.min(100, (int) Math.round((getXpIntoCurrentLevel() * 100.0) / getXpNeededForCurrentLevel())));
+	}
+
+	public String getUid()
+	{
+		return uid;
+	}
+
+	public String getSpeciesId()
+	{
+		return speciesId;
+	}
+
+	public void setSpeciesId(String speciesId)
+	{
+		this.speciesId = speciesId;
+	}
+
+	public String getNickname()
+	{
+		return nickname;
+	}
+
+	public void setNickname(String nickname)
+	{
+		this.nickname = nickname;
+	}
+
+	public int getLevel()
+	{
+		return level;
+	}
+
+	public void setLevel(int level)
+	{
+		this.level = Math.max(1, Math.min(99, level));
+	}
+
+	public int getXp()
+	{
+		return xp;
+	}
+
+	public void setXp(int xp)
+	{
+		this.xp = Math.max(0, xp);
+	}
+
+	public boolean isShiny()
+	{
+		return shiny;
+	}
+
+	public void setShiny(boolean shiny)
+	{
+		this.shiny = shiny;
+	}
+
+	public boolean isElite()
+	{
+		return elite;
+	}
+
+	public void setElite(boolean elite)
+	{
+		this.elite = elite;
+	}
+
+	public Nature getNature()
+	{
+		return nature;
+	}
+
+	public void setNature(Nature nature)
+	{
+		this.nature = nature;
+	}
+
+	public PassiveAbility getAbility()
+	{
+		return ability;
+	}
+
+	public void setAbility(PassiveAbility ability)
+	{
+		this.ability = ability;
+	}
+
+	public int[] getIvs()
+	{
+		return ivs;
+	}
+
+	public int[] getEvs()
+	{
+		return evs;
+	}
+
+	public int getCurrentHp()
+	{
+		return currentHp;
+	}
+
+	public void setCurrentHp(int currentHp)
+	{
+		this.currentHp = Math.max(0, currentHp);
+	}
+
+	public StatusCondition getStatus()
+	{
+		return status == null ? StatusCondition.NONE : status;
+	}
+
+	public void setStatus(StatusCondition status)
+	{
+		this.status = status == null ? StatusCondition.NONE : status;
+	}
+
+	public List<MoveSlot> getMoves()
+	{
+		return moves;
+	}
+
+	public void setMoves(List<MoveSlot> moves)
+	{
+		this.moves = moves;
+	}
+
+	public String getHeldItemId()
+	{
+		return heldItemId;
+	}
+
+	public void setHeldItemId(String heldItemId)
+	{
+		this.heldItemId = heldItemId;
+	}
+
+	public boolean isVengeanceUsed()
+	{
+		return vengeanceUsed;
+	}
+
+	public void setVengeanceUsed(boolean vengeanceUsed)
+	{
+		this.vengeanceUsed = vengeanceUsed;
+	}
+
+	public String getLastMoveUsedId()
+	{
+		return lastMoveUsedId;
+	}
+
+	public void setLastMoveUsedId(String lastMoveUsedId)
+	{
+		this.lastMoveUsedId = lastMoveUsedId;
+	}
+}
