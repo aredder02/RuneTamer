@@ -88,6 +88,9 @@ public final class ItemRegistry
 		scroll("scroll_quick_attack", 500, 0);
 		scroll("scroll_poison_sting", 500, 1);
 		scroll("scroll_ice_shard", 600, 1);
+		scroll("scroll_shield_bash", 650, 1);
+		scroll("tome_arcane_pulse", 650, 1);
+		scroll("scroll_war_cry", 700, 2);
 		scroll("scroll_shadow_strike", 650, 2);
 		scroll("scroll_gust_wing", 700, 2);
 		scroll("scroll_rock_smash", 700, 3);
@@ -95,24 +98,32 @@ public final class ItemRegistry
 		scroll("scroll_entangle", 750, 3);
 		scroll("scroll_flame_claw", 750, 4);
 		scroll("scroll_confuse_hex", 900, 4);
+		scroll("scroll_tailwind", 900, 4);
+		scroll("scroll_stone_skin", 950, 5);
 		scroll("scroll_whip_lash", 950, 5);
 		scroll("scroll_demonic_claw", 1000, 6);
+		scroll("scroll_sharpen", 1200, 6);
+		scroll("tome_calm_mind", 1200, 7);
 		scroll("tome_death_bolt", 1000, 6);
 		scroll("tome_blood_burst", 1000, 6);
 		scroll("tome_wind_wave", 1100, 7);
 		scroll("tome_fire_wave", 1100, 7);
 		scroll("tome_toxic_blow", 1100, 7);
 		scroll("tome_psychic_bolt", 1100, 7);
+		scroll("scroll_talon_dive", 1200, 8);
+		scroll("tome_soul_drain", 1300, 8);
 		scroll("scroll_crush_slam", 1300, 9);
+		scroll("tome_spirit_beam", 1300, 9);
+		scroll("tome_dark_bargain", 1600, 11);
 		scroll("scroll_granite_maul", 1500, 11);
+		scroll("scroll_reckless_charge", 1900, 14);
 		scroll("tome_tidal_surge", 1800, 13);
 		scroll("tome_earth_surge", 1800, 13);
 		scroll("tome_shadow_barrage", 2000, 15);
 		scroll("tome_wild_rift", 2200, 17);
 		scroll("tome_blood_barrage", 2200, 17);
 
-		// Special & Elite Drops
-		reg(new ItemDefinition("mythic_lure", "Boss Totem", ItemDefinition.Category.SPECIAL, 0, 0, false, false, null, "Rare boss drop (1/250). Summons Zulrah, Vorkath, or TzTok-Jad.", 0));
+		// Elite drops
 		reg(new ItemDefinition("gilded_shard", "Gilded Shard", ItemDefinition.Category.ELITE_DROP, 0, 0, false, false, null, "Dropped by every elite you defeat. Triggers Hidden Evolutions.", 0));
 		reg(new ItemDefinition("elite_relic", "Elite Relic", ItemDefinition.Category.ELITE_DROP, 0, 0, false, false, null, "Prestigious trophy dropped by Elite monsters.", 0));
 
@@ -199,7 +210,7 @@ public final class ItemRegistry
 	{
 		Move move = MoveRegistry.get(id.substring(id.indexOf('_') + 1));
 		String prefix = id.startsWith("tome_") ? "Tome: " : "Scroll: ";
-		String power = move.getCategory() == MoveCategory.STATUS ? "Status" : move.getPower() + " Power";
+		String power = move.getCategory() == MoveCategory.STATUS ? move.describeEffects() : move.getPower() + " Power";
 		reg(new ItemDefinition(id, prefix + move.getName(), ItemDefinition.Category.TEACHABLE_SCROLL, price, 0, false, false,
 			move.getId(), "Teaches " + move.getName() + " (" + move.getType().getDisplayName() + ", " + power + ").", badges));
 	}

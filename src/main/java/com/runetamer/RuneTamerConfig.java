@@ -52,9 +52,19 @@ public interface RuneTamerConfig extends Config
 	@ConfigItem(
 		keyName = "chatNotifications",
 		name = "Chat Notifications",
-		description = "Show RuneTamer chat notifications for banked encounters, roaming spawns, Boss Totems, and rare balls."
+		description = "Show RuneTamer chat notifications for banked encounters, roaming spawns, and rare balls."
 	)
 	default boolean chatNotifications()
+	{
+		return true;
+	}
+
+	@ConfigItem(
+		keyName = "evolutionSound",
+		name = "Evolution Sound",
+		description = "Play a sound when a monster evolves. Battle sounds have their own button in the battle window."
+	)
+	default boolean evolutionSound()
 	{
 		return true;
 	}

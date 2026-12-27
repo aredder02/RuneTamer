@@ -1,0 +1,46 @@
+# id	name	type	P=physical M=magic S=status	power	accuracy	PP	flags (C=high crit, +=strikes first, D=heals half the damage)	status	status chance	stat changes as who:stat:stages:chance	description
+shield_bash	Shield Bash	NORMAL	P	60	100	20				foe:DEF:-1:30	Slams the foe's guard open.
+reckless_charge	Reckless Charge	NORMAL	P	110	90	8				self:DEF:-1:100	An all-out charge that leaves the user exposed.
+arcane_pulse	Arcane Pulse	NORMAL	M	60	100	20					A plain pulse of raw essence.
+spirit_beam	Spirit Beam	NORMAL	M	85	95	12				foe:MAG_DEF:-1:20	A beam that wears down magical wards.
+sharpen	Sharpen	NORMAL	S	0	100	15				self:ATK:2:100	Whets blades, claws or teeth.
+war_cry	War Cry	NORMAL	S	0	100	20				foe:ATK:-1:100,foe:MAG_ATK:-1:100	A cry that shakes the foe's resolve.
+talon_dive	Talon Dive	AIR	P	85	95	12	C				Dives from high above, talons first.
+air_slash	Air Slash	AIR	P	65	100	20	+				A cut as quick as the wind.
+cyclone_burst	Cyclone Burst	AIR	M	65	100	18				foe:SPEED:-1:30	A whirling gust that slows the foe.
+tailwind	Tailwind	AIR	S	0	100	15				self:SPEED:2:100	Calls a wind that speeds up the user.
+feather_dance	Feather Dance	AIR	S	0	100	15				foe:ATK:-2:100	Distracting feathers sap the foe's Attack.
+aqua_fang	Aqua Fang	WATER	P	65	100	20				foe:DEF:-1:20	Bites with the force of the tide.
+riptide	Riptide	WATER	P	90	90	10				foe:SPEED:-1:20	Drags the foe under.
+frost_wave	Frost Wave	WATER	M	60	100	18				foe:SPEED:-1:40	Cold water that numbs the limbs.
+ice_armour	Ice Armour	WATER	S	0	100	15				self:DEF:1:100,self:MAG_DEF:1:100	Covers the user in a shell of ice.
+boulder_crush	Boulder Crush	EARTH	P	105	85	8				self:SPEED:-1:100	Drops a huge boulder. Tiring for the user.
+mud_blast	Mud Blast	EARTH	M	55	100	20				foe:SPEED:-1:50	Sticky mud that bogs the foe down.
+fossil_shard	Fossil Shard	EARTH	M	75	95	14	C				Sharp shards of ancient bone and stone.
+stone_skin	Stone Skin	EARTH	S	0	100	15				self:DEF:2:100	Hardens the user's hide to stone.
+lava_fist	Lava Fist	FIRE	P	90	90	10		BURN	20		A punch wrapped in molten rock.
+scorched_armour	Scorched Armour	FIRE	M	65	100	16				foe:DEF:-1:30	Heat that softens the foe's armour.
+kindle	Kindle	FIRE	S	0	100	15				self:MAG_ATK:1:100,self:SPEED:1:100	Fans the fire within.
+thorn_barrage	Thorn Barrage	NATURE	P	80	95	14	C				A volley of long thorns.
+leech_seed	Leech Seed	NATURE	M	60	100	15	D				Roots drink the foe's strength.
+spore_cloud	Spore Cloud	NATURE	S	0	90	15		POISON	100		Spreads poisonous spores.
+barkskin	Barkskin	NATURE	S	0	100	15				self:DEF:1:100,self:MAG_DEF:1:100	Grows a coat of tough bark.
+mental_jab	Mental Jab	MIND	P	50	100	25	+				A strike that lands before the foe sees it.
+brain_smash	Brain Smash	MIND	P	80	95	14				foe:MAG_DEF:-1:20	A blow guided by willpower alone.
+mind_crush	Mind Crush	MIND	P	100	85	8		STUN	15		Crushes the foe with sheer force of will.
+calm_mind	Calm Mind	MIND	S	0	100	15				self:MAG_ATK:1:100,self:MAG_DEF:1:100	Clears the mind of everything but the fight.
+psychic_scream	Psychic Scream	MIND	S	0	95	15				foe:MAG_DEF:-2:100	A silent scream that breaks concentration.
+chaos_slam	Chaos Slam	CHAOS	P	100	85	8	C				A wild swing that may land anywhere.
+unravel	Unravel	CHAOS	M	75	95	14				foe:DEF:-1:20,foe:MAG_DEF:-1:20	Pulls at the threads of the foe's defences.
+frenzy	Frenzy	CHAOS	S	0	100	15				self:ATK:1:100,self:SPEED:1:100	Works the user into a frenzy.
+unnerve	Unnerve	CHAOS	S	0	100	20				foe:SPEED:-2:100	Whispers that make the foe hesitate.
+bone_crush	Bone Crush	DEATH	P	70	100	16				foe:DEF:-1:20	Snaps bones like twigs.
+reaper_scythe	Reaper Scythe	DEATH	P	95	90	8	C				A sweep of the reaper's scythe.
+soul_drain	Soul Drain	DEATH	M	70	95	12	D				Tears away a piece of the foe's soul.
+grave_chill	Grave Chill	DEATH	S	0	100	15				foe:ATK:-1:100,foe:SPEED:-1:100	The cold of the grave slows the blood.
+dark_bargain	Dark Bargain	DEATH	S	0	100	10				self:MAG_ATK:2:100,self:DEF:-1:100	Trades safety for dark power.
+vampyre_kiss	Vampyre Kiss	BLOOD	P	65	100	14	D				Drinks deep to mend its wounds.
+crimson_rend	Crimson Rend	BLOOD	P	90	90	10	C				Tears open old wounds.
+blood_boil	Blood Boil	BLOOD	M	60	100	18		BURN	15		Brings the foe's blood to a boil.
+blood_rage	Blood Rage	BLOOD	S	0	100	10				self:ATK:2:100,self:DEF:-1:100	Rages without a thought for its own safety.
+blood_curse	Blood Curse	BLOOD	S	0	95	15				foe:DEF:-1:100,foe:MAG_DEF:-1:100	A curse that thins the skin.

@@ -9,6 +9,7 @@ import com.runetamer.data.ShopRegistry;
 import com.runetamer.data.ShopRegistry.ShopStock;
 import com.runetamer.data.SpeciesRegistry;
 import com.runetamer.model.BallTier;
+import com.runetamer.model.GameSound;
 import com.runetamer.model.MonsterSpecies;
 import com.runetamer.model.TrainerData;
 import com.runetamer.service.GameStateManager;
@@ -58,7 +59,6 @@ import net.runelite.api.events.WidgetClosed;
 import net.runelite.api.events.WidgetLoaded;
 import net.runelite.api.gameval.InterfaceID;
 import net.runelite.api.gameval.InventoryID;
-import net.runelite.api.gameval.SoundEffectID;
 import net.runelite.client.callback.ClientThread;
 import net.runelite.client.config.ConfigManager;
 import net.runelite.client.eventbus.Subscribe;
@@ -80,7 +80,6 @@ public class RuneTamerPlugin extends Plugin
 {
 	/** Shopkeepers often stand behind a counter, so this is slightly more than one tile. */
 	private static final int MAX_INTERACT_DISTANCE = 3;
-	private static final int BOSS_TOTEM_DENOMINATOR = 250;
 	private static final int ROAMING_SPAWN_DENOMINATOR = 100;
 	private static final int BOSS_TOKEN_DENOMINATOR = 5;
 	/** Raid bosses can die once per phase, so later deaths within 5 minutes count as the same kill. */
@@ -128,14 +127,15 @@ public class RuneTamerPlugin extends Plugin
 
 		SwingUtilities.invokeLater(() ->
 		{
-			battleWindow = new BattleWindow(gameState, spriteService, this::playHitSound);
+			battleWindow = new BattleWindow(gameState, spriteService, this::playSound);
 			panel = new RuneTamerPanel(
 				gameState,
 				battleWindow,
 				spriteService,
 				() -> Math.max(1, config.shinyOdds()),
 				() -> Math.max(1, config.eliteOdds()),
-				config::healAnywhere
+				config::healAnywhere,
+				this::playSound
 			);
 			navButton = NavigationButton.builder()
 				.tooltip("RuneTamer")
@@ -241,15 +241,19 @@ public class RuneTamerPlugin extends Plugin
 	}
 
 	/**
-	 * Plays the battle hit sound, even if the game's own sound effects are muted, as battles have their own toggle.
+	 * Plays a sound, even if the game's own sound effects are muted, as battles and evolutions have their own toggles.
 	 */
-	private void playHitSound()
+	private void playSound(GameSound sound)
 	{
+		if (sound.isEvolution() && !config.evolutionSound())
+		{
+			return;
+		}
 		clientThread.invoke(() ->
 		{
 			if (client.getGameState() == GameState.LOGGED_IN)
 			{
-				client.playSoundEffect(SoundEffectID.UNARMED_PUNCH, SoundEffectVolume.MEDIUM_LOW);
+				client.playSoundEffect(sound.getSoundId(), SoundEffectVolume.MEDIUM_LOW);
 			}
 		});
 	}
@@ -617,19 +621,6 @@ public class RuneTamerPlugin extends Plugin
 				bossesAwaitingLoot.add(matched.getId());
 			}
 			creditKill(matched, actor.getCombatLevel());
-		}
-
-		// Rare Boss Totem roll on high-tier bosses (1/250)
-		if (SpeciesRegistry.isTotemBoss(npcName) && rng.nextInt(BOSS_TOTEM_DENOMINATOR) == 0)
-		{
-			gameState.getSave().addItem("mythic_lure", 1);
-			gameState.save();
-			gameState.notifyListeners();
-			if (config.chatNotifications())
-			{
-				client.addChatMessage(ChatMessageType.GAMEMESSAGE, "",
-					"<col=ff55ff>RuneTamer:</col> A Boss Totem dropped from " + npcName + "!", null);
-			}
 		}
 
 		// Rare roaming encounter spawn across Gielinor

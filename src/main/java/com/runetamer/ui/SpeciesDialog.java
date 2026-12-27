@@ -1,13 +1,15 @@
 package com.runetamer.ui;
 
+import com.runetamer.battle.BattleEngine;
 import com.runetamer.data.MoveRegistry;
+import com.runetamer.data.SpeciesRegistry;
 import com.runetamer.model.MonsterSpecies;
 import com.runetamer.model.Move;
 import com.runetamer.model.MoveCategory;
+import com.runetamer.model.PassiveAbility;
 import com.runetamer.model.PlayerSave;
 import com.runetamer.model.RuneType;
 import com.runetamer.model.StatType;
-import com.runetamer.model.StatusCondition;
 import com.runetamer.service.SpriteService;
 import java.awt.BorderLayout;
 import java.awt.Color;
@@ -38,7 +40,7 @@ class SpeciesDialog extends JDialog
 	private static final Color ACCENT_GOLD = new Color(235, 185, 65);
 	private static final Color TEXT_LIGHT = new Color(238, 238, 238);
 	private static final String[] COLUMNS = {"Lv", "Move", "Type", "Kind", "Power", "Acc", "PP", "Effect"};
-	private static final int[] COLUMN_WIDTHS = {34, 150, 60, 66, 48, 48, 34, 170};
+	private static final int[] COLUMN_WIDTHS = {34, 150, 60, 66, 48, 48, 34, 230};
 
 	SpeciesDialog(Component parent, PlayerSave save, SpriteService spriteService, MonsterSpecies species, boolean shiny)
 	{
@@ -46,11 +48,14 @@ class SpeciesDialog extends JDialog
 		setAlwaysOnTop(true);
 		setDefaultCloseOperation(DISPOSE_ON_CLOSE);
 
-		JLabel header = new JLabel("<html><body style='width:380px'><b>#" + species.getDexNumber() + " " + species.getName() + "</b> &nbsp; "
+		JLabel header = new JLabel("<html><body style='width:430px'><b>#" + species.getDexNumber() + " " + species.getName() + "</b> &nbsp; "
 			+ RuneType.formatColoredTypes(species.getPrimaryType(), species.getSecondaryType())
 			+ "<br>" + species.getDescription()
 			+ "<br>" + formatStats(species)
-			+ "<br>" + EvolutionText.format(species, save) + "</body></html>");
+			+ "<br>Defeating it trains <b>" + SpeciesRegistry.getEvStat(species).getDisplayName() + "</b> (+" + BattleEngine.EV_GAIN
+			+ " EVs, +" + BattleEngine.ELITE_EV_GAIN + " from an elite)"
+			+ "<br>" + EvolutionText.format(species, save)
+			+ "<br>" + formatAbilities(species) + "</body></html>");
 		header.setForeground(TEXT_LIGHT);
 		header.setFont(header.getFont().deriveFont(Font.PLAIN, 14f));
 		header.setIconTextGap(12);
@@ -60,7 +65,7 @@ class SpeciesDialog extends JDialog
 		JScrollPane scroll = new JScrollPane(table);
 		scroll.getViewport().setBackground(BG_CARD);
 		scroll.setBorder(BorderFactory.createLineBorder(new Color(65, 65, 65)));
-		scroll.setPreferredSize(new Dimension(620, 24 * (table.getRowCount() + 1) + 8));
+		scroll.setPreferredSize(new Dimension(680, 24 * (table.getRowCount() + 1) + 8));
 
 		JPanel root = new JPanel(new BorderLayout(0, 10));
 		root.setBackground(BG_DARK);
@@ -95,7 +100,7 @@ class SpeciesDialog extends JDialog
 				move.getCategory() == MoveCategory.STATUS ? "-" : move.getPower(),
 				move.getAccuracy() + "%",
 				move.getMaxPp(),
-				formatEffect(move)
+				move.describeEffects().isEmpty() ? "-" : move.describeEffects()
 			});
 		}
 
@@ -129,22 +134,20 @@ class SpeciesDialog extends JDialog
 		return table;
 	}
 
-	private static String formatEffect(Move move)
+	/**
+	 * The family of a species, and the abilities it can have. Each monster has one of them.
+	 */
+	private static String formatAbilities(MonsterSpecies species)
 	{
-		StringJoiner effects = new StringJoiner(", ");
-		if (move.getInflictsStatus() != StatusCondition.NONE)
+		String family = SpeciesRegistry.getFamily(species.getId());
+		StringJoiner lines = new StringJoiner("<br>");
+		lines.add((family == null ? "" : "Family: <b>" + family + "</b> &bull; ")
+			+ (species.getPossibleAbilities().size() == 1 ? "Ability:" : "Has one of these abilities:"));
+		for (PassiveAbility ability : species.getPossibleAbilities())
 		{
-			effects.add(move.getStatusChance() + "% " + move.getInflictsStatus().getDisplayName());
+			lines.add("&bull; <font color='#EBB941'>" + ability.getDisplayName() + "</font>: " + ability.getDescription());
 		}
-		if (move.isHighCrit())
-		{
-			effects.add("High crit");
-		}
-		if (move.getPriority() > 0)
-		{
-			effects.add("Strikes first");
-		}
-		return effects.length() == 0 ? "-" : effects.toString();
+		return lines.toString();
 	}
 
 	private static String formatStats(MonsterSpecies species)

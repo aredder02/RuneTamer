@@ -5,6 +5,7 @@ import com.runetamer.data.ItemRegistry;
 import com.runetamer.data.MoveRegistry;
 import com.runetamer.data.SpeciesRegistry;
 import com.runetamer.model.EvolutionEvent;
+import com.runetamer.model.GameSound;
 import com.runetamer.model.ItemDefinition;
 import com.runetamer.model.MonsterInstance;
 import com.runetamer.model.MonsterSpecies;
@@ -25,6 +26,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.Consumer;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
@@ -46,13 +48,17 @@ public class MonsterInspectDialog extends JDialog
 	private static final Color TEXT_LIGHT = new Color(238, 238, 238);
 	private static final Color TEXT_MUTED = new Color(180, 180, 180);
 
+	private final Consumer<GameSound> soundPlayer;
+
 	public MonsterInspectDialog(
 		Component parent,
 		GameStateManager gameState,
 		SpriteService spriteService,
+		Consumer<GameSound> soundPlayer,
 		int partyIndex)
 	{
 		super();
+		this.soundPlayer = soundPlayer;
 		setModal(false);
 		setAlwaysOnTop(true);
 		setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
@@ -96,7 +102,7 @@ public class MonsterInspectDialog extends JDialog
 		hInfo.setLayout(new BoxLayout(hInfo, BoxLayout.Y_AXIS));
 		hInfo.setOpaque(false);
 
-		JLabel name = new JLabel(mon.getDisplayName(sp) + "  (Lv." + mon.getLevel() + ")");
+		JLabel name = new JLabel(formatName(mon, sp));
 		name.setForeground(ACCENT_GOLD);
 		name.setFont(name.getFont().deriveFont(Font.BOLD, 16f));
 
@@ -205,13 +211,12 @@ public class MonsterInspectDialog extends JDialog
 			Move mv = MoveRegistry.get(slot.getMoveId());
 			JLabel mvLabel = label(
 				"<html><body style='width:255px'>" + mv.getType().getColoredHtml() + " &mdash; <b>" + mv.getName() + "</b>  ("
-					+ mv.getCategory().getDisplayName() + ", Pwr " + mv.getPower()
+					+ mv.getCategory().getDisplayName() + ", " + mv.describePower()
 					+ ", Acc " + mv.getAccuracy() + "%, PP " + slot.getCurrentPp() + "/" + slot.getMaxPp() + ")</body></html>",
 				TEXT_LIGHT, 16f, Font.PLAIN
 			);
 			String tip = mv.getDescription()
-				+ (mv.getPriority() > 0 ? " [Priority +" + mv.getPriority() + "]" : "")
-				+ (mv.isHighCrit() ? " [High Crit 1/4]" : "")
+				+ (mv.describeEffects().isEmpty() ? "" : " [" + mv.describeEffects() + "]")
 				+ (mv.isContact() ? " [Contact]" : "");
 			mvLabel.setToolTipText(tip);
 			movesCard.add(mvLabel);
@@ -258,6 +263,21 @@ public class MonsterInspectDialog extends JDialog
 			});
 			footer.add(leadBtn);
 		}
+		JButton renameBtn = new JButton("Rename");
+		renameBtn.setFocusable(false);
+		renameBtn.setToolTipText("Give it a nickname of up to " + GameStateManager.MAX_NAME_LENGTH + " characters.");
+		renameBtn.addActionListener(e ->
+		{
+			Object chosen = JOptionPane.showInputDialog(this, "New name (leave empty to use " + sp.getName() + "):", "Rename",
+				JOptionPane.PLAIN_MESSAGE, null, null, mon.getNickname() == null ? sp.getName() : mon.getNickname());
+			if (chosen != null)
+			{
+				gameState.rename(mon, sp.getName().equals(chosen) ? "" : (String) chosen);
+				setTitle("Inspect — " + mon.getDisplayName(sp));
+				name.setText(formatName(mon, sp));
+			}
+		});
+		footer.add(renameBtn);
 		JButton closeBtn = new JButton("Close");
 		closeBtn.setFocusable(false);
 		closeBtn.addActionListener(e -> dispose());
@@ -314,6 +334,11 @@ public class MonsterInspectDialog extends JDialog
 		return card;
 	}
 
+	private static String formatName(MonsterInstance mon, MonsterSpecies species)
+	{
+		return mon.getDisplayName(species) + "  (Lv." + mon.getLevel() + ")";
+	}
+
 	private static void updateStopButton(JButton button, MonsterInstance mon)
 	{
 		button.setText(mon.isEvolutionStopped() ? "Allow Evolving" : "Stop Evolving");
@@ -332,7 +357,7 @@ public class MonsterInspectDialog extends JDialog
 			return;
 		}
 		dispose();
-		EvolutionDialog.play(getParent(), spriteService, Collections.singletonList(evolution));
+		EvolutionDialog.play(getParent(), spriteService, soundPlayer, Collections.singletonList(evolution));
 	}
 
 	private void changeMove(GameStateManager gameState, MonsterInstance mon)
@@ -371,7 +396,7 @@ public class MonsterInspectDialog extends JDialog
 		{
 			Move move = moves.get(i);
 			names[i] = move.getName() + " (" + move.getType().getDisplayName() + ", " + move.getCategory().getDisplayName()
-				+ ", Pwr " + move.getPower() + ")";
+				+ ", " + move.describePower() + ")";
 		}
 		Object choice = JOptionPane.showInputDialog(this, question, "Change Moves", JOptionPane.PLAIN_MESSAGE, null, names, names[0]);
 		return choice == null ? -1 : Arrays.asList(names).indexOf(choice);

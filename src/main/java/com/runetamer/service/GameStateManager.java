@@ -26,6 +26,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.regex.Pattern;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import lombok.extern.slf4j.Slf4j;
@@ -39,6 +40,9 @@ public class GameStateManager
 {
 	private static final String CONFIG_GROUP = "runetamer";
 	private static final String SAVE_KEY = "playerSaveJson";
+	public static final int MAX_NAME_LENGTH = 16;
+	/** Names are shown in HTML labels, so only plain text is allowed in them. */
+	private static final Pattern UNSAFE_NAME_CHARACTERS = Pattern.compile("[^\\p{L}\\p{N} '._!?-]");
 
 	private final ConfigManager configManager;
 	private final Gson gson;
@@ -266,25 +270,6 @@ public class GameStateManager
 		return new BattleEngine(save, wild);
 	}
 
-	public BattleEngine startTotemEncounter(int shinyOdds)
-	{
-		if (!save.isStarterChosen() || !hasAlivePartyMember())
-		{
-			return null;
-		}
-		if (!save.consumeItem("mythic_lure"))
-		{
-			return null;
-		}
-		List<MonsterSpecies> bosses = SpeciesRegistry.getTotemBosses();
-		MonsterSpecies picked = bosses.get(rng.nextInt(bosses.size()));
-		int level = rollEncounterLevel(picked.getId(), 0);
-		MonsterInstance boss = MonsterFactory.createWild(picked.getId(), level, true, false, shinyOdds, 0);
-		save();
-		notifyListeners();
-		return new BattleEngine(save, boss);
-	}
-
 	public BattleEngine startTrainerBattle(String trainerId)
 	{
 		return startTrainerBattle(GymRegistry.get(trainerId));
@@ -427,6 +412,78 @@ public class GameStateManager
 		save();
 		notifyListeners();
 		return true;
+	}
+
+	/**
+	 * Sells balls to a shop. Returns the coins received.
+	 */
+	public int sellBall(BallTier tier, int amount)
+	{
+		int sold = 0;
+		while (sold < amount && save.consumeBall(tier))
+		{
+			sold++;
+		}
+		return receiveSale(sold * tier.getSellPrice());
+	}
+
+	/**
+	 * Sells bag items to a shop. Returns the coins received.
+	 */
+	public int sellItem(String itemId, int amount)
+	{
+		int sold = 0;
+		while (sold < amount && save.consumeItem(itemId))
+		{
+			sold++;
+		}
+		return receiveSale(sold * ItemRegistry.get(itemId).getSellPrice());
+	}
+
+	private int receiveSale(int coins)
+	{
+		save.addCoins(coins);
+		save();
+		notifyListeners();
+		return coins;
+	}
+
+	/**
+	 * Gives a monster a nickname. An empty name gives it back the name of its species.
+	 */
+	public void rename(MonsterInstance mon, String name)
+	{
+		String cleaned = UNSAFE_NAME_CHARACTERS.matcher(name).replaceAll("").trim();
+		String shortened = cleaned.substring(0, Math.min(MAX_NAME_LENGTH, cleaned.length())).trim();
+		mon.setNickname(shortened.isEmpty() ? null : shortened);
+		save();
+		notifyListeners();
+	}
+
+	/**
+	 * Moves the held item of a monster to another one, which gives its own in return.
+	 */
+	public void swapHeldItems(MonsterInstance from, MonsterInstance to)
+	{
+		String moved = from.getHeldItemId();
+		from.setHeldItemId(to.getHeldItemId());
+		to.setHeldItemId(moved);
+		save();
+		notifyListeners();
+	}
+
+	/**
+	 * Puts the held item of a monster in the bag.
+	 */
+	public void unequipHeldItem(MonsterInstance mon)
+	{
+		if (mon.getHeldItemId() != null)
+		{
+			save.addItem(mon.getHeldItemId(), 1);
+			mon.setHeldItemId(null);
+			save();
+			notifyListeners();
+		}
 	}
 
 	public boolean equipHeldItem(int partyIndex, String itemId)

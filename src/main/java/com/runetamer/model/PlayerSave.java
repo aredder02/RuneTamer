@@ -110,6 +110,7 @@ public class PlayerSave
 		{
 			items = new HashMap<>();
 		}
+		convertBossTotems();
 		if (badges == null)
 		{
 			badges = new ArrayList<>();
@@ -117,6 +118,23 @@ public class PlayerSave
 		if (eliteFourDefeated == null)
 		{
 			eliteFourDefeated = new ArrayList<>();
+		}
+	}
+
+	/**
+	 * Boss Totems no longer exist. Each one left in an older save becomes a banked encounter with a boss it could summon.
+	 */
+	private void convertBossTotems()
+	{
+		Integer totems = items.remove("mythic_lure");
+		if (totems == null)
+		{
+			return;
+		}
+		String[] bosses = {"zulrah", "vorkath", "tztok_jad"};
+		for (int i = 0; i < totems; i++)
+		{
+			addBankedEncounter(bosses[i % bosses.length], 1);
 		}
 	}
 

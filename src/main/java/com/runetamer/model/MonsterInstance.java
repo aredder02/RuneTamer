@@ -264,7 +264,7 @@ public class MonsterInstance
 
 	public PassiveAbility getAbility()
 	{
-		return ability;
+		return ability == null ? PassiveAbility.PROTECT_MELEE : ability;
 	}
 
 	public void setAbility(PassiveAbility ability)

@@ -28,22 +28,42 @@ enum GuideTopic
 			+ "<br><b>Held items:</b> armour, jewellery and other shops. The best ones only drop from wild elites, "
 			+ "and some only from elites of one type."
 			+ "<br><b>Gilded Shard:</b> every elite you defeat."
-			+ "<br><br>Right-click a shopkeeper to trade. More badges unlock better stock."),
+			+ "<br><br>Right-click a shopkeeper to trade. More badges unlock better stock. "
+			+ "Any shop also buys whatever is in your bag: open its Sell tab."),
+	HELD_ITEMS("Giving held items",
+		"Every monster in the Party tab has a slot with its held item. "
+			+ "Drag it onto another monster to hand the item over. If that one holds something too, they swap."
+			+ "<br><br>Click the slot to put the item in your bag or to pick another one from it."),
 	STATS("IVs, EVs and natures",
 		"<b>IVs</b> (0-15) are the talent a monster is born with. They never change, so catch several to find a good one. "
 			+ "Shinies have at least 10 in every stat."
-			+ "<br><br><b>EVs</b> (0-100) are training. The monster that is out when an enemy falls gains 2 in a random stat, "
-			+ "or 4 from an elite. At level 100 every EV point is worth one stat point."
+			+ "<br><br><b>EVs</b> (0-100) are training. The monster that is out when an enemy falls gains 2 in one stat, or 4 from an elite. "
+			+ "Which stat depends on the enemy: click it in the Runepedia to see what it trains. "
+			+ "At level 100 every EV point is worth one stat point."
 			+ "<br><br><b>Natures</b> raise one stat by 10% and lower another."
 			+ "<br><br>Click a monster in the Party tab to see its own."),
-	BATTLES("Battles and types",
-		"Moves deal 2x damage or half depending on the types, and 1.5x if the move has the same type as its user. "
-			+ "The faster monster goes first."
+	BATTLES("Battles",
+		"The faster monster goes first."
 			+ "<br><br>Physical moves use Attack against Defence, magic moves use Magic Attack against Magic Defence."
-			+ "<br><br>Using food or switching monsters costs your turn."),
+			+ "<br><br>Using food or switching monsters costs your turn."
+			+ "<br><br>Some moves and abilities raise or lower stats. The green and red labels under a monster show by how many stages. "
+			+ "One stage up is 1.5x and two are 2x, one down is 0.67x and two are 0.5x. "
+			+ "The changes are gone once the monster leaves the battle."),
+	TYPES("Types and damage",
+		"A move deals more or less damage depending on its type and the types of its target. "
+			+ "If the target has two types, multiply both: 2x and 2x make 4x, 2x and 0.5x make 1x."
+			+ "<br><br>A move of the same type as its user deals another 1.5x."
+			+ GuideText.typeChart()),
+	ABILITIES("Abilities and families",
+		"Every monster has one ability that works by itself, such as healing a little every turn. "
+			+ "Which one it gets is decided when you meet it."
+			+ "<br><br>Many monsters belong to a <b>family</b>, such as dragons, the undead or the bosses of a raid, "
+			+ "with abilities that no other family has."
+			+ "<br><br>Click a monster in the Runepedia to see its family and possible abilities."),
 	MOVES("Moves",
 		"Monsters learn moves as they level up and can know 4 at a time. "
 			+ "Click a monster in the Party tab and choose Change Moves to swap them."
+			+ "<br><br>Status moves deal no damage. They put the foe to sleep, for example, or raise your own stats."
 			+ "<br><br>Click a monster in the Runepedia to see everything it learns. "
 			+ "Every boss has a unique move that no other monster can learn."),
 	EVOLUTIONS("Evolutions",
@@ -56,18 +76,24 @@ enum GuideTopic
 	RARE("Shinies and elites",
 		"Any wild monster can be a <b>shiny</b>, with its own colour and better IVs."
 			+ "<br><br><b>Elites</b> are stronger and can't be caught, but they always drop a Gilded Shard, more coins and often a held item."),
-	ROAMING("Roamers and Boss Totems",
+	ROAMING("Roamers and bosses",
 		"Each kill has a 1/100 chance that a roaming Black Dragon, Chaos Elemental or Kraken appears in the Battle tab. "
 			+ "It stays until you fight it."
-			+ "<br><br>Zulrah, Vorkath and TzTok-Jad have a 1/250 chance to drop a <b>Boss Totem</b>, "
-			+ "which summons one of those three for you to catch."),
+			+ "<br><br>Every boss has a 1/5 chance to bank an encounter with itself when you defeat it."),
+	TRAINERS("Trainers around the world",
+		"Many ordinary people battle too. Right-click one and choose Challenge. "
+			+ "They pay coins, and you can fight them as often as you like. This can be turned off in the plugin settings."
+			+ "<br><br>" + GuideText.townsfolk()
+			+ "<br><br>Others with one of these words in their name battle as well."),
 	GYMS("Gyms and Elite Four",
 		"Right-click a leader in OSRS and choose Challenge. Slayer masters also ask for their usual OSRS levels."
 			+ "<br><br>Leaders have trained monsters with held items, use their best moves and heal. "
 			+ "Bring good IVs and EVs, held items of your own, food, and types that counter theirs."
 			+ "<br><br>The Elite Four have to be beaten in order. The Wise Old Man in Draynor Village comes last."),
-	PLACES("Healing and storage",
-		"Right-click an altar, priest, monk or nurse and choose RuneTamer Heal. "
+	PLACES("Shops, healing and storage",
+		"Right-click a shopkeeper and choose the RuneTamer shop option to trade."
+			+ "<br><br>Right-click an altar, priest, monk or nurse and choose RuneTamer Heal. "
+			+ "Any altar you can pray at works."
 			+ "<br><br>Right-click a bank and choose RuneTamer Storage to swap monsters. It closes when you walk away.");
 
 	private final String title;

@@ -1,107 +1,107 @@
-# species	move name	type	P=physical M=magic	power	accuracy	PP	flags (C=high crit, +=strikes first)	status	status chance	description
-hespori	Flower Burst	NATURE	M	95	95	5		STUN	20	Explosive pollen from its blooming flowers.
-chaos_elemental	Confusion Orb	CHAOS	M	105	90	5	C	STUN	30	Scrambles the foe's gear and senses.
-kraken	Whirlpool Grasp	WATER	M	105	95	5		STUN	20	Tentacles drag the foe beneath the cove.
-zulrah	Venom Clouds	NATURE	M	105	95	5		POISON	50	Fills the shrine with choking venom.
-vorkath	Acid Barrage	DEATH	M	110	90	5		POISON	40	Rapid dragonfire over a floor of acid.
-tztok_jad	Fight Cave Stomp	FIRE	P	115	90	5		STUN	20	Rears up and brings the cave down.
-great_olm	Crystal Burst	EARTH	M	115	90	5		STUN	25	Crystals erupt beneath the foe.
-verzik_vitur	Nylocas Bomb	BLOOD	M	115	90	5		POISON	30	Hurls a nylocas that bursts on impact.
-tumekens_warden	Core Detonation	MIND	M	115	90	5		BURN	25	Releases the energy stored in its core.
-ocellus	Dragonkin Laser	CHAOS	M	115	90	5		BURN	30	Stolen Dragonkin power in a single beam.
-ice_demon	Glacial Boulder	WATER	M	100	95	5		FREEZE	25	Lobs a boulder of solid ice.
-muttadile	Jaw Snap	EARTH	P	105	90	5	C		0	A leap from the water, jaws first.
-tekton	Anvil Hammer	EARTH	P	110	85	5		STUN	25	A blow fresh from the anvil.
-vanguard	Shifting Guard	EARTH	P	95	100	8	+		0	Burrows, swaps stance and strikes first.
-vasa_nistirio	Crystal Teleport	MIND	M	105	90	5		STUN	30	Warps the foe into a crystal blast.
-vespula	Portal Sting	NATURE	P	100	95	5		POISON	50	Venom drawn from the Abyssal portal.
-brutus	Raging Stampede	NORMAL	P	80	95	5		STUN	15	Lowers his horns and charges.
-salarin_the_twisted	Twisted Strike	MIND	M	85	95	5		STUN	20	Magic only the simplest spells can match.
-moss_guardian	Mossy Fist	EARTH	P	85	95	5		POISON	15	A heavy fist wrapped in living moss.
-ahrim_the_blighted	Blighted Aura	DEATH	M	90	95	5		STUN	25	Saps the foe's strength with dark magic.
-karil_the_tainted	Tainted Shot	DEATH	P	85	100	5	+		0	A bolt rack loosed before the foe can move.
-dharok_the_wretched	Wretched Strength	DEATH	P	110	80	5	C		0	All of Dharok's pain in one greataxe swing.
-guthan_the_infested	Infestation	DEATH	P	90	95	5		POISON	30	A spear thrust that festers.
-torag_the_corrupted	Corrupted Hammers	DEATH	P	90	95	5		STUN	25	Twin hammers that sap all energy.
-verac_the_defiled	Defiled Flail	DEATH	P	90	100	5	C		0	No armour or prayer stops this flail.
-obor	Giant's Club	EARTH	P	90	90	5		STUN	30	Knocks the foe across the lair.
-bryophyta	Growthling Swarm	NATURE	M	90	95	5		POISON	30	Calls her growthlings to swarm the foe.
-the_mimic	Candy Trap	MIND	M	90	95	5		SLEEP	20	Sweets that are far too good to be true.
-scurrius	Falling Debris	EARTH	M	90	95	5		STUN	20	Brings the sewer ceiling down.
-chaos_fanatic	WEUGH!	CHAOS	M	95	90	5		STUN	20	Unhinged shouting with exploding orbs.
-crazy_archaeologist	Rain of Knowledge	MIND	M	95	90	5		BURN	20	Buries the foe in exploding books.
-deranged_archaeologist	Learn to Read!	MIND	M	100	90	5		BURN	20	A whole library to the face.
-penance_queen	Egg Barrage	AIR	P	95	90	5		POISON	25	Launches a clutch of penance eggs.
-scorpia	Guardian's Sting	NATURE	P	95	95	5		POISON	60	The deadliest tail in the Wilderness.
-amoxliatl	Unstable Ice	WATER	M	95	95	5		FREEZE	25	Ice blocks that shatter around the foe.
-dawn	Stone Orb	EARTH	M	95	95	5		STUN	30	An orb that petrifies whatever it hits.
-dusk	Prison of Stone	EARTH	P	100	90	5		STUN	25	Traps the foe between flaming walls.
-giant_mole	Burrow Ambush	EARTH	P	95	95	5	+		0	Digs away and resurfaces under the foe.
-shellbane_gryphon	Shell Crack	AIR	P	100	90	5	C		0	Drops the foe like a stubborn snail.
-calvar_ion	Skeletal Shockwave	DEATH	P	95	95	5		STUN	25	A greatsword slam that shakes the crypt.
-mad_angel	Fallen Halo	AIR	M	100	90	5		BURN	20	Broken light from a broken angel.
-king_black_dragon	Triple Dragonfire	FIRE	M	100	90	5		POISON	30	Shock, ice and poison from three heads.
-thermonuclear_smoke_devil	Smoke Eruption	FIRE	M	100	95	5		BURN	25	Superheated smoke fills the lungs.
-spindel	Web Trap	NATURE	P	100	95	5		STUN	30	Snares the foe in a sticky web.
-venenatis	Prayer-Draining Web	NATURE	M	105	90	5		STUN	30	A web that drains all willpower.
-artio	Hidden Bear Trap	NATURE	P	100	95	5		STUN	30	Lures the foe onto her traps.
-callisto	Bear Roar	NATURE	P	110	90	5		STUN	35	A roar that sends the foe flying.
-dagannoth_prime	Waterbirth Spike	WATER	M	100	95	5	C		0	A magical spine as sharp as the winds.
-dagannoth_rex	Firstborn Crush	WATER	P	105	90	5		STUN	20	The weight of the eldest king.
-dagannoth_supreme	Spine Volley	WATER	P	100	95	5	C		0	A volley of razor-sharp spines.
-cerberus	Summoned Souls	DEATH	M	105	90	5		BURN	20	Three souls strike one after another.
-sarachnis	Sticky Cocoon	NATURE	P	100	95	5		STUN	30	Wraps the foe up for later.
-skotizo	Dark Altar	CHAOS	M	105	90	5		BURN	15	Draws power from the awakened altars.
-blood_moon	Blood Jaguar	BLOOD	P	100	95	5		POISON	25	A blood jaguar pounces from the moonlight.
-blue_moon	Frozen Weapons	WATER	M	100	95	5		FREEZE	25	Freezes the weapon in the foe's hand.
-eclipse_moon	Moonfire Clones	EARTH	P	100	95	5		BURN	25	Clones strike from every side.
-kalphite_queen	Barbed Spines	NATURE	P	105	100	5		POISON	25	Chitin spines that never miss.
-zalcano	Demonic Rockfall	EARTH	M	105	90	5		BURN	20	Burning boulders fall from above.
-akkha	Memory Blast	MIND	M	110	90	5		STUN	25	Follow the sequence, or suffer.
-kephri	Dung Fireball	FIRE	M	105	90	5		POISON	25	Best not to think about it.
-ba_ba	Boulder Roll	EARTH	P	110	90	5		STUN	25	Sends boulders down the slope.
-zebak	Blood Wave	BLOOD	M	105	90	5		POISON	30	A tide of poisoned, bloody water.
-elidinis_warden	Energy Siphon	MIND	M	110	90	5		STUN	20	Floods the arena with siphoned power.
-abyssal_sire	Miasma Pool	CHAOS	M	105	90	5		POISON	45	Abyssal fumes well up underfoot.
-branda_the_fire_queen	Queen's Pyre	FIRE	M	105	95	5		BURN	35	Flames worthy of a royal title.
-eldric_the_ice_king	King's Frost	WATER	M	105	95	5		FREEZE	25	The cold of a ruined kingdom.
-revenant_maledictus	Vengeful Curse	DEATH	M	105	95	5		SLEEP	15	The combined hatred of the fallen.
-alchemical_hydra	Chemical Volley	NATURE	M	110	90	5		POISON	40	Vials of unstable chemicals.
-dagon_hai_elder	Shadow Ritual	DEATH	M	105	90	5		SLEEP	20	Forbidden Zamorakian darkness.
-vet_ion	Lightning Shield	DEATH	P	110	90	5		STUN	30	Slams his shield and calls lightning.
-kree_arra	Tornado	AIR	M	110	90	5		STUN	20	Winds that hurl the foe back.
-commander_zilyana	Saradomin's Lightning	AIR	M	110	95	5		STUN	15	Holy lightning, swiftly delivered.
-galvek	Fireball Barrage	FIRE	M	110	85	5		BURN	40	A fireball that levels fleets.
-general_graardor	Bandos Slam	EARTH	P	115	90	5		STUN	20	CHAAARGE!
-the_smorks	Smork Rush	CHAOS	P	105	95	5	C		0	They all attack at once.
-the_hueycoatl	Feathered Tail Slam	AIR	P	110	90	5		STUN	20	A tail that sweeps the mountainside.
-k_ril_tsutsaroth	Prayer Smash	CHAOS	P	115	90	5		POISON	30	YARRRRRRR! Breaks through any prayer.
-crystalline_hunllef	Crystal Tornadoes	EARTH	M	110	90	5		STUN	20	Homing tornadoes of sharp crystal.
-corrupted_hunllef	Corrupted Tornadoes	CHAOS	M	115	90	5		STUN	20	Tornadoes twisted by corruption.
-maggot_king	Maggot Rain	NATURE	M	110	90	5		POISON	45	It wriggles. It bites. It rains.
-phantom_muspah	Shadow Spikes	DEATH	M	110	90	5		STUN	20	Spikes erupt from the frozen floor.
-doom_of_mokhaiotl	Demonic Larvae	CHAOS	M	110	90	5		POISON	30	Larvae carry its curse to the foe.
-duke_sucellus	Freezing Gaze	WATER	M	110	90	5		FREEZE	30	One look from the Duke is enough.
-vardorvis	Swinging Axes	BLOOD	P	115	95	5	C		0	Spinning axes from every direction.
-corporeal_beast	Dark Energy Core	DEATH	M	110	95	5		STUN	15	A core of dark energy hunts the foe.
-the_whisperer	Screeching Whispers	MIND	M	110	95	5		SLEEP	20	Whispers that eat away at sanity.
-the_leviathan	Abyssal Debris	WATER	P	110	90	5		STUN	30	Boulders loosed by a deafening roar.
-nylocas_vasilias	Shifting Colours	BLOOD	P	105	100	5	C		0	Changes form in the middle of a strike.
-the_nightmare	Grasping Claws	MIND	M	110	90	5		SLEEP	25	Shadows open beneath the sleeper.
-phosani_s_nightmare	Endless Nightmare	MIND	M	115	90	5		SLEEP	30	A dream with no waking from it.
-pestilent_bloat	Falling Limbs	DEATH	P	110	90	5		STUN	30	Rotting limbs rain from the ceiling.
-bork	Legion Call	CHAOS	P	110	90	5		STUN	20	Come to my aid, brothers!
-dreadnoth_the_jellied	Jellied Crush	CHAOS	P	110	90	5		STUN	25	A wall of jelly falls on the foe.
-araxxor	Acid Splatter	NATURE	P	115	90	5		POISON	45	Cleaves and leaves pools of acid.
-xarth	Archive Rift	CHAOS	M	110	90	5	C		0	Tears open the Fractured Archive.
-the_maiden_of_sugadinti	Blood Spawn	BLOOD	M	110	90	5		POISON	25	Living blood that seeks the wounded.
-xarpus	Poison Counter	NATURE	M	110	90	5		POISON	50	Look him in the eye and regret it.
-archive_guardian	Sealing Slam	EARTH	P	110	90	5		STUN	25	Shuts the archive, and the intruder in it.
-ezekiel	Storm of Pages	AIR	M	110	90	5		STUN	20	Ancient pages caught in a gale.
-sotetseg	Death Ball	DEATH	M	120	80	5			0	A giant orb best not taken alone.
-nex	Blood Sacrifice	BLOOD	M	115	90	5		FREEZE	15	I demand a blood sacrifice!
-moia	Mahjarrat Bolt	MIND	M	110	95	5		BURN	20	Power inherited from Lucien.
-demonic_brutus	Demonic Stampede	CHAOS	P	115	90	5		BURN	20	Brutus, but considerably angrier.
-yama	Infernal Pact	FIRE	M	115	90	5		BURN	35	Signed, sealed and set alight.
-tzkal_zuk	Lava Titan's Wrath	FIRE	M	125	80	5		BURN	30	Nothing outside the shield survives.
-sol_heredit	Solar Spear	FIRE	P	115	90	5	C	STUN	20	A spear that splits the Colosseum floor.
+# species	move name	type	P=physical M=magic	power	accuracy	PP	flags (C=high crit, +=strikes first)	status	status chance	description	stat changes as in moves.tsv
+hespori	Flower Burst	NATURE	M	95	95	5		STUN	20	Explosive pollen from its blooming flowers.	
+chaos_elemental	Confusion Orb	CHAOS	M	105	90	5	C	STUN	30	Scrambles the foe's gear and senses.	
+kraken	Whirlpool Grasp	WATER	M	105	95	5		STUN	20	Tentacles drag the foe beneath the cove.	
+zulrah	Venom Clouds	NATURE	M	105	95	5		POISON	50	Fills the shrine with choking venom.	
+vorkath	Acid Barrage	DEATH	M	110	90	5		POISON	40	Rapid dragonfire over a floor of acid.	
+tztok_jad	Fight Cave Stomp	FIRE	P	115	90	5		STUN	20	Rears up and brings the cave down.	
+great_olm	Crystal Burst	EARTH	M	115	90	5		STUN	25	Crystals erupt beneath the foe.	
+verzik_vitur	Nylocas Bomb	BLOOD	M	115	90	5		POISON	30	Hurls a nylocas that bursts on impact.	
+tumekens_warden	Core Detonation	MIND	M	115	90	5		BURN	25	Releases the energy stored in its core.	
+ocellus	Dragonkin Laser	CHAOS	M	115	90	5		BURN	30	Stolen Dragonkin power in a single beam.	
+ice_demon	Glacial Boulder	WATER	M	100	95	5		FREEZE	25	Lobs a boulder of solid ice.	
+muttadile	Jaw Snap	EARTH	P	105	90	5	C		0	A leap from the water, jaws first.	
+tekton	Anvil Hammer	EARTH	P	110	85	5		STUN	25	A blow fresh from the anvil.	self:ATK:1:50
+vanguard	Shifting Guard	EARTH	P	95	100	8	+		0	Burrows, swaps stance and strikes first.	self:DEF:1:60
+vasa_nistirio	Crystal Teleport	MIND	M	105	90	5		STUN	30	Warps the foe into a crystal blast.	
+vespula	Portal Sting	NATURE	P	100	95	5		POISON	50	Venom drawn from the Abyssal portal.	
+brutus	Raging Stampede	NORMAL	P	80	95	5		STUN	15	Lowers his horns and charges.	
+salarin_the_twisted	Twisted Strike	MIND	M	85	95	5		STUN	20	Magic only the simplest spells can match.	
+moss_guardian	Mossy Fist	EARTH	P	85	95	5		POISON	15	A heavy fist wrapped in living moss.	
+ahrim_the_blighted	Blighted Aura	DEATH	M	90	95	5		STUN	25	Saps the foe's strength with dark magic.	foe:ATK:-1:50
+karil_the_tainted	Tainted Shot	DEATH	P	85	100	5	+		0	A bolt rack loosed before the foe can move.	foe:SPEED:-1:50
+dharok_the_wretched	Wretched Strength	DEATH	P	110	80	5	C		0	All of Dharok's pain in one greataxe swing.	self:ATK:1:50
+guthan_the_infested	Infestation	DEATH	P	90	95	5		POISON	30	A spear thrust that festers.	
+torag_the_corrupted	Corrupted Hammers	DEATH	P	90	95	5		STUN	25	Twin hammers that sap all energy.	foe:SPEED:-1:50
+verac_the_defiled	Defiled Flail	DEATH	P	90	100	5	C		0	No armour or prayer stops this flail.	
+obor	Giant's Club	EARTH	P	90	90	5		STUN	30	Knocks the foe across the lair.	
+bryophyta	Growthling Swarm	NATURE	M	90	95	5		POISON	30	Calls her growthlings to swarm the foe.	
+the_mimic	Candy Trap	MIND	M	90	95	5		SLEEP	20	Sweets that are far too good to be true.	
+scurrius	Falling Debris	EARTH	M	90	95	5		STUN	20	Brings the sewer ceiling down.	
+chaos_fanatic	WEUGH!	CHAOS	M	95	90	5		STUN	20	Unhinged shouting with exploding orbs.	
+crazy_archaeologist	Rain of Knowledge	MIND	M	95	90	5		BURN	20	Buries the foe in exploding books.	
+deranged_archaeologist	Learn to Read!	MIND	M	100	90	5		BURN	20	A whole library to the face.	
+penance_queen	Egg Barrage	AIR	P	95	90	5		POISON	25	Launches a clutch of penance eggs.	
+scorpia	Guardian's Sting	NATURE	P	95	95	5		POISON	60	The deadliest tail in the Wilderness.	
+amoxliatl	Unstable Ice	WATER	M	95	95	5		FREEZE	25	Ice blocks that shatter around the foe.	
+dawn	Stone Orb	EARTH	M	95	95	5		STUN	30	An orb that petrifies whatever it hits.	
+dusk	Prison of Stone	EARTH	P	100	90	5		STUN	25	Traps the foe between flaming walls.	
+giant_mole	Burrow Ambush	EARTH	P	95	95	5	+		0	Digs away and resurfaces under the foe.	
+shellbane_gryphon	Shell Crack	AIR	P	100	90	5	C		0	Drops the foe like a stubborn snail.	
+calvar_ion	Skeletal Shockwave	DEATH	P	95	95	5		STUN	25	A greatsword slam that shakes the crypt.	
+mad_angel	Fallen Halo	AIR	M	100	90	5		BURN	20	Broken light from a broken angel.	
+king_black_dragon	Triple Dragonfire	FIRE	M	100	90	5		POISON	30	Shock, ice and poison from three heads.	
+thermonuclear_smoke_devil	Smoke Eruption	FIRE	M	100	95	5		BURN	25	Superheated smoke fills the lungs.	
+spindel	Web Trap	NATURE	P	100	95	5		STUN	30	Snares the foe in a sticky web.	foe:SPEED:-1:50
+venenatis	Prayer-Draining Web	NATURE	M	105	90	5		STUN	30	A web that drains all willpower.	foe:MAG_DEF:-1:50
+artio	Hidden Bear Trap	NATURE	P	100	95	5		STUN	30	Lures the foe onto her traps.	
+callisto	Bear Roar	NATURE	P	110	90	5		STUN	35	A roar that sends the foe flying.	foe:ATK:-1:40
+dagannoth_prime	Waterbirth Spike	WATER	M	100	95	5	C		0	A magical spine as sharp as the winds.	
+dagannoth_rex	Firstborn Crush	WATER	P	105	90	5		STUN	20	The weight of the eldest king.	
+dagannoth_supreme	Spine Volley	WATER	P	100	95	5	C		0	A volley of razor-sharp spines.	
+cerberus	Summoned Souls	DEATH	M	105	90	5		BURN	20	Three souls strike one after another.	
+sarachnis	Sticky Cocoon	NATURE	P	100	95	5		STUN	30	Wraps the foe up for later.	foe:SPEED:-1:60
+skotizo	Dark Altar	CHAOS	M	105	90	5		BURN	15	Draws power from the awakened altars.	
+blood_moon	Blood Jaguar	BLOOD	P	100	95	5		POISON	25	A blood jaguar pounces from the moonlight.	
+blue_moon	Frozen Weapons	WATER	M	100	95	5		FREEZE	25	Freezes the weapon in the foe's hand.	
+eclipse_moon	Moonfire Clones	EARTH	P	100	95	5		BURN	25	Clones strike from every side.	
+kalphite_queen	Barbed Spines	NATURE	P	105	100	5		POISON	25	Chitin spines that never miss.	
+zalcano	Demonic Rockfall	EARTH	M	105	90	5		BURN	20	Burning boulders fall from above.	
+akkha	Memory Blast	MIND	M	110	90	5		STUN	25	Follow the sequence, or suffer.	self:MAG_ATK:1:40
+kephri	Dung Fireball	FIRE	M	105	90	5		POISON	25	Best not to think about it.	
+ba_ba	Boulder Roll	EARTH	P	110	90	5		STUN	25	Sends boulders down the slope.	
+zebak	Blood Wave	BLOOD	M	105	90	5		POISON	30	A tide of poisoned, bloody water.	
+elidinis_warden	Energy Siphon	MIND	M	110	90	5		STUN	20	Floods the arena with siphoned power.	self:MAG_ATK:1:50
+abyssal_sire	Miasma Pool	CHAOS	M	105	90	5		POISON	45	Abyssal fumes well up underfoot.	
+branda_the_fire_queen	Queen's Pyre	FIRE	M	105	95	5		BURN	35	Flames worthy of a royal title.	
+eldric_the_ice_king	King's Frost	WATER	M	105	95	5		FREEZE	25	The cold of a ruined kingdom.	
+revenant_maledictus	Vengeful Curse	DEATH	M	105	95	5		SLEEP	15	The combined hatred of the fallen.	
+alchemical_hydra	Chemical Volley	NATURE	M	110	90	5		POISON	40	Vials of unstable chemicals.	
+dagon_hai_elder	Shadow Ritual	DEATH	M	105	90	5		SLEEP	20	Forbidden Zamorakian darkness.	
+vet_ion	Lightning Shield	DEATH	P	110	90	5		STUN	30	Slams his shield and calls lightning.	self:DEF:1:40
+kree_arra	Tornado	AIR	M	110	90	5		STUN	20	Winds that hurl the foe back.	
+commander_zilyana	Saradomin's Lightning	AIR	M	110	95	5		STUN	15	Holy lightning, swiftly delivered.	
+galvek	Fireball Barrage	FIRE	M	110	85	5		BURN	40	A fireball that levels fleets.	
+general_graardor	Bandos Slam	EARTH	P	115	90	5		STUN	20	CHAAARGE!	
+the_smorks	Smork Rush	CHAOS	P	105	95	5	C		0	They all attack at once.	
+the_hueycoatl	Feathered Tail Slam	AIR	P	110	90	5		STUN	20	A tail that sweeps the mountainside.	
+k_ril_tsutsaroth	Prayer Smash	CHAOS	P	115	90	5		POISON	30	YARRRRRRR! Breaks through any prayer.	foe:MAG_DEF:-1:50
+crystalline_hunllef	Crystal Tornadoes	EARTH	M	110	90	5		STUN	20	Homing tornadoes of sharp crystal.	
+corrupted_hunllef	Corrupted Tornadoes	CHAOS	M	115	90	5		STUN	20	Tornadoes twisted by corruption.	
+maggot_king	Maggot Rain	NATURE	M	110	90	5		POISON	45	It wriggles. It bites. It rains.	
+phantom_muspah	Shadow Spikes	DEATH	M	110	90	5		STUN	20	Spikes erupt from the frozen floor.	
+doom_of_mokhaiotl	Demonic Larvae	CHAOS	M	110	90	5		POISON	30	Larvae carry its curse to the foe.	
+duke_sucellus	Freezing Gaze	WATER	M	110	90	5		FREEZE	30	One look from the Duke is enough.	
+vardorvis	Swinging Axes	BLOOD	P	115	95	5	C		0	Spinning axes from every direction.	
+corporeal_beast	Dark Energy Core	DEATH	M	110	95	5		STUN	15	A core of dark energy hunts the foe.	foe:MAG_DEF:-1:40
+the_whisperer	Screeching Whispers	MIND	M	110	95	5		SLEEP	20	Whispers that eat away at sanity.	foe:MAG_ATK:-1:40
+the_leviathan	Abyssal Debris	WATER	P	110	90	5		STUN	30	Boulders loosed by a deafening roar.	
+nylocas_vasilias	Shifting Colours	BLOOD	P	105	100	5	C		0	Changes form in the middle of a strike.	
+the_nightmare	Grasping Claws	MIND	M	110	90	5		SLEEP	25	Shadows open beneath the sleeper.	foe:ATK:-1:40
+phosani_s_nightmare	Endless Nightmare	MIND	M	115	90	5		SLEEP	30	A dream with no waking from it.	
+pestilent_bloat	Falling Limbs	DEATH	P	110	90	5		STUN	30	Rotting limbs rain from the ceiling.	
+bork	Legion Call	CHAOS	P	110	90	5		STUN	20	Come to my aid, brothers!	
+dreadnoth_the_jellied	Jellied Crush	CHAOS	P	110	90	5		STUN	25	A wall of jelly falls on the foe.	
+araxxor	Acid Splatter	NATURE	P	115	90	5		POISON	45	Cleaves and leaves pools of acid.	
+xarth	Archive Rift	CHAOS	M	110	90	5	C		0	Tears open the Fractured Archive.	
+the_maiden_of_sugadinti	Blood Spawn	BLOOD	M	110	90	5		POISON	25	Living blood that seeks the wounded.	
+xarpus	Poison Counter	NATURE	M	110	90	5		POISON	50	Look him in the eye and regret it.	foe:DEF:-1:40
+archive_guardian	Sealing Slam	EARTH	P	110	90	5		STUN	25	Shuts the archive, and the intruder in it.	
+ezekiel	Storm of Pages	AIR	M	110	90	5		STUN	20	Ancient pages caught in a gale.	
+sotetseg	Death Ball	DEATH	M	120	80	5			0	A giant orb best not taken alone.	
+nex	Blood Sacrifice	BLOOD	M	115	90	5		FREEZE	15	I demand a blood sacrifice!	foe:DEF:-1:30
+moia	Mahjarrat Bolt	MIND	M	110	95	5		BURN	20	Power inherited from Lucien.	
+demonic_brutus	Demonic Stampede	CHAOS	P	115	90	5		BURN	20	Brutus, but considerably angrier.	
+yama	Infernal Pact	FIRE	M	115	90	5		BURN	35	Signed, sealed and set alight.	self:MAG_ATK:1:40
+tzkal_zuk	Lava Titan's Wrath	FIRE	M	125	80	5		BURN	30	Nothing outside the shield survives.	
+sol_heredit	Solar Spear	FIRE	P	115	90	5	C	STUN	20	A spear that splits the Colosseum floor.	

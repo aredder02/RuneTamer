@@ -1,6 +1,7 @@
 package com.runetamer.ui;
 
 import com.runetamer.model.EvolutionEvent;
+import com.runetamer.model.GameSound;
 import com.runetamer.model.MonsterSpecies;
 import com.runetamer.service.SpriteService;
 import java.awt.AlphaComposite;
@@ -18,6 +19,7 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
 import java.util.List;
+import java.util.function.Consumer;
 import javax.swing.ImageIcon;
 import javax.swing.JDialog;
 import javax.swing.JPanel;
@@ -49,12 +51,15 @@ class EvolutionDialog extends JDialog
 	private static final int SPARKLES = 14;
 
 	private final SpriteService spriteService;
+	private final Consumer<GameSound> soundPlayer;
 	private final EvolutionEvent evolution;
 	private final Timer timer = new Timer(FRAME_MS, e -> step());
 	private long startedAt = System.nanoTime();
+	private boolean revealed;
 
-	private EvolutionDialog(Component parent, SpriteService spriteService, EvolutionEvent evolution)
+	private EvolutionDialog(Component parent, SpriteService spriteService, Consumer<GameSound> soundPlayer, EvolutionEvent evolution)
 	{
+		this.soundPlayer = soundPlayer;
 		this.spriteService = spriteService;
 		this.evolution = evolution;
 		setTitle("Evolution");
@@ -96,13 +101,13 @@ class EvolutionDialog extends JDialog
 	/**
 	 * Plays the evolutions one after another.
 	 */
-	static void play(Component parent, SpriteService spriteService, List<EvolutionEvent> evolutions)
+	static void play(Component parent, SpriteService spriteService, Consumer<GameSound> soundPlayer, List<EvolutionEvent> evolutions)
 	{
 		if (evolutions.isEmpty())
 		{
 			return;
 		}
-		EvolutionDialog dialog = new EvolutionDialog(parent, spriteService, evolutions.get(0))
+		EvolutionDialog dialog = new EvolutionDialog(parent, spriteService, soundPlayer, evolutions.get(0))
 		{
 			private boolean closed;
 
@@ -113,11 +118,12 @@ class EvolutionDialog extends JDialog
 				if (!closed)
 				{
 					closed = true;
-					play(parent, spriteService, evolutions.subList(1, evolutions.size()));
+					play(parent, spriteService, soundPlayer, evolutions.subList(1, evolutions.size()));
 				}
 			}
 		};
 		dialog.setVisible(true);
+		soundPlayer.accept(GameSound.EVOLUTION_START);
 		dialog.timer.start();
 	}
 
@@ -134,6 +140,11 @@ class EvolutionDialog extends JDialog
 		{
 			dispose();
 			return;
+		}
+		if (elapsedMs() >= MORPH_END && !revealed)
+		{
+			revealed = true;
+			soundPlayer.accept(GameSound.EVOLUTION_END);
 		}
 		repaint();
 	}

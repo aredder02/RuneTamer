@@ -1,0 +1,107 @@
+# species	title	main colour	accent colour	corner ornament	edge pattern
+hespori	Bloom of the Guild	4E9A3B	E86FB0	VINE	LEAVES
+chaos_elemental	Unmaker of Gear	8A3FD1	F2D34B	EYE	SMOKE
+kraken	Terror of the Cove	1F6E8C	7FD6E8	TENTACLE	BUBBLES
+zulrah	Serpent of the Shrine	2F9E57	E8D25A	FANG	SCALES
+vorkath	The Undead Dragon	3E6FA8	9FE8FF	SKULL	SCALES
+tztok_jad	Lord of the Fight Cave	C24A18	FFB23A	FLAME	EMBERS
+great_olm	Guardian in the Deep	2FA58B	9BF5D6	CLAW	CRYSTALS
+verzik_vitur	Queen of the Theatre	8C1230	F0E6E6	WEB	DRIPS
+tumekens_warden	Husk of the Sun God	C79A2E	FFF0A8	SUN	RUNES
+ocellus	Eye of the Archive	4B53C4	8FF0FF	EYE	RUNES
+ice_demon	Frozen Prisoner	4FA3D8	E6F9FF	HORN	SNOW
+muttadile	Mother of the Swamp	5E7D3A	C9D98A	FANG	WAVES
+tekton	The Anvil's Master	8A5A3A	FF9A3C	HAMMER	EMBERS
+vanguard	The Shifting Three	6C7F8E	D9E4EC	SHIELD	CRYSTALS
+vasa_nistirio	The Crystal Summoner	7A4FC0	D6B8FF	CRYSTAL	RUNES
+vespula	The Portal's Sting	D0A21E	3A2A10	STINGER	HONEYCOMB
+brutus	Bull of Lumbridge	8B5E3C	F0D9B5	HORN	DUST
+salarin_the_twisted	The Twisted Druid	5B7F2B	C8F06A	VINE	SMOKE
+moss_guardian	Old Growth	3F7A35	A8D86B	ROCK	LEAVES
+ahrim_the_blighted	Barrows Mage	5A6B8C	B9C8F0	RUNE	COBWEB
+karil_the_tainted	Barrows Crossbowman	6B6455	D8CDA8	ARROW	COBWEB
+dharok_the_wretched	Barrows Axeman	7A3B2E	E0B090	AXE	COBWEB
+guthan_the_infested	Barrows Spearman	6E7A3E	D5E08A	SPEAR	COBWEB
+torag_the_corrupted	Barrows Hammerer	556070	C0CCD8	HAMMER	COBWEB
+verac_the_defiled	Barrows Flailer	7C6A2E	F0DC90	FLAIL	COBWEB
+obor	Chief of the Hill Giants	9A7148	E8CFA0	CLUB	DUST
+bryophyta	Mother of Moss	4A8A3A	C0E890	VINE	DUST
+the_mimic	Hungry Casket	8F5A24	FFD85A	FANG	COINS
+scurrius	The Rat King	7B6A5C	E8C060	CROWN	DUST
+chaos_fanatic	Mad Prophet of Chaos	9C2F6E	FF9AD0	RUNE	SMOKE
+crazy_archaeologist	Relic Hunter	A07A3C	F5E0A8	BOOK	DUST
+deranged_archaeologist	Lost on Fossil Island	6F7F3C	E8E0A0	BOOK	LEAVES
+penance_queen	Matriarch of the Penance	4F7F6A	C8F0A0	EGG	DRIPS
+scorpia	Mother of Scorpions	5A3A6E	E07AF0	STINGER	DUST
+amoxliatl	Goddess's Frozen Jaguar	3E8FC0	F0FCFF	FANG	SNOW
+dawn	Guardian of Day	D8B050	FFF8D8	WING	CRACKS
+dusk	Guardian of Night	4A4460	A8A0D8	WING	STARS
+giant_mole	Digger of Falador	6E4E34	D8B088	CLAW	DUST
+shellbane_gryphon	Cracker of Shells	B08A4A	F8ECC8	BEAK	FEATHERS
+calvar_ion	Restless Lieutenant	6A5A8C	D8D0F0	SKULL	LIGHTNING
+mad_angel	The Fallen Light	D8D0A0	FF6A5A	HALO	FEATHERS
+king_black_dragon	Three-Headed Terror	2C2C38	E04A3A	HORN	SCALES
+thermonuclear_smoke_devil	Cloud of Ash	5C5650	FF7A2A	TENTACLE	SMOKE
+spindel	Weaver of the Web	6A3A3A	F0C8C0	WEB	COBWEB
+venenatis	Queen of the Silk Chasm	3A2A4E	C080F0	WEB	SMOKE
+artio	The Den Mother	7A4A2A	E8B070	CLAW	LEAVES
+callisto	Rage of the Wilderness	5A3420	FF8A4A	CLAW	EMBERS
+dagannoth_prime	King of Magic	2E6AA0	A0E0FF	RUNE	WAVES
+dagannoth_rex	King of Strength	8A4A2E	F0B080	CLAW	WAVES
+dagannoth_supreme	King of Spines	3E7A4A	B0F0B0	ARROW	WAVES
+cerberus	Hound of the River	8A1E1E	FF9A2A	SKULL	EMBERS
+sarachnis	Broodmother of Forthos	8C3A2A	F0D0A0	STINGER	COBWEB
+skotizo	Demon of the Dark Altar	4A1E3A	F05A8A	HORN	RUNES
+blood_moon	Moon of Blood	A01E2A	FFB0A8	MOON	DRIPS
+blue_moon	Moon of Ice	2A6ACF	D0ECFF	MOON	SNOW
+eclipse_moon	Moon of the Eclipse	D89A2A	2A2030	MOON	STARS
+kalphite_queen	Heart of the Hive	A08A2A	6AE0A0	STINGER	SCALES
+zalcano	Chained Demon of Trahaearn	8A5A3E	FF7A3A	ROCK	CHAINS
+akkha	Master of Memory	3A7AA8	F0D070	SPEAR	RUNES
+kephri	Scarab of Rebirth	5A7A2E	F0D060	SCARAB	DRIPS
+ba_ba	Champion of Apmeken	A05A2A	F8D890	FIST	CRACKS
+zebak	Terror of Crondis	3E7A5A	E05050	FANG	DRIPS
+elidinis_warden	Husk of the River Goddess	2E8A9E	F0E0A0	SUN	WAVES
+abyssal_sire	Father of the Abyss	6A2A4A	D8E060	TENTACLE	DRIPS
+branda_the_fire_queen	Queen of Flame	D0401E	FFD04A	CROWN	EMBERS
+eldric_the_ice_king	King of Frost	3A86C8	F0FBFF	CROWN	SNOW
+revenant_maledictus	Curse of Forinthry	2A7A7A	A0FFF0	SKULL	SMOKE
+alchemical_hydra	Failed Experiment	3A8A3A	F06AE0	FANG	BUBBLES
+dagon_hai_elder	Elder of the Dagon'hai	5A1E7A	D0A0FF	EYE	STARS
+vet_ion	Lord of the Restless	5A4A9A	F0E8C0	SKULL	CRACKS
+kree_arra	Armadyl's Champion	7A9AC8	FFFFFF	WING	FEATHERS
+commander_zilyana	Saradomin's Commander	3A5AC8	FFE070	HALO	STARS
+galvek	Last of the Weapons	B0301E	FFC04A	WING	SCALES
+general_graardor	Bandos's Warlord	6A6A3A	D0B060	CLUB	CHAINS
+the_smorks	The Whole Flock	C06A8A	FFE0A0	BEAK	BUBBLES
+the_hueycoatl	Feathered Serpent	1E9A7A	F0A03A	FEATHER	SCALES
+k_ril_tsutsaroth	Zamorak's Greater Demon	8A1A1A	FFCC60	HORN	DRIPS
+crystalline_hunllef	Beast of the Gauntlet	3AB0C0	E0FFFF	CRYSTAL	CRYSTALS
+corrupted_hunllef	Beast of Corruption	B0203A	FFA0A0	CRYSTAL	CRACKS
+maggot_king	King of Rot	9A8A5A	E0E090	CROWN	DRIPS
+phantom_muspah	Echo of the Muspah	4A5AA0	C0E0FF	SPIKE	SMOKE
+doom_of_mokhaiotl	Demon Below Ghorrock	702040	FF8060	HORN	CRACKS
+duke_sucellus	Warden of the Asylum	5A8AA8	E8F8D0	EYE	SNOW
+vardorvis	Lord of the Stranglewood	8A1E2E	E0C0B0	AXE	LEAVES
+corporeal_beast	Beast of Pure Spirit	3A4A5A	8AF0D0	SPIKE	BONES
+the_whisperer	Voice Under Lassar	1E4A6A	70E0D0	TENTACLE	STARS
+the_leviathan	Beast of the Scar	4A3A6A	F07A9A	FANG	CRACKS
+nylocas_vasilias	King of Nylocas	8A8A9A	E05070	STINGER	DRIPS
+the_nightmare	Dreamer of Slepe	7A2A3A	F0B0C0	FLOWER	SMOKE
+phosani_s_nightmare	Endless Dream	3A1A4A	F07AB0	FLOWER	STARS
+pestilent_bloat	The Rotting Prisoner	6A7A3A	D05A4A	FLY	CHAINS
+bork	Legion's Champion	4A4A4A	E0A030	AXE	CHAINS
+dreadnoth_the_jellied	The Jellied Horror	5ABAA0	E0A0F0	TENTACLE	WAVES
+araxxor	Lord of Acid	3A5A2A	B0F03A	WEB	BUBBLES
+xarth	Stray of the Archive	5A6AB0	F0C0FF	CRYSTAL	STARS
+the_maiden_of_sugadinti	Maiden of Blood	B01A2E	FFD8D8	BLOOD	DRIPS
+xarpus	The Exhumed	6A8A3A	E0F07A	FANG	SMOKE
+archive_guardian	Keeper of the Shelves	8A7A5A	8AD0F0	SHIELD	RUNES
+ezekiel	Scribe of Storms	7A5A9A	F8F0D0	BOOK	LIGHTNING
+sotetseg	Watcher of the Maze	6A1A2A	F0A050	HORN	CHAINS
+nex	Zarosian General	4A2A6A	E0403A	WING	DRIPS
+moia	Daughter of Lucien	5A2A2A	F0B030	RUNE	LIGHTNING
+demonic_brutus	Bull From Below	7A1A10	FFA03A	HORN	EMBERS
+yama	Master of Pacts	2A0E14	FF5A1E	SKULL	RUNES
+tzkal_zuk	Last Lava Titan	A8320E	FFE04A	ROCK	EMBERS
+sol_heredit	Champion of the Colosseum	D8A030	FFF4C0	SPEAR	STARS

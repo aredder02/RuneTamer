@@ -3,6 +3,7 @@ package com.runetamer.data;
 import com.runetamer.model.Move;
 import com.runetamer.model.MoveCategory;
 import com.runetamer.model.RuneType;
+import com.runetamer.model.StatChange;
 import com.runetamer.model.StatusCondition;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -71,20 +72,26 @@ public final class MoveRegistry
 		reg(new Move("blood_burst", "Blood Burst", RuneType.BLOOD, MoveCategory.MAGIC, 75, 95, 15, 0, false, false, StatusCondition.NONE, 0, "Crimson wave of Blood magic."));
 		reg(new Move("blood_barrage", "Blood Barrage", RuneType.BLOOD, MoveCategory.MAGIC, 95, 90, 8, 0, false, false, StatusCondition.POISON, 20, "Ancient sanguinary torrent."));
 
+		for (String[] row : TsvResource.read("moves.tsv"))
+		{
+			registerRow(row[0], row, row[10], row[11]);
+		}
 		for (String[] row : TsvResource.read("boss_moves.tsv"))
 		{
-			registerBossMove(row);
+			registerRow(getBossMoveId(row[0]), row, row[11], row[10]);
 		}
 	}
 
-	private static void registerBossMove(String[] row)
+	private static void registerRow(String id, String[] row, String statChanges, String description)
 	{
-		boolean physical = "P".equals(row[3]);
+		MoveCategory category = "P".equals(row[3]) ? MoveCategory.PHYSICAL
+			: "M".equals(row[3]) ? MoveCategory.MAGIC : MoveCategory.STATUS;
 		StatusCondition status = row[8].isEmpty() ? StatusCondition.NONE : StatusCondition.valueOf(row[8]);
-		reg(new Move(getBossMoveId(row[0]), row[1], RuneType.valueOf(row[2]),
-			physical ? MoveCategory.PHYSICAL : MoveCategory.MAGIC,
+		reg(new Move(id, row[1], RuneType.valueOf(row[2]), category,
 			Integer.parseInt(row[4]), Integer.parseInt(row[5]), Integer.parseInt(row[6]),
-			row[7].contains("+") ? 1 : 0, row[7].contains("C"), physical, status, Integer.parseInt(row[9]), row[10]));
+			row[7].contains("+") ? 1 : 0, row[7].contains("C"), category == MoveCategory.PHYSICAL,
+			status, row[9].isEmpty() ? 0 : Integer.parseInt(row[9]), description,
+			row[7].contains("D"), StatChange.parse(statChanges)));
 	}
 
 	private static void reg(Move move)

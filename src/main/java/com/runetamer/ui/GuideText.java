@@ -1,0 +1,63 @@
+package com.runetamer.ui;
+
+import com.runetamer.data.NpcTrainerRegistry;
+import com.runetamer.model.RuneType;
+import com.runetamer.model.TrainerData;
+import java.util.List;
+import java.util.StringJoiner;
+
+/**
+ * The parts of the guide that are made from the game data, so they always match it.
+ */
+final class GuideText
+{
+	private GuideText()
+	{
+	}
+
+	/**
+	 * For every type, what its moves are good and bad against.
+	 */
+	static String typeChart()
+	{
+		StringBuilder text = new StringBuilder();
+		for (RuneType attack : RuneType.values())
+		{
+			text.append("<br><br>").append(attack.getColoredHtml()).append(" moves");
+			appendTypes(text, attack, 2.0, "2x");
+			appendTypes(text, attack, 0.5, "0.5x");
+			appendTypes(text, attack, 0.0, "0x");
+		}
+		return text.toString();
+	}
+
+	private static void appendTypes(StringBuilder text, RuneType attack, double multiplier, String label)
+	{
+		StringJoiner types = new StringJoiner(", ");
+		for (RuneType defender : RuneType.values())
+		{
+			if (RuneType.getEffectiveness(attack, defender, null) == multiplier)
+			{
+				types.add(defender.getColoredHtml());
+			}
+		}
+		if (types.length() > 0)
+		{
+			text.append("<br>").append(label).append(": ").append(types);
+		}
+	}
+
+	/**
+	 * The townsfolk that can be challenged and the levels of their monsters.
+	 */
+	static String townsfolk()
+	{
+		StringJoiner lines = new StringJoiner("<br>");
+		for (TrainerData trainer : NpcTrainerRegistry.getTownsfolk())
+		{
+			List<TrainerData.TeamEntry> team = trainer.getTeam();
+			lines.add(trainer.getName() + ": Lv. " + team.get(0).getLevel() + "-" + team.get(team.size() - 1).getLevel());
+		}
+		return lines.toString();
+	}
+}

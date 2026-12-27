@@ -1,7 +1,10 @@
 package com.runetamer.data;
 
-import java.util.Arrays;
+import com.runetamer.model.ServiceNpc;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
@@ -14,23 +17,28 @@ public final class HealerRegistry
 		"father ", "brother ", "priest", "nurse ", "doctor ", "surgeon ", "monk of "
 	};
 
-	private static final Set<String> HEALERS = new HashSet<>(Arrays.asList(
-		"a'abla", "abbot langley", "apothecary", "crefydd", "drezel", "jaraah", "kaqemeex", "monk", "sabreen",
-		// Cities without an altar or a priest
-		"aggie", // Draynor Village
-		"bert", // Yanille
-		"dunstan", // Burthorpe
-		"femi", // Tree Gnome Stronghold
-		"peer the seer", // Rellekka
-		"rind the gardener", // Keldagrim
-		"sir vyvin", // Falador
-		"taxidermist", // Canifis
-		"tzhaar-mej-kah", // Mor Ul Rek
-		"zembo" // Musa Point
-	));
+	private static final Set<String> HEALERS = new HashSet<>();
+	private static final List<ServiceNpc> KNOWN_HEALERS = new ArrayList<>();
+
+	static
+	{
+		for (String[] row : TsvResource.read("healers.tsv"))
+		{
+			HEALERS.add(row[0].toLowerCase(Locale.ROOT));
+			KNOWN_HEALERS.add(new ServiceNpc(row[0], "Healer", row[1]));
+		}
+	}
 
 	private HealerRegistry()
 	{
+	}
+
+	/**
+	 * The healers with a known location. Others with a clerical or medical title heal as well.
+	 */
+	public static List<ServiceNpc> getHealers()
+	{
+		return Collections.unmodifiableList(KNOWN_HEALERS);
 	}
 
 	public static boolean isHealer(String npcName)

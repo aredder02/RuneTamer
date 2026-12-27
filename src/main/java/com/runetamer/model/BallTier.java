@@ -93,6 +93,24 @@ public enum BallTier
 	}
 
 	/**
+	 * What shops pay for one ball. Those they do not sell have a fixed price.
+	 */
+	public int getSellPrice()
+	{
+		switch (this)
+		{
+			case SLAYER:
+				return 300;
+			case GILDED:
+				return 1200;
+			case THIRD_AGE:
+				return 5000;
+			default:
+				return (int) (shopPrice * ItemDefinition.SELL_SHARE);
+		}
+	}
+
+	/**
 	 * Gym badges needed before shops sell this ball.
 	 */
 	public int getRequiredBadges()

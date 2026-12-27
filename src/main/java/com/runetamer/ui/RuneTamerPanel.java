@@ -6,6 +6,7 @@ import com.runetamer.data.ItemRegistry;
 import com.runetamer.data.MoveRegistry;
 import com.runetamer.data.SpeciesRegistry;
 import com.runetamer.model.BallTier;
+import com.runetamer.model.GameSound;
 import com.runetamer.model.ItemDefinition;
 import com.runetamer.model.MonsterInstance;
 import com.runetamer.model.MonsterSpecies;
@@ -152,6 +153,7 @@ public class RuneTamerPanel extends PluginPanel
 	private final Supplier<Integer> shinyOddsSupplier;
 	private final Supplier<Integer> eliteOddsSupplier;
 	private final BooleanSupplier healAnywhere;
+	private final Consumer<GameSound> soundPlayer;
 
 	private final JLabel coinLabel = new JLabel();
 	private final JTabbedPane tabs = new JTabbedPane();
@@ -182,7 +184,8 @@ public class RuneTamerPanel extends PluginPanel
 		SpriteService spriteService,
 		Supplier<Integer> shinyOddsSupplier,
 		Supplier<Integer> eliteOddsSupplier,
-		BooleanSupplier healAnywhere)
+		BooleanSupplier healAnywhere,
+		Consumer<GameSound> soundPlayer)
 	{
 		super(false);
 		this.gameState = gameState;
@@ -191,6 +194,7 @@ public class RuneTamerPanel extends PluginPanel
 		this.shinyOddsSupplier = shinyOddsSupplier;
 		this.eliteOddsSupplier = eliteOddsSupplier;
 		this.healAnywhere = healAnywhere;
+		this.soundPlayer = soundPlayer;
 
 		setLayout(new BorderLayout(0, 6));
 		setBackground(ColorScheme.DARK_GRAY_COLOR);
@@ -366,8 +370,8 @@ public class RuneTamerPanel extends PluginPanel
 		partyPanel.add(topBtns);
 		partyPanel.add(Box.createVerticalStrut(4));
 		partyPanel.add(mutedLabel(canHeal
-			? "Click a monster to inspect stats & moves."
-			: "Click a monster to inspect it. Heal at altars, priests and nurses."));
+			? "Click a monster to inspect it. Drag a held item onto another monster to hand it over."
+			: "Click a monster to inspect it. Drag a held item onto another monster to hand it over. Heal at altars, priests and nurses."));
 		partyPanel.add(Box.createVerticalStrut(5));
 
 		List<MonsterInstance> party = save.getParty();
@@ -382,7 +386,7 @@ public class RuneTamerPanel extends PluginPanel
 			final int idx = i;
 			JPanel card = cardPanel();
 			card.setToolTipText("Click to inspect " + mon.getDisplayName(sp));
-			makeClickable(card, () -> new MonsterInspectDialog(this, gameState, spriteService, idx).setVisible(true));
+			makeClickable(card, () -> new MonsterInspectDialog(this, gameState, spriteService, soundPlayer, idx).setVisible(true));
 
 			String leadTag = (i == 0) ? " &bull; Lead" : "";
 			JLabel headerRow = boldLabel(mon.getDisplayName(sp) + " Lv." + mon.getLevel());
@@ -428,6 +432,8 @@ public class RuneTamerPanel extends PluginPanel
 			xpBar.setAlignmentX(Component.LEFT_ALIGNMENT);
 			card.add(Box.createVerticalStrut(2));
 			card.add(xpBar);
+			card.add(Box.createVerticalStrut(4));
+			card.add(new HeldItemSlot(gameState, mon));
 
 			partyPanel.add(card);
 			partyPanel.add(Box.createVerticalStrut(5));
@@ -467,20 +473,6 @@ public class RuneTamerPanel extends PluginPanel
 				encountersPanel.add(card);
 				encountersPanel.add(Box.createVerticalStrut(6));
 			}
-		}
-
-		int totems = save.getItemCount("mythic_lure");
-		if (totems > 0)
-		{
-			JPanel card = cardPanel();
-			card.add(boldLabel("Boss Totem (" + totems + ")"));
-			card.add(mutedLabel("Summons Zulrah, Vorkath, or Jad."));
-			JButton useTotem = smallButton("Use Boss Totem");
-			useTotem.addActionListener(e -> launch(gameState.startTotemEncounter(shinyOddsSupplier.get())));
-			card.add(Box.createVerticalStrut(3));
-			card.add(useTotem);
-			encountersPanel.add(card);
-			encountersPanel.add(Box.createVerticalStrut(6));
 		}
 
 		encountersPanel.add(sectionLabel("Banked Encounters"));
@@ -580,7 +572,6 @@ public class RuneTamerPanel extends PluginPanel
 		fillBagPage(save, BagPage.FOOD, ItemDefinition.Category.CONSUMABLE, null, null);
 		fillBagPage(save, BagPage.HELD, ItemDefinition.Category.HELD_ITEM, "Equip...", this::openEquipDialog);
 		fillBagPage(save, BagPage.SCROLLS, ItemDefinition.Category.TEACHABLE_SCROLL, "Teach...", this::openTeachScrollDialog);
-		fillBagPage(save, BagPage.OTHER, ItemDefinition.Category.SPECIAL, null, null);
 		fillBagPage(save, BagPage.OTHER, ItemDefinition.Category.ELITE_DROP, null, null);
 
 		for (Map.Entry<BagPage, JPanel> entry : bagPages.entrySet())
@@ -708,7 +699,7 @@ public class RuneTamerPanel extends PluginPanel
 		for (int i = 0; i < target.getMoves().size(); i++)
 		{
 			Move mv = MoveRegistry.get(target.getMoves().get(i).getMoveId());
-			moveNames[i] = mv.getName() + " (" + mv.getType().getDisplayName() + ", Pwr " + mv.getPower() + ")";
+			moveNames[i] = mv.getName() + " (" + mv.getType().getDisplayName() + ", " + mv.describePower() + ")";
 		}
 		Object replaceChoice = JOptionPane.showInputDialog(
 			this,
@@ -1041,6 +1032,13 @@ public class RuneTamerPanel extends PluginPanel
 		{
 			card.add(Box.createVerticalStrut(3));
 			card.add(mutedLabel(topic.getText()));
+			if (topic == GuideTopic.PLACES)
+			{
+				JButton locations = smallButton("Show all locations");
+				locations.addActionListener(e -> new LocationsDialog(this).setVisible(true));
+				card.add(Box.createVerticalStrut(4));
+				card.add(locations);
+			}
 		}
 		makeClickable(card, () ->
 		{

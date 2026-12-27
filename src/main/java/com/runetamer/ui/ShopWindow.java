@@ -11,14 +11,19 @@ import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.Font;
+import java.awt.GridLayout;
+import java.util.function.IntConsumer;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
+import javax.swing.ButtonGroup;
 import javax.swing.JButton;
 import javax.swing.JDialog;
 import javax.swing.JLabel;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
+import javax.swing.JToggleButton;
 
 public class ShopWindow extends JDialog
 {
@@ -33,6 +38,10 @@ public class ShopWindow extends JDialog
 	private final String npcName;
 	private final JLabel coinLabel = new JLabel();
 	private final JPanel listPanel = new JPanel();
+	private final JScrollPane scroll = new JScrollPane(listPanel,
+		JScrollPane.VERTICAL_SCROLLBAR_ALWAYS, JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+	private final JToggleButton buyTab = new JToggleButton("Buy", true);
+	private final JToggleButton sellTab = new JToggleButton("Sell");
 
 	public ShopWindow(Component parent, GameStateManager gameState, String npcName, ShopStock stock)
 	{
@@ -60,15 +69,29 @@ public class ShopWindow extends JDialog
 		coinLabel.setFont(coinLabel.getFont().deriveFont(Font.BOLD, 12f));
 		header.add(title, BorderLayout.WEST);
 		header.add(coinLabel, BorderLayout.EAST);
+		JPanel modes = new JPanel(new GridLayout(1, 2, 6, 0));
+		modes.setBackground(BG_DARK);
+		modes.setBorder(BorderFactory.createEmptyBorder(8, 0, 0, 0));
+		ButtonGroup group = new ButtonGroup();
+		for (JToggleButton tab : new JToggleButton[]{buyTab, sellTab})
+		{
+			tab.setFocusable(false);
+			tab.addActionListener(e ->
+			{
+				rebuild();
+				scroll.getVerticalScrollBar().setValue(0);
+			});
+			group.add(tab);
+			modes.add(tab);
+		}
+		header.add(modes, BorderLayout.SOUTH);
 		root.add(header, BorderLayout.NORTH);
 
 		listPanel.setLayout(new BoxLayout(listPanel, BoxLayout.Y_AXIS));
 		listPanel.setBackground(BG_DARK);
-		JScrollPane sp = new JScrollPane(listPanel,
-			JScrollPane.VERTICAL_SCROLLBAR_ALWAYS, JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
-		sp.setBorder(BorderFactory.createLineBorder(new Color(65, 65, 65)));
-		sp.getVerticalScrollBar().setUnitIncrement(16);
-		root.add(sp, BorderLayout.CENTER);
+		scroll.setBorder(BorderFactory.createLineBorder(new Color(65, 65, 65)));
+		scroll.getVerticalScrollBar().setUnitIncrement(16);
+		root.add(scroll, BorderLayout.CENTER);
 
 		JButton close = new JButton("Close");
 		close.setFocusable(false);
@@ -88,7 +111,85 @@ public class ShopWindow extends JDialog
 		int badges = save.getBadges().size();
 		coinLabel.setText(save.getCoins() + " gp  |  " + badges + (badges == 1 ? " badge" : " badges"));
 		listPanel.removeAll();
+		if (sellTab.isSelected())
+		{
+			addSellCards(save);
+		}
+		else
+		{
+			addStockCards(save);
+		}
+		listPanel.revalidate();
+		listPanel.repaint();
+	}
 
+	/**
+	 * Everything in the bag, as any shop buys any item.
+	 */
+	private void addSellCards(PlayerSave save)
+	{
+		for (BallTier tier : BallTier.values())
+		{
+			if (save.getBallCount(tier) > 0)
+			{
+				addSellCard(tier.getDisplayName(), save.getBallCount(tier), tier.getSellPrice(), tier.getShopPrice() == 0,
+					amount -> gameState.sellBall(tier, amount));
+			}
+		}
+		for (ItemDefinition def : ItemRegistry.all())
+		{
+			if (save.getItemCount(def.getId()) > 0)
+			{
+				addSellCard(def.getName(), save.getItemCount(def.getId()), def.getSellPrice(), def.getShopPrice() == 0,
+					amount -> gameState.sellItem(def.getId(), amount));
+			}
+		}
+		if (listPanel.getComponentCount() == 0)
+		{
+			listPanel.add(lbl("Your bag is empty.", TEXT_MUTED, 16f, Font.PLAIN));
+		}
+	}
+
+	private void addSellCard(String name, int count, int price, boolean unique, IntConsumer sell)
+	{
+		JPanel card = card();
+		JPanel info = new JPanel();
+		info.setLayout(new BoxLayout(info, BoxLayout.Y_AXIS));
+		info.setOpaque(false);
+		info.add(lbl(name + " x" + count, TEXT_LIGHT, 16f, Font.BOLD));
+		info.add(lbl(price + " gp each", TEXT_MUTED, 16f, Font.PLAIN));
+		card.add(info, BorderLayout.CENTER);
+
+		JPanel buttons = new JPanel(new GridLayout(1, 2, 4, 0));
+		buttons.setOpaque(false);
+		for (int amount : count > 1 ? new int[]{1, count} : new int[]{1})
+		{
+			JButton button = new JButton(amount == 1 ? "Sell" : "Sell all");
+			button.setFocusable(false);
+			button.setToolTipText("For " + amount * price + " gp");
+			button.addActionListener(e ->
+			{
+				if (!unique || confirmSale(name, amount, amount * price))
+				{
+					sell.accept(amount);
+					rebuild();
+				}
+			});
+			buttons.add(button);
+		}
+		card.add(buttons, BorderLayout.EAST);
+		listPanel.add(card);
+		listPanel.add(Box.createVerticalStrut(5));
+	}
+
+	private boolean confirmSale(String name, int amount, int coins)
+	{
+		return JOptionPane.showConfirmDialog(this, "Sell " + amount + " x " + name + " for " + coins + " gp?\nShops don't sell this, so you can't buy it back.",
+			"Sell", JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION;
+	}
+
+	private void addStockCards(PlayerSave save)
+	{
 		if (!stock.getBalls().isEmpty())
 		{
 			listPanel.add(section("RuneBalls"));
@@ -146,9 +247,6 @@ public class ShopWindow extends JDialog
 				listPanel.add(Box.createVerticalStrut(5));
 			}
 		}
-
-		listPanel.revalidate();
-		listPanel.repaint();
 	}
 
 	/**

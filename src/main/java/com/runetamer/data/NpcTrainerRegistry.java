@@ -3,6 +3,8 @@ package com.runetamer.data;
 import com.runetamer.model.TrainerData;
 import com.runetamer.model.TrainerData.TeamEntry;
 import java.util.Arrays;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -153,6 +155,14 @@ public final class NpcTrainerRegistry
 			}
 		}
 		return null;
+	}
+
+	/**
+	 * The townsfolk that can be challenged, without gym leaders.
+	 */
+	public static Collection<TrainerData> getTownsfolk()
+	{
+		return Collections.unmodifiableCollection(NPC_TRAINERS.values());
 	}
 
 	public static int getAverageLevel(TrainerData trainer)

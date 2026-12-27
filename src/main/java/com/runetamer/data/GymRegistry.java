@@ -143,7 +143,7 @@ public final class GymRegistry
 	}
 
 	/**
-	 * The first member of the Elite Four before the given one that is not in the set of beaten ids, or null.
+	 * The closest member of the Elite Four before the given one that is not in the set of beaten ids, or null.
 	 */
 	public static TrainerData getEliteFourToBeatFirst(TrainerData trainer, Collection<String> beatenIds)
 	{
@@ -151,18 +151,19 @@ public final class GymRegistry
 		{
 			return null;
 		}
+		TrainerData closest = null;
 		for (TrainerData member : getByKind(Kind.ELITE_FOUR))
 		{
 			if (member.getId().equals(trainer.getId()))
 			{
-				return null;
+				break;
 			}
 			if (!beatenIds.contains(member.getId()))
 			{
-				return member;
+				closest = member;
 			}
 		}
-		return null;
+		return closest;
 	}
 
 	public static int getBadgeCount()

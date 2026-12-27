@@ -1,338 +1,338 @@
-# lower case NPC name	shop kind
-'squawking' steve beanie	FOOD
-aemad	GENERAL
-agelus	HERBLORE
-agmundi	CLOTHING
-aleck	HUNTER
-alfonse the waiter	FOOD
-ali the barman	FOOD
-alice	HERBLORE
-allanna	HERBLORE
-alry the angler	FOOD
-amelia	HERBLORE
-ameyalli	HERBLORE
-amos	JEWELLERY
-aneirin	ARMOUR
-anton	WEAPONS
-antonius	FOOD
-apothecary	HERBLORE
-arcuani	RANGED
-arhein	GENERAL
-armour salesman	RANGED
-arnold lydspor	GENERAL
-artima	CLOTHING
-artimeus	HUNTER
-asyff	CLOTHING
-aubury	MAGIC
-aurel	GENERAL
-ava	RANGED
-baba yaga	MAGIC
-baker	FOOD
-barker	CLOTHING
-barmaid	FOOD
-barman	FOOD
-bartender	FOOD
-bast	FOOD
-betty	MAGIC
-blacksmith	METALS
-blair	ARMOUR
-bob	WEAPONS
-bolkoy	GENERAL
-bow and arrow salesman	RANGED
-branwen	HERBLORE
-brian	RANGED
-briget	WEAPONS
-brikka	FOOD
-caerwyn	FOOD
-camarst	FOOD
-candle maker	CLOTHING
-cassie	ARMOUR
-celyn	WEAPONS
-chadwell	GENERAL
-charley	FOOD
-charlie the cook	FOOD
-cobado	FOOD
-conara	JEWELLERY
-cook	FOOD
-daga	WEAPONS
-dal	GENERAL
-dalldav	RANGED
-darren	CLOTHING
-daryl	RANGED
-davon	JEWELLERY
-declan	CLOTHING
-delf	METALS
-derwen	FOOD
-despoina callidra	FOOD
-diana	WEAPONS
-dommik	CLOTHING
-doria	CLOTHING
-drasdan ranor	GENERAL
-drogo dwarf	METALS
-durrik	GENERAL
-edmond	CLOTHING
-edward	CLOTHING
-efa	MAGIC
-efaritay hallow	WEAPONS
-eira	FOOD
-elder blunn	WEAPONS
-elder coco	CLOTHING
-elder krill	FOOD
-elder reggle	HERBLORE
-elder strom	HUNTER
-eleanor	JEWELLERY
-elgan	MAGIC
-embalmer	FOOD
-emblem trader	HUNTER
-emelio	FOOD
-emily	FOOD
-erdan	ARMOUR
-eudav	GENERAL
-ezekial lovecraft	FOOD
-fairy shop keeper	GENERAL
-farmer bea	HUNTER
-fat tony	FOOD
-faustus	FOOD
-feoras	WEAPONS
-fernahei	FOOD
-fidelio	GENERAL
-filamina	MAGIC
-finn	GENERAL
-fionella	GENERAL
-fish monger	FOOD
-fishmonger	FOOD
-floria	CLOTHING
-flosi dalksson	FOOD
-flynn	WEAPONS
-fortunato	FOOD
-frankie	FOOD
-frenita	FOOD
-friendly forester	METALS
-frincos	HERBLORE
-fuggy	FOOD
-fur merchant	HUNTER
-fur trader	HUNTER
-gabooty	CLOTHING
-gaius	WEAPONS
-garden supplier	HERBLORE
-gem merchant	JEWELLERY
-gem trader	JEWELLERY
-gerrant	FOOD
-gethin	FOOD
-ghost shopkeeper	GENERAL
-glenda	JEWELLERY
-gnome waiter	FOOD
-golova	FOOD
-grace	CLOTHING
-greengrocer	FOOD
-gregory	FOOD
-grinka krast	CLOTHING
-grum	JEWELLERY
-guinevere	CLOTHING
-gulldamar	JEWELLERY
-gulluck	WEAPONS
-gunslik	GENERAL
-gwallter	GENERAL
-gwyn	METALS
-halla	CLOTHING
-hamab	CLOTHING
-harry	FOOD
-heckel funch	FOOD
-helemos	WEAPONS
-henderson	FOOD
-hendor	METALS
-herquin	JEWELLERY
-hervi	JEWELLERY
-hickton	RANGED
-hirko	RANGED
-holoy	RANGED
-horace	GENERAL
-horvik	METALS
-hring hring	METALS
-hudo	FOOD
-huito	HERBLORE
-hura	RANGED
-ian	CLOTHING
-ichta	ARMOUR
-ifaba	GENERAL
-imia	HUNTER
-irksol	JEWELLERY
-iron bill	RANGED
-ishmael	FOOD
-ivan strom	WEAPONS
-iwan	WEAPONS
-jack	CLOTHING
-jamila	CLOTHING
-jatix	HERBLORE
-jennifer	GENERAL
-jiminua	GENERAL
-joe	FOOD
-jofridr mordstatter	CLOTHING
-jorzik	ARMOUR
-jossik	GENERAL
-jukat	WEAPONS
-kaleb paramaya	FOOD
-kaylee	FOOD
-kazemde	GENERAL
-keepa kettilon	FOOD
-kenelme	FOOD
-khazard barman	FOOD
-kjut	FOOD
-larry	CLOTHING
-leenz	GENERAL
-leke quo keran	WEAPONS
-lenyig karna	FOOD
-leon	HUNTER
-leprechaun larry	HERBLORE
-lidio	FOOD
-lilly	HERBLORE
-lliann	CLOTHING
-llio	HERBLORE
-logava	FOOD
-louie legs	ARMOUR
-lowe	RANGED
-lucy	FOOD
-lunami	WEAPONS
-lundail	MAGIC
-lurgon	GENERAL
-mag	HERBLORE
-mage of zamorak	MAGIC
-mairin	FOOD
-mama	FOOD
-market seller	GENERAL
-marla	FOOD
-martin thwait	GENERAL
-megan	FOOD
-melana moonlander	GENERAL
-metla	METALS
-mike	CLOTHING
-mr supplies jnr	GENERAL
-munty	GENERAL
-nahta	MAGIC
-nardok	WEAPONS
-nathifa	FOOD
-necto	METALS
-neil	CLOTHING
-nia	CLOTHING
-nolar	CLOTHING
-noterazzo	GENERAL
-nulodion	RANGED
-nurmof	METALS
-obli	GENERAL
-ogre merchant	HERBLORE
-old man ral	WEAPONS
-olivia	HERBLORE
-oobapohk	RANGED
-ordan	METALS
-oronwen	CLOTHING
-osian	JEWELLERY
-osvald	FOOD
-oswald	FOOD
-oziach	METALS
-peksa	ARMOUR
-pellem	HUNTER
-perdie	HUNTER
-perry	WEAPONS
-petrified pete	METALS
-picaria	FOOD
-primula	HERBLORE
-prospector percy	CLOTHING
-quartermaster	WEAPONS
-rachael	FOOD
-raetul	CLOTHING
-ranael	ARMOUR
-randivor	FOOD
-rasolo	GENERAL
-rauborn	FOOD
-raum urda-stein	ARMOUR
-razmire keelgan	GENERAL
-regath	GENERAL
-reldak	ARMOUR
-richard	HERBLORE
-rimae sirsalis	CLOTHING
-roachey	FOOD
-roavar	FOOD
-robyn	CLOTHING
-rokuh	FOOD
-rometti	CLOTHING
-romily weaklax	FOOD
-rommik	CLOTHING
-rufus	FOOD
-runa	FOOD
-salius	ARMOUR
-sam	CLOTHING
-samir	FOOD
-santiri	WEAPONS
-sarah	HERBLORE
-saro	ARMOUR
-scavvo	METALS
-sebamo	MAGIC
-seddu	ARMOUR
-shop assistant	GENERAL
-shop keeper	GENERAL
-shopkeeper	GENERAL
-sian	RANGED
-sigmund the merchant	GENERAL
-silk merchant	CLOTHING
-silver merchant	JEWELLERY
-simon	CLOTHING
-sir tiffy cashien	ARMOUR
-sir vyvin	WEAPONS
-skulgrimen	ARMOUR
-skuli myrka	WEAPONS
-smith	WEAPONS
-solihib	FOOD
-spice merchant	FOOD
-spice seller	FOOD
-spike	WEAPONS
-spirit angler	FOOD
-stonemason	METALS
-sulisal	FOOD
-tamayu	WEAPONS
-tati and sune	METALS
-teicuh	MAGIC
-thessalia	CLOTHING
-thirus	METALS
-thora the barkeep	FOOD
-thurid	ARMOUR
-thyria	MAGIC
-tiadeche	FOOD
-tina	FOOD
-tizoro	METALS
-toci	JEWELLERY
-toothy	METALS
-tostig	FOOD
-trader crewmember	GENERAL
-trader stan	GENERAL
-trader sven	CLOTHING
-tribal weapon salesman	RANGED
-tutab	MAGIC
-tynan	FOOD
-tzhaar-hur-lek	JEWELLERY
-tzhaar-hur-rin	METALS
-tzhaar-hur-tel	WEAPONS
-tzhaar-hur-zal	ARMOUR
-tzhaar-mej-roh	MAGIC
-urbi	WEAPONS
-valaine	ARMOUR
-vanessa	HERBLORE
-vanligga gastfrihet	HUNTER
-vannah	HERBLORE
-varrian sobak	CLOTHING
-veliaf hurtz	FOOD
-vermundi	CLOTHING
-vigr	WEAPONS
-wayne	ARMOUR
-william	CLOTHING
-wistan	GENERAL
-wizard akutha	MAGIC
-wizard sinina	MAGIC
-wydin	FOOD
-xochitl	CLOTHING
-yarnio	FOOD
-yarsul	METALS
-yrsa	CLOTHING
-zaff	MAGIC
-zeke	WEAPONS
-zembo	FOOD
-zenesha	ARMOUR
+# NPC name	shop kind	location
+'Squawking' Steve Beanie	FOOD	The Pandemonium
+Aemad	GENERAL	East Ardougne
+Agelus	HERBLORE	Ortus Farm
+Agmundi	CLOTHING	Keldagrim
+Aleck	HUNTER	Yanille
+Alfonse the waiter	FOOD	Brimhaven
+Ali the Barman	FOOD	Pollnivneach
+Alice	HERBLORE	Alice's farm
+Allanna	HERBLORE	Farming Guild
+Alry the Angler	FOOD	Molch lake
+Amelia	HERBLORE	Farming Guild
+Ameyalli	HERBLORE	Kastori
+Amos	JEWELLERY	Port Roberts
+Aneirin	ARMOUR	Prifddinas
+Anton	WEAPONS	of Warriors' Guild
+Antonius	FOOD	Moonrise Brewery and Winery
+Apothecary	HERBLORE	Varrock
+Arcuani	RANGED	Tal Teklan
+Arhein	GENERAL	Catherby
+Armour salesman	RANGED	Ranging Guild
+Arnold Lydspor	GENERAL	Piscatoris Fishing Colony
+Artima	CLOTHING	Civitas illa Fortis
+Artimeus	HUNTER	Nardah
+Asyff	CLOTHING	Varrock
+Aubury	MAGIC	Varrock
+Aurel	GENERAL	Burgh de Rott
+Ava	RANGED	Draynor Manor
+Baba Yaga	MAGIC	Lunar Isle
+Baker	FOOD	Civitas illa Fortis / East Ardougne / Kourend Castle
+Barker	CLOTHING	Canifis
+Barmaid	FOOD	Eastern Keldagrim
+Barman	FOOD	Grand Tree / Under Port Sarim / Under Varrock / Western Keldagrim
+Bartender	FOOD	Aldarin / Auburnvale / Bandit Village in the Kharidian Desert / Brimhaven / Cam Torum / Civitas illa Fortis / East Ardougne / Lumbridge / Mistrock / Nemus Retreat / North-east of Varrock / Outer Fortis / Port Roberts / Port Sarim / Quetzacalli Gorge / Seers' Village / Varrock / Yanille
+Bast	FOOD	Kingstown
+Betty	MAGIC	Port Sarim
+Blacksmith	METALS	Cam Torum / Civitas illa Fortis
+Blair	ARMOUR	Shayzien
+Bob	WEAPONS	Lumbridge
+Bolkoy	GENERAL	Tree Gnome Village
+Bow and Arrow salesman	RANGED	Ranging Guild
+Branwen	HERBLORE	Prifddinas
+Brian	RANGED	Port Sarim / Rimmington
+Briget	WEAPONS	Shayzien
+Brikka	FOOD	Deepfin Point
+Caerwyn	FOOD	Prifddinas
+Camarst	FOOD	Ferox Enclave
+Candle maker	CLOTHING	Catherby
+Cassie	ARMOUR	Falador
+Celyn	WEAPONS	Prifddinas
+Chadwell	GENERAL	West Ardougne
+Charley	FOOD	Mos Le'Harmless
+Charlie the cook	FOOD	Brimhaven
+Cobado	FOOD	Civitas illa Fortis
+Conara	JEWELLERY	Cam Torum
+Cook	FOOD	Lumbridge Castle
+Daga	WEAPONS	Ape Atoll
+Dal	GENERAL	Gu'Tanoth
+Dalldav	RANGED	Lletya
+Darren	CLOTHING	East of Wilderness Agility Course
+Daryl	RANGED	Shayzien
+Davon	JEWELLERY	Brimhaven
+Declan	CLOTHING	Auchrie
+Delf	METALS	Port Roberts
+Derwen	FOOD	Prifddinas
+Despoina Callidra	FOOD	Darkmeyer
+Diana	WEAPONS	of Myths' Guild
+Dommik	CLOTHING	Al Kharid
+Doria	CLOTHING	Port Roberts
+Drasdan Ranor	GENERAL	Darkmeyer
+Drogo dwarf	METALS	Dwarven Mines
+Durrik	GENERAL	Deepfin Mine
+Edmond	CLOTHING	South of lava maze
+Edward	CLOTHING	Around the Rogues' Castle
+Efa	MAGIC	Prifddinas
+Efaritay Hallow	WEAPONS	Castle Drakan
+Eira	FOOD	Prifddinas
+Elder Blunn	WEAPONS	The Summer Shore
+Elder Coco	CLOTHING	The Summer Shore
+Elder Krill	FOOD	The Summer Shore
+Elder Reggle	HERBLORE	The Great Conch
+Elder Strom	HUNTER	The Summer Shore
+Eleanor	JEWELLERY	Port Roberts
+Elgan	MAGIC	Prifddinas
+Embalmer	FOOD	Sophanem
+Emblem Trader	HUNTER	Daimon's Crater / Edgeville / Grand Exchange, Edgeville
+Emelio	FOOD	Varlamore
+Emily	FOOD	Falador
+Erdan	ARMOUR	of Myths' Guild
+Eudav	GENERAL	Lletya
+Ezekial Lovecraft	FOOD	Witchaven
+Fairy shop keeper	GENERAL	Zanaris
+Farmer Bea	HUNTER	Bea's farm
+Fat Tony	FOOD	Wilderness Bandit Camp
+Faustus	FOOD	Aldarin
+Feoras	WEAPONS	Lumbridge
+Fernahei	FOOD	Shilo Village
+Fidelio	GENERAL	Canifis
+Filamina	MAGIC	Arceuus
+Finn	GENERAL	Miscellania Expansion
+Fionella	GENERAL	of Legends' Guild
+Fish monger	FOOD	Rellekka / The Warrens
+Fishmonger	FOOD	Etceteria / Miscellania
+Floria	CLOTHING	Civitas illa Fortis
+Flosi Dalksson	FOOD	Jatizso
+Flynn	WEAPONS	Falador
+Fortunato	FOOD	Draynor Village
+Frankie	FOOD	Port Piscarilius
+Frenita	FOOD	Yanille
+Friendly Forester	METALS	Draynor Village
+Frincos	HERBLORE	Entrana
+Fuggy	FOOD	Lovakengj
+Fur Merchant	HUNTER	Civitas illa Fortis
+Fur trader	HUNTER	East Ardougne / Rellekka
+Gabooty	CLOTHING	Tai Bwo Wannai
+Gaius	WEAPONS	Taverley
+Garden supplier	HERBLORE	Falador Park
+Gem merchant	JEWELLERY	Civitas illa Fortis / East Ardougne / Kourend Castle
+Gem trader	JEWELLERY	Al Kharid
+Gerrant	FOOD	Port Sarim
+Gethin	FOOD	Lletya
+Ghost shopkeeper	GENERAL	Port Phasmatys
+Glenda	JEWELLERY	Prifddinas
+Gnome Waiter	FOOD	Grand Tree
+Golova	FOOD	Hosidius
+Grace	CLOTHING	Rogues' Den (Burthorpe)
+Greengrocer	FOOD	Etceteria / Miscellania
+Gregory	FOOD	Port Roberts
+Grinka Krast	CLOTHING	Darkmeyer
+Grum	JEWELLERY	Port Sarim
+Guinevere	CLOTHING	Prifddinas
+Gulldamar	JEWELLERY	Keldagrim
+Gulluck	WEAPONS	Grand Tree
+Gunslik	GENERAL	Keldagrim
+Gwallter	GENERAL	Prifddinas
+Gwyn	METALS	Prifddinas
+Halla	CLOTHING	Miscellania Expansion
+Hamab	CLOTHING	Ape Atoll
+Harry	FOOD	Catherby
+Heckel Funch	FOOD	Grand Tree
+Helemos	WEAPONS	of the Heroes' Guild
+Henderson	FOOD	The Pandemonium
+Hendor	METALS	Mining Guild
+Herquin	JEWELLERY	Falador
+Hervi	JEWELLERY	Keldagrim
+Hickton	RANGED	Catherby
+Hirko	RANGED	Keldagrim Palace
+Holoy	RANGED	White Wolf Mountain
+Horace	GENERAL	Hosidius
+Horvik	METALS	Varrock
+Hring Hring	METALS	Jatizso
+Hudo	FOOD	Grand Tree
+Huito	HERBLORE	Cam Torum
+Hura	RANGED	Dwarven Mines
+Ian	CLOTHING	Forgotten Cemetery
+Ichta	ARMOUR	Mistrock
+Ifaba	GENERAL	Ape Atoll
+Imia	HUNTER	Hunter Guild
+Irksol	JEWELLERY	Zanaris
+Iron Bill	RANGED	Port Roberts
+Ishmael	FOOD	Ruins of Unkah
+Ivan Strom	WEAPONS	Meiyerditch
+Iwan	WEAPONS	Prifddinas
+Jack	CLOTHING	of Myths' Guild
+Jamila	CLOTHING	Sophanem
+Jatix	HERBLORE	Taverley
+Jennifer	GENERAL	Shayzien
+Jiminua	GENERAL	Karamja
+Joe	FOOD	Mos Le'Harmless
+Jofridr Mordstatter	CLOTHING	Neitiznot
+Jorzik	ARMOUR	Blast Furnace in Keldagrim
+Jossik	GENERAL	Lighthouse
+Jukat	WEAPONS	Zanaris
+Kaleb Paramaya	FOOD	Shilo Village
+Kaylee	FOOD	Falador
+Kazemde	GENERAL	Nardah
+Keepa Kettilon	FOOD	Jatizso
+Kenelme	FOOD	Port Piscarilius
+Khazard barman	FOOD	South-western corner of the Fight Arena
+Kjut	FOOD	Keldagrim
+Larry	CLOTHING	Graveyard of Shadows/Bone Yard
+Leenz	GENERAL	Port Piscarilius
+Leke quo Keran	WEAPONS	Mount Karuulm
+Lenyig Karna	FOOD	Darkmeyer
+Leon	HUNTER	Yanille
+Leprechaun Larry	HERBLORE	Troll Stronghold
+Lidio	FOOD	of Warriors' Guild
+Lilly	HERBLORE	of the Warriors' Guild
+Lliann	CLOTHING	Prifddinas
+Llio	HERBLORE	Prifddinas
+Logava	FOOD	Hosidius
+Louie Legs	ARMOUR	Al Kharid
+Lowe	RANGED	Varrock
+Lucy	FOOD	Falador
+Lunami	WEAPONS	Auburnvale
+Lundail	MAGIC	Mage Arena
+Lurgon	GENERAL	Dorgesh-Kaan
+Mag	HERBLORE	The Summer Shore
+Mage of Zamorak	MAGIC	Wilderness
+Mairin	FOOD	Underwater
+Mama	FOOD	Mos Le'Harmless
+Market seller	GENERAL	Pollnivneach
+Marla	FOOD	Port Roberts
+Martin Thwait	GENERAL	Rogues' Den
+Megan	FOOD	Falador
+Melana Moonlander	GENERAL	Lunar Isle
+Metla	METALS	Stonecutter Outpost
+Mike	CLOTHING	Mos Le'Harmless
+Mr Supplies Jnr	GENERAL	Wyrmscraig
+Munty	GENERAL	Lovakengj
+Nahta	MAGIC	Cam Torum
+Nardok	WEAPONS	Dorgesh-Kaan mine
+Nathifa	FOOD	Sophanem
+Necto	METALS	Mistrock
+Neil	CLOTHING	Bandit Camp
+Nia	CLOTHING	Prifddinas
+Nolar	CLOTHING	Keldagrim
+Noterazzo	GENERAL	Wilderness Bandit Camp
+Nulodion	RANGED	Ice Mountain workshop
+Nurmof	METALS	Dwarven Mines
+Obli	GENERAL	Shilo Village
+Ogre merchant	HERBLORE	Gu'Tanoth
+Old Man Ral	WEAPONS	Meiyerditch
+Olivia	HERBLORE	Draynor Village
+Oobapohk	RANGED	Marim
+Ordan	METALS	Blast Furnace in Keldagrim
+Oronwen	CLOTHING	Lletya
+Osian	JEWELLERY	Prifddinas
+Osvald	FOOD	Miscellania Expansion
+Oswald	FOOD	Shayzien
+Oziach	METALS	Edgeville
+Peksa	ARMOUR	Barbarian Village
+Pellem	HUNTER	Hunter Guild
+Perdie	HUNTER	Port Roberts
+Perry	WEAPONS	Woodcutting Guild
+Petrified Pete	METALS	Volcanic Mine
+Picaria	FOOD	Sunset Coast
+Primula	HERBLORE	Myths' Guild
+Prospector Percy	CLOTHING	Motherlode Mine
+Quartermaster	WEAPONS	The Fractured Archive central chamber / Tyras Camp
+Rachael	FOOD	Burthorpe Games Room
+Raetul	CLOTHING	Sophanem
+Ranael	ARMOUR	Al Kharid
+Randivor	FOOD	Keldagrim Palace
+Rasolo	GENERAL	South of Baxtorian Falls
+Rauborn	FOOD	Under Keldagrim
+Raum Urda-Stein	ARMOUR	Jatizso
+Razmire Keelgan	GENERAL	Mort'ton
+Regath	GENERAL	Arceuus
+Reldak	ARMOUR	Dorgesh-Kaan
+Richard	HERBLORE	Edgeville / Hosidius / North of East Ardougne
+Rimae Sirsalis	CLOTHING	Lunar Isle
+Roachey	FOOD	Fishing Guild
+Roavar	FOOD	Canifis
+Robyn	CLOTHING	Shayzien
+Rokuh	FOOD	Nardah
+Rometti	CLOTHING	Grand Tree
+Romily Weaklax	FOOD	Cooks' Guild
+Rommik	CLOTHING	Rimmington
+Rufus	FOOD	Canifis
+Runa	FOOD	Miscellania Expansion
+Salius	ARMOUR	Salvager Overlook
+Sam	CLOTHING	Burthorpe Games Room / East of Dark Warriors' Fortress
+Samir	FOOD	Port Roberts
+Santiri	WEAPONS	North-west corner of Keldagrim
+Sarah	HERBLORE	South Falador Farm
+Saro	ARMOUR	Keldagrim
+Scavvo	METALS	Champions' Guild
+Sebamo	MAGIC	Auburnvale
+Seddu	ARMOUR	Nardah
+Shop assistant	GENERAL	Lumbridge
+Shop keeper	GENERAL	Al Kharid / Bunbridge / Combat Training Camp / Edgeville / Falador / Lumbridge / Musa Point (Karamja) / Museum Camp / Port Khazard / Rimmington / The Warrens / Varrock
+Shopkeeper	GENERAL	Aldarin / Auburnvale / Cam Torum / Civitas illa Fortis / Kastori / Outer Fortis / Port Roberts / Quetzacalli Gorge / Salvager Overlook / Sunset Coast / Tal Teklan
+Sian	RANGED	Prifddinas
+Sigmund the Merchant	GENERAL	Rellekka
+Silk Merchant	CLOTHING	Civitas illa Fortis
+Silver merchant	JEWELLERY	East Ardougne
+Simon	CLOTHING	Chaos Temple
+Sir Tiffy Cashien	ARMOUR	Falador Park
+Sir Vyvin	WEAPONS	Falador
+Skulgrimen	ARMOUR	Rellekka
+Skuli Myrka	WEAPONS	Jatizso
+Smith	WEAPONS	Mos Le'Harmless
+Solihib	FOOD	Ape Atoll
+Spice Merchant	FOOD	Civitas illa Fortis
+Spice seller	FOOD	East Ardougne
+Spike	WEAPONS	Outer Fortis
+Spirit Angler	FOOD	Ruins of Unkah
+Stonemason	METALS	Keldagrim
+Sulisal	FOOD	Kastori
+Tamayu	WEAPONS	Tai Bwo Wannai
+Tati and Sune	METALS	Keldagrim
+Teicuh	MAGIC	Tal Teklan
+Thessalia	CLOTHING	Varrock
+Thirus	METALS	Lovakengj
+Thora the Barkeep	FOOD	Rellekka
+Thurid	ARMOUR	Sunset Coast
+Thyria	MAGIC	Arceuus
+Tiadeche	FOOD	Tai Bwo Wannai
+Tina	FOOD	Falador
+Tizoro	METALS	Cam Torum
+Toci	JEWELLERY	Aldarin
+Toothy	METALS	Lovakengj
+Tostig	FOOD	Burthorpe
+Trader Crewmember	GENERAL	Aldarin / Brimhaven / Catherby / Civitas illa Fortis / Corsair Cove / Deepfin Point / Karamja Shipyard / Land's End / Mos Le'Harmless / Musa Point / Port Khazard / Port Phasmatys / Port Piscarilius / Port Roberts / Port Tyras / Prifddinas / Red Rock / Sunset Coast / The Pandemonium / The Summer Shore
+Trader Stan	GENERAL	Port Sarim
+Trader Sven	CLOTHING	Meiyerditch
+Tribal Weapon Salesman	RANGED	Ranging Guild
+Tutab	MAGIC	Ape Atoll
+Tynan	FOOD	Port Piscarilius
+TzHaar-Hur-Lek	JEWELLERY	Mor Ul Rek
+TzHaar-Hur-Rin	METALS	Mor Ul Rek
+TzHaar-Hur-Tel	WEAPONS	Mor Ul Rek
+TzHaar-Hur-Zal	ARMOUR	Mor Ul Rek
+TzHaar-Mej-Roh	MAGIC	Mor Ul Rek
+Urbi	WEAPONS	Sophanem
+Valaine	ARMOUR	of Champions' Guild
+Vanessa	HERBLORE	Catherby
+Vanligga Gastfrihet	HUNTER	Jatizso
+Vannah	HERBLORE	Hosidius
+Varrian Sobak	CLOTHING	Darkmeyer
+Veliaf Hurtz	FOOD	Burgh de Rott
+Vermundi	CLOTHING	Keldagrim Palace
+Vigr	WEAPONS	Keldagrim
+Wayne	ARMOUR	Falador
+William	CLOTHING	Lava Dragon Isle
+Wistan	GENERAL	Burthorpe
+Wizard Akutha	MAGIC	Wizards' Guild
+Wizard Sinina	MAGIC	Wizards' Guild
+Wydin	FOOD	Port Sarim
+Xochitl	CLOTHING	Tal Teklan
+Yarnio	FOOD	Cam Torum
+Yarsul	METALS	Mining Guild
+Yrsa	CLOTHING	Rellekka
+Zaff	MAGIC	Varrock
+Zeke	WEAPONS	Al Kharid
+Zembo	FOOD	Karamja
+Zenesha	ARMOUR	East Ardougne

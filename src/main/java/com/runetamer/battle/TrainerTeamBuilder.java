@@ -35,6 +35,8 @@ public final class TrainerTeamBuilder
 	/** Below this level only the last monster holds an item. */
 	private static final int TEAM_ITEM_LEVEL = 30;
 	private static final int STRONG_ITEM_LEVEL = 60;
+	/** How good a status move is, compared to the power of other moves. */
+	private static final int STATUS_MOVE_RATING = 60;
 
 	private TrainerTeamBuilder()
 	{
@@ -90,21 +92,30 @@ public final class TrainerTeamBuilder
 		}
 		moves.sort(Comparator.comparingDouble(move -> -rate(move, species, physical)));
 		List<MoveSlot> slots = new ArrayList<>();
-		for (Move move : moves.subList(0, Math.min(MAX_MOVES, moves.size())))
+		boolean hasStatusMove = false;
+		for (Move move : moves)
 		{
-			slots.add(new MoveSlot(move.getId(), move.getMaxPp()));
+			boolean statusMove = move.getCategory() == MoveCategory.STATUS;
+			if (slots.size() < MAX_MOVES && !(statusMove && hasStatusMove))
+			{
+				slots.add(new MoveSlot(move.getId(), move.getMaxPp()));
+				hasStatusMove |= statusMove;
+			}
 		}
 		return slots;
 	}
 
 	private static double rate(Move move, MonsterSpecies species, boolean physical)
 	{
+		StatType best = physical ? StatType.ATK : StatType.MAG_ATK;
+		StatType other = physical ? StatType.MAG_ATK : StatType.ATK;
 		if (move.getCategory() == MoveCategory.STATUS)
 		{
-			return 60;
+			// Raising the attack it does not use is a wasted turn
+			return move.getStatChanges().stream().anyMatch(change -> change.isSelf() && change.getStages() > 0 && change.getStat() == other)
+				? 0 : STATUS_MOVE_RATING;
 		}
 		StatType stat = move.getCategory() == MoveCategory.PHYSICAL ? StatType.ATK : StatType.MAG_ATK;
-		StatType best = physical ? StatType.ATK : StatType.MAG_ATK;
 		boolean sameType = move.getType() == species.getPrimaryType() || move.getType() == species.getSecondaryType();
 		return move.getPower() * move.getAccuracy() / 100.0 * (sameType ? 1.5 : 1.0)
 			* species.getBaseStat(stat) / species.getBaseStat(best);

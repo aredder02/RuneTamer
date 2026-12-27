@@ -9,7 +9,7 @@ import com.runetamer.model.PlayerSave;
 import java.util.StringJoiner;
 
 /**
- * Describes how a species evolves, without giving away hidden evolutions the player has not found yet.
+ * Describes how a species evolves, without giving away species the player has not found yet.
  */
 final class EvolutionText
 {
@@ -23,13 +23,12 @@ final class EvolutionText
 		Evolution levelUp = EvolutionRegistry.getLevelEvolution(species.getId());
 		if (levelUp != null)
 		{
-			lines.add("Evolves into <b>" + SpeciesRegistry.get(levelUp.getToId()).getName() + "</b> at Lv. " + levelUp.getLevel());
+			lines.add("Evolves into <b>" + formatName(levelUp.getToId(), save) + "</b> at Lv. " + levelUp.getLevel());
 		}
 		for (Evolution hidden : EvolutionRegistry.getHiddenEvolutions(species.getId()))
 		{
-			boolean seen = save.getRuneDexSeen().contains(hidden.getToId());
 			boolean caught = save.getRuneDexCaught().contains(hidden.getToId());
-			lines.add("Hidden evolution: <b>" + (seen || caught ? SpeciesRegistry.get(hidden.getToId()).getName() : "???")
+			lines.add("Hidden evolution: <b>" + formatName(hidden.getToId(), save)
 				+ "</b> (Gilded Shard" + (hidden.getLevel() > 0 ? ", Lv. " + hidden.getLevel() + "+" : "")
 				+ (levelUp != null ? ", before it evolves at Lv. " + levelUp.getLevel() : "") + ")"
 				+ "<br><font color='#EBB941'>" + (caught ? formatConditions(hidden) : "Hint: <i>" + hidden.getHint() + "</i>") + "</font>");
@@ -40,6 +39,16 @@ final class EvolutionText
 				+ " it evolves when it levels up, unless you click it in the Party tab and choose Stop Evolving.</font>");
 		}
 		return lines.length() == 0 ? "Does not evolve" : lines.toString();
+	}
+
+	/**
+	 * The name of a species, or ??? until the player has seen or caught it.
+	 */
+	private static String formatName(String speciesId, PlayerSave save)
+	{
+		return save.getRuneDexSeen().contains(speciesId) || save.getRuneDexCaught().contains(speciesId)
+			? SpeciesRegistry.get(speciesId).getName()
+			: "???";
 	}
 
 	private static String formatConditions(Evolution evolution)

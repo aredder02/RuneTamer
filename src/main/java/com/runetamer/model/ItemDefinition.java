@@ -7,9 +7,12 @@ public class ItemDefinition
 		CONSUMABLE,
 		HELD_ITEM,
 		TEACHABLE_SCROLL,
-		ELITE_DROP,
-		SPECIAL
+		ELITE_DROP
 	}
+
+	/** The part of its price that shops pay for an item. */
+	static final double SELL_SHARE = 0.4;
+	private static final int UNIQUE_SELL_PRICE = 1500;
 
 	private final String id;
 	private final String name;
@@ -79,6 +82,14 @@ public class ItemDefinition
 	{
 		return new ItemDefinition(id, name, Category.HELD_ITEM, shopPrice, 0, false, false, null, description,
 			requiredBadges, effect, strength, type);
+	}
+
+	/**
+	 * What shops pay for this item. Those they do not sell themselves have a fixed price.
+	 */
+	public int getSellPrice()
+	{
+		return shopPrice > 0 ? (int) (shopPrice * SELL_SHARE) : UNIQUE_SELL_PRICE;
 	}
 
 	/**
