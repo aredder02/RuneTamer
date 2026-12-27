@@ -21,7 +21,7 @@
 # Morytania gym? Darkmeyer access? Or vampyrium?
 # Slayer masters should only give xp, but are tough. Slayer point rewards? Redeem for held items??
 # Death as elite four? elite five? Juna?
-# Bug: When Imp evolved into pyrefiend, it shows in party that it has Lead ability but it has Vengeance (gotten from IMP)
+# Bug: When Imp evolved into pyrefiend, it shows in party that it has Lead ability but it has Vengeance (gotten from IMP) (Fix families + evolution chains should make sense)
 # Show it move is magic or attack based in battle ui
 # Disallow fighting mobs within x tiles of healing spot
 Still a problem, you can just keep fighting and healing infinitely.
