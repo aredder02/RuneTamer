@@ -1,9 +1,20 @@
 package com.runetamer.model;
 
+import java.util.Collections;
 import java.util.List;
 
 public class TrainerData
 {
+	private static final int MAX_SKILL_LEVEL = 99;
+
+	public enum Kind
+	{
+		TOWNSFOLK,
+		CITY_GYM,
+		SLAYER_GYM,
+		ELITE_FOUR
+	}
+
 	public static class TeamEntry
 	{
 		private final String speciesId;
@@ -37,29 +48,67 @@ public class TrainerData
 	private final String name;
 	private final String title;
 	private final String badgeName;
-	private final boolean eliteFour;
-	private final int requiredBadges;
+	private final Kind kind;
 	private final int coinReward;
 	private final List<TeamEntry> team;
+	private final List<String> npcNames;
+	private final int requiredCombatLevel;
+	private final int requiredSlayerLevel;
+
+	public TrainerData(String id, String name, String title, int coinReward, List<TeamEntry> team)
+	{
+		this(id, name, title, null, Kind.TOWNSFOLK, coinReward, team, Collections.singletonList(name), 0, 0);
+	}
 
 	public TrainerData(
 		String id,
 		String name,
 		String title,
 		String badgeName,
-		boolean eliteFour,
-		int requiredBadges,
+		Kind kind,
 		int coinReward,
-		List<TeamEntry> team)
+		List<TeamEntry> team,
+		List<String> npcNames,
+		int requiredCombatLevel,
+		int requiredSlayerLevel)
 	{
 		this.id = id;
 		this.name = name;
 		this.title = title;
 		this.badgeName = badgeName;
-		this.eliteFour = eliteFour;
-		this.requiredBadges = requiredBadges;
+		this.kind = kind;
 		this.coinReward = coinReward;
 		this.team = team;
+		this.npcNames = npcNames;
+		this.requiredCombatLevel = requiredCombatLevel;
+		this.requiredSlayerLevel = requiredSlayerLevel;
+	}
+
+	/**
+	 * The same trainer, led by the NPC that currently holds the post.
+	 */
+	public TrainerData withName(String npcName)
+	{
+		return new TrainerData(id, npcName, title, badgeName, kind, coinReward, team, npcNames,
+			requiredCombatLevel, requiredSlayerLevel);
+	}
+
+	/**
+	 * As in OSRS, level 99 Slayer waives the combat level.
+	 */
+	public boolean meetsRequirements(int combatLevel, int slayerLevel)
+	{
+		return slayerLevel >= requiredSlayerLevel
+			&& (combatLevel >= requiredCombatLevel || slayerLevel >= MAX_SKILL_LEVEL);
+	}
+
+	/**
+	 * Readable level requirements, or an empty string if there are none.
+	 */
+	public String getRequirementText()
+	{
+		String text = requiredCombatLevel > 0 ? "Combat " + requiredCombatLevel : "";
+		return requiredSlayerLevel > 0 ? text + ", Slayer " + requiredSlayerLevel : text;
 	}
 
 	public String getId()
@@ -82,14 +131,22 @@ public class TrainerData
 		return badgeName;
 	}
 
-	public boolean isEliteFour()
+	public Kind getKind()
 	{
-		return eliteFour;
+		return kind;
 	}
 
-	public int getRequiredBadges()
+	/**
+	 * Whether this is a gym leader or a member of the Elite Four, rather than one of the townsfolk.
+	 */
+	public boolean isLeader()
 	{
-		return requiredBadges;
+		return kind != Kind.TOWNSFOLK;
+	}
+
+	public boolean isEliteFour()
+	{
+		return kind == Kind.ELITE_FOUR;
 	}
 
 	public int getCoinReward()
@@ -100,5 +157,13 @@ public class TrainerData
 	public List<TeamEntry> getTeam()
 	{
 		return team;
+	}
+
+	/**
+	 * Every NPC that can lead this gym, as some are replaced during quests.
+	 */
+	public List<String> getNpcNames()
+	{
+		return npcNames;
 	}
 }

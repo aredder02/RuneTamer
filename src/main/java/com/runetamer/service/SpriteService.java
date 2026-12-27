@@ -4,6 +4,8 @@ import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.runetamer.RuneTamerConfig;
+import com.runetamer.data.ShinyRegistry;
+import com.runetamer.data.SpeciesRegistry;
 import com.runetamer.model.MonsterSpecies;
 import java.awt.Color;
 import java.awt.Font;
@@ -43,6 +45,7 @@ public class SpriteService
 	private final RuneTamerConfig config;
 
 	private final Map<String, ImageIcon> cache = new ConcurrentHashMap<>();
+	private final Map<String, BufferedImage> rawCache = new ConcurrentHashMap<>();
 	private final Set<String> inFlight = ConcurrentHashMap.newKeySet();
 	private final Set<String> failed = ConcurrentHashMap.newKeySet();
 
@@ -56,31 +59,49 @@ public class SpriteService
 
 	public ImageIcon getSprite(MonsterSpecies species, int size, Consumer<ImageIcon> onLoaded)
 	{
+		return getSprite(species, size, false, onLoaded);
+	}
+
+	public ImageIcon getSprite(MonsterSpecies species, int size, boolean shiny, Consumer<ImageIcon> onLoaded)
+	{
 		if (species == null)
 		{
 			return null;
 		}
-		String key = species.getId() + "_" + size;
+		String key = cacheKey(species.getId(), size, shiny);
 		ImageIcon cached = cache.get(key);
 		if (cached != null)
 		{
 			return cached;
 		}
 
-		if (config.loadWikiSprites() && !failed.contains(species.getId()) && inFlight.add(species.getId()))
+		BufferedImage raw = rawCache.get(species.getId());
+		if (raw != null)
 		{
-			fetchFromWiki(species, size, onLoaded);
+			ImageIcon icon = buildIcon(species, raw, size, shiny);
+			cache.put(key, icon);
+			return icon;
 		}
 
-		return buildFallbackBadge(species, size);
+		if (config.loadWikiSprites() && !failed.contains(species.getId()) && inFlight.add(species.getId()))
+		{
+			fetchFromWiki(species, size, shiny, onLoaded);
+		}
+
+		return buildFallbackBadge(species, size, shiny);
 	}
 
-	private void fetchFromWiki(MonsterSpecies species, int size, Consumer<ImageIcon> onLoaded)
+	private String cacheKey(String speciesId, int size, boolean shiny)
+	{
+		return speciesId + "_" + size + (shiny ? "_shiny" : "");
+	}
+
+	private void fetchFromWiki(MonsterSpecies species, int size, boolean shiny, Consumer<ImageIcon> onLoaded)
 	{
 		String encodedTitle;
 		try
 		{
-			encodedTitle = URLEncoder.encode(species.getName(), StandardCharsets.UTF_8.name());
+			encodedTitle = URLEncoder.encode(SpeciesRegistry.getWikiTitle(species), StandardCharsets.UTF_8.name());
 		}
 		catch (Exception e)
 		{
@@ -123,7 +144,7 @@ public class SpriteService
 						inFlight.remove(species.getId());
 						return;
 					}
-					downloadImage(species, thumbUrl, size, onLoaded);
+					downloadImage(species, thumbUrl, size, shiny, onLoaded);
 				}
 				catch (Exception e)
 				{
@@ -163,7 +184,7 @@ public class SpriteService
 		return null;
 	}
 
-	private void downloadImage(MonsterSpecies species, String url, int size, Consumer<ImageIcon> onLoaded)
+	private void downloadImage(MonsterSpecies species, String url, int size, boolean shiny, Consumer<ImageIcon> onLoaded)
 	{
 		Request imgReq = new Request.Builder()
 			.url(url)
@@ -198,17 +219,9 @@ public class SpriteService
 							failed.add(species.getId());
 							return;
 						}
-						ImageIcon icon = scaleIcon(raw, size);
-						cache.put(species.getId() + "_" + size, icon);
-						// Also cache common card sizes
-						if (size != 56)
-						{
-							cache.put(species.getId() + "_56", scaleIcon(raw, 56));
-						}
-						if (size != 36)
-						{
-							cache.put(species.getId() + "_36", scaleIcon(raw, 36));
-						}
+						rawCache.put(species.getId(), raw);
+						ImageIcon icon = buildIcon(species, raw, size, shiny);
+						cache.put(cacheKey(species.getId(), size, shiny), icon);
 						if (onLoaded != null)
 						{
 							SwingUtilities.invokeLater(() -> onLoaded.accept(icon));
@@ -228,28 +241,30 @@ public class SpriteService
 		});
 	}
 
-	private ImageIcon scaleIcon(BufferedImage raw, int maxSize)
+	private ImageIcon buildIcon(MonsterSpecies species, BufferedImage raw, int maxSize, boolean shiny)
 	{
-		int w = raw.getWidth();
-		int h = raw.getHeight();
+		BufferedImage src = shiny ? ShinyRecolor.recolor(raw, ShinyRegistry.getColor(species.getId())) : raw;
+		int w = src.getWidth();
+		int h = src.getHeight();
 		double scale = Math.min((double) maxSize / w, (double) maxSize / h);
 		int nw = Math.max(1, (int) Math.round(w * scale));
 		int nh = Math.max(1, (int) Math.round(h * scale));
-		Image scaled = raw.getScaledInstance(nw, nh, Image.SCALE_SMOOTH);
+		Image scaled = src.getScaledInstance(nw, nh, Image.SCALE_SMOOTH);
 		return new ImageIcon(scaled);
 	}
 
-	private ImageIcon buildFallbackBadge(MonsterSpecies species, int size)
+	private ImageIcon buildFallbackBadge(MonsterSpecies species, int size, boolean shiny)
 	{
 		BufferedImage img = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);
 		Graphics2D g = img.createGraphics();
 		g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-		Color c1 = species.getPrimaryType().getColor();
+		Color base = species.getPrimaryType().getColor();
+		Color c1 = shiny ? ShinyRegistry.getColor(species.getId()) : base;
 		g.setColor(c1.darker());
 		g.fillOval(2, 2, size - 4, size - 4);
 		g.setColor(c1);
 		g.drawOval(2, 2, size - 4, size - 4);
-		g.setColor(Color.WHITE);
+		g.setColor(shiny ? Color.YELLOW : Color.WHITE);
 		g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, Math.max(10, size / 3)));
 		String initials = species.getName().substring(0, Math.min(2, species.getName().length())).toUpperCase();
 		int sw = g.getFontMetrics().stringWidth(initials);
@@ -262,6 +277,7 @@ public class SpriteService
 	public void clearCache()
 	{
 		cache.clear();
+		rawCache.clear();
 		failed.clear();
 		inFlight.clear();
 	}

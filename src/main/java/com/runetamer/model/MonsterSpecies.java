@@ -18,9 +18,6 @@ public class MonsterSpecies
 	private final int baseMagDef;
 	private final int baseSpeed;
 	private final int catchRate;
-	private final String evolvesToId;
-	private final int evolveLevel;
-	private final String hiddenEvolutionId;
 	private final Map<Integer, String> learnset;
 	private final List<PassiveAbility> possibleAbilities;
 	private final boolean starter;
@@ -44,9 +41,6 @@ public class MonsterSpecies
 		int baseMagDef,
 		int baseSpeed,
 		int catchRate,
-		String evolvesToId,
-		int evolveLevel,
-		String hiddenEvolutionId,
 		Map<Integer, String> learnset,
 		List<PassiveAbility> possibleAbilities,
 		boolean starter,
@@ -69,9 +63,6 @@ public class MonsterSpecies
 		this.baseMagDef = baseMagDef;
 		this.baseSpeed = baseSpeed;
 		this.catchRate = catchRate;
-		this.evolvesToId = evolvesToId;
-		this.evolveLevel = evolveLevel;
-		this.hiddenEvolutionId = hiddenEvolutionId;
 		this.learnset = learnset == null ? Collections.emptyMap() : learnset;
 		this.possibleAbilities = possibleAbilities == null ? Collections.singletonList(PassiveAbility.PROTECT_MELEE) : possibleAbilities;
 		this.starter = starter;
@@ -176,21 +167,6 @@ public class MonsterSpecies
 	public int getCatchRate()
 	{
 		return catchRate;
-	}
-
-	public String getEvolvesToId()
-	{
-		return evolvesToId;
-	}
-
-	public int getEvolveLevel()
-	{
-		return evolveLevel;
-	}
-
-	public String getHiddenEvolutionId()
-	{
-		return hiddenEvolutionId;
 	}
 
 	public Map<Integer, String> getLearnset()

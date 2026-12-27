@@ -6,6 +6,8 @@ import java.util.UUID;
 
 public class MonsterInstance
 {
+	public static final int MAX_LEVEL = 100;
+
 	private String uid;
 	private String speciesId;
 	private String nickname;
@@ -21,6 +23,7 @@ public class MonsterInstance
 	private StatusCondition status = StatusCondition.NONE;
 	private List<MoveSlot> moves = new ArrayList<>();
 	private String heldItemId;
+	private boolean evolutionStopped;
 	private transient boolean vengeanceUsed;
 	private transient String lastMoveUsedId;
 
@@ -40,7 +43,7 @@ public class MonsterInstance
 	{
 		this.uid = UUID.randomUUID().toString();
 		this.speciesId = speciesId;
-		this.level = Math.max(1, Math.min(99, level));
+		this.level = Math.max(1, Math.min(MAX_LEVEL, level));
 		this.xp = xpForLevel(this.level);
 		this.shiny = shiny;
 		this.elite = elite;
@@ -137,7 +140,7 @@ public class MonsterInstance
 
 	public int getXpToNextLevel()
 	{
-		if (level >= 99)
+		if (level >= MAX_LEVEL)
 		{
 			return 0;
 		}
@@ -146,7 +149,7 @@ public class MonsterInstance
 
 	public int getXpIntoCurrentLevel()
 	{
-		if (level >= 99)
+		if (level >= MAX_LEVEL)
 		{
 			return 1;
 		}
@@ -155,7 +158,7 @@ public class MonsterInstance
 
 	public int getXpNeededForCurrentLevel()
 	{
-		if (level >= 99)
+		if (level >= MAX_LEVEL)
 		{
 			return 1;
 		}
@@ -164,7 +167,7 @@ public class MonsterInstance
 
 	public int getXpProgressPercent()
 	{
-		if (level >= 99)
+		if (level >= MAX_LEVEL)
 		{
 			return 100;
 		}
@@ -203,7 +206,7 @@ public class MonsterInstance
 
 	public void setLevel(int level)
 	{
-		this.level = Math.max(1, Math.min(99, level));
+		this.level = Math.max(1, Math.min(MAX_LEVEL, level));
 	}
 
 	public int getXp()
@@ -214,6 +217,19 @@ public class MonsterInstance
 	public void setXp(int xp)
 	{
 		this.xp = Math.max(0, xp);
+	}
+
+	/**
+	 * Whether the player chose that this monster should not evolve by levelling up.
+	 */
+	public boolean isEvolutionStopped()
+	{
+		return evolutionStopped;
+	}
+
+	public void setEvolutionStopped(boolean evolutionStopped)
+	{
+		this.evolutionStopped = evolutionStopped;
 	}
 
 	public boolean isShiny()

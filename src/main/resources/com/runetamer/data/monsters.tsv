@@ -1,0 +1,899 @@
+# id	name	wikiPage (if different)	type1	type2	combatLevel	hp	atk	def	magAtk	magDef	speed	catchRate	flags (R=raid boss, B=boss, S=slayer)
+ice_demon	Ice demon		WATER	CHAOS	0	97	126	102	126	145	120	15	RB
+muttadile	Muttadile		EARTH		0	109	121	118	121	145	106	15	RB
+tekton	Tekton		EARTH		0	111	133	110	110	110	120	15	RB
+vanguard	Vanguard		EARTH		0	105	119	121	119	145	118	15	RB
+vasa_nistirio	Vasa Nistirio		EARTH	MIND	0	106	122	115	122	145	114	15	RB
+vespula	Vespula		NATURE	AIR	0	100	129	114	114	143	114	15	RB
+alrik	Alrik		NORMAL		1	38	47	47	47	47	51	200	
+chicken	Chicken		AIR		1	44	47	47	47	35	51	200	
+chinchompa	Chinchompa	Chinchompa (Hunter)	AIR		1	38	47	47	47	47	51	200	
+duck	Duck		AIR		1	44	47	47	47	35	51	200	
+duckling	Duckling		AIR		1	44	47	47	47	35	51	200	
+einar	Einar		NORMAL		1	38	47	47	47	47	51	200	
+gnome	Gnome		NATURE		1	44	47	47	47	35	51	200	
+gnome_child	Gnome child		NATURE		1	41	47	47	47	35	51	200	
+gnome_troop	Gnome troop		NATURE		1	44	47	47	47	48	51	200	
+gnome_woman	Gnome woman		NATURE		1	41	47	47	47	35	51	200	
+halla	Halla	Halla (Miscellania)	NORMAL		1	38	47	47	47	47	51	200	
+ragnar	Ragnar	Ragnar (Miscellania)	NORMAL		1	38	47	47	47	47	51	200	
+rat	Rat		EARTH		1	41	47	47	47	35	51	200	
+spider	Spider		NATURE		1	41	47	47	47	47	45	200	
+thorhild	Thorhild		NORMAL		1	38	47	47	47	47	51	200	
+undead_chicken	Undead chicken		DEATH	AIR	1	44	47	47	47	35	51	200	
+yrsa	Yrsa	Yrsa (Miscellania)	NORMAL		1	38	47	47	47	47	51	200	
+anja	Anja		NORMAL		2	50	49	49	49	39	53	194	
+black_chinchompa	Black chinchompa	Black chinchompa (Hunter)	AIR		2	40	49	49	49	49	53	194	
+broddi	Broddi		NORMAL		2	40	52	52	40	42	53	194	
+bunny	Bunny		NATURE		2	48	49	49	49	37	53	194	
+carnivorous_chinchompa	Carnivorous chinchompa		AIR		2	40	49	49	49	49	53	194	
+cow_calf	Cow calf		NORMAL		2	49	49	49	49	37	53	194	
+embertailed_jerboa	Embertailed jerboa		NORMAL		2	42	49	49	49	37	53	194	
+entrana_firebird	Entrana firebird		FIRE	AIR	2	48	49	49	49	37	51	194	
+hengel	Hengel		NORMAL		2	50	49	49	49	39	53	194	
+jeff	Jeff		NORMAL		2	50	49	49	49	44	53	194	
+jonny_the_beard	Jonny the Beard		NATURE		2	50	49	49	49	49	53	194	
+man	Man		NORMAL		2	50	49	49	49	39	53	194	
+penguin	Penguin	Penguin (monster)	WATER		2	46	49	53	45	49	53	194	
+rabbit	Rabbit		NATURE		2	48	49	49	49	37	53	194	
+ragnvald	Ragnvald		NORMAL		2	40	52	52	40	42	53	194	
+ram	Ram		NORMAL		2	50	49	49	49	39	53	194	
+rannveig	Rannveig		NORMAL		2	40	52	52	40	42	53	194	
+rooster	Rooster		AIR		2	48	49	49	49	37	53	194	
+rusty	Rusty		NORMAL		2	50	49	49	49	42	53	194	
+skraeling	Skraeling	Skraeling (Etceteria)	NORMAL		2	40	52	52	40	42	53	194	
+thora	Thora	Thora (Miscellania)	NORMAL		2	40	52	52	40	42	53	194	
+undead_cow	Undead cow		DEATH		2	54	53	53	53	42	55	194	
+valgerd	Valgerd		NORMAL		2	40	52	52	40	42	53	194	
+cave_goblin	Cave goblin	Cave goblin (monster)	NORMAL		3	52	51	51	51	51	55	190	
+cuffs	Cuffs		NORMAL		3	50	45	57	45	56	55	190	
+drunken_man	Drunken man		NORMAL		3	50	55	48	48	38	55	190	
+gardener	Gardener		NORMAL		3	50	45	59	41	53	55	190	
+monk	Monk		MIND		3	48	51	55	43	51	55	190	
+monkey	Monkey	Monkey (monster)	MIND		3	49	54	52	44	49	55	190	
+pheasant	Pheasant		AIR		3	48	54	54	41	49	55	190	
+seagull	Seagull		WATER	AIR	3	52	51	51	51	38	55	190	
+sleepwalker	Sleepwalker	Sleepwalker (Phosani's Nightmare)	MIND		3	52	51	51	51	38	55	190	
+woman	Woman		NORMAL		3	52	54	49	49	49	55	190	
+zombie_rat	Zombie rat		DEATH	EARTH	3	48	54	52	44	49	55	190	
+ceolburg	Ceolburg		NORMAL		4	53	54	56	43	45	56	187	
+eadburg	Eadburg		NORMAL		4	53	54	56	43	45	56	187	
+hygd	Hygd		NORMAL		4	53	54	56	43	45	56	187	
+porcupine	Porcupine		NORMAL		4	49	59	49	42	46	56	187	
+bird	Bird		AIR		5	49	53	53	53	53	57	185	
+boar	Boar		NATURE		5	52	58	54	41	49	57	185	
+breoca	Breoca		NORMAL		5	53	56	56	43	45	57	185	
+frog	Frog		WATER		5	52	58	54	41	49	57	185	
+gnome_archer	Gnome Archer		NATURE		5	53	62	42	42	32	50	185	
+gnome_driver	Gnome Driver		NATURE		5	53	58	54	42	38	50	185	
+gnome_mage	Gnome Mage		NATURE	MIND	5	53	62	43	43	32	50	185	
+highwayman	Highwayman		NORMAL		5	55	55	55	47	52	57	185	
+ocga	Ocga		NORMAL		5	53	56	56	43	45	57	185	
+penda	Penda		NORMAL		5	53	56	56	43	45	57	185	
+servant	Servant	Servant (Burthorpe)	NORMAL		5	53	56	56	43	45	57	185	
+snake	Snake		NATURE		5	50	58	54	41	49	57	185	
+cave_bug	Cave bug		NATURE		6	49	57	58	37	55	58	182	S
+chompy_bird	Chompy bird		AIR		6	54	60	54	41	49	77	182	
+giant_rat	Giant rat		EARTH		6	54	62	50	42	46	55	182	
+mugger	Mugger		NORMAL		6	52	58	58	38	51	58	182	
+farmer	Farmer		NORMAL		7	55	53	62	37	56	51	180	
+revenant_imp	Revenant imp		DEATH	CHAOS	7	54	52	50	59	59	55	180	
+crawling_hand	Crawling Hand		DEATH		8	57	61	56	39	51	60	178	S
+al_kharid_warrior	Al Kharid warrior		NORMAL		9	58	62	57	40	50	60	176	
+blessed_giant_rat	Blessed giant rat		EARTH		9	62	63	50	50	38	58	176	
+buffalo	Buffalo		NORMAL		9	59	66	44	44	35	58	176	
+jubbly_bird	Jubbly bird		AIR		9	59	59	61	39	54	74	176	
+myre_blamish_snail	Myre Blamish Snail		WATER		9	53	48	67	33	62	60	176	
+wizard	Wizard		MIND		9	56	56	51	59	58	60	176	
+big_frog	Big frog		WATER		10	55	61	54	37	48	58	175	
+lost_soul	Lost Soul		DEATH		10	50	57	57	57	57	61	175	
+ochre_blamish_snail	Ochre Blamish Snail		WATER		10	54	54	66	33	61	53	175	
+rowdy_slave	Rowdy slave		NORMAL		10	57	61	61	37	54	61	175	
+thug	Thug		NORMAL		10	58	58	63	36	56	61	175	
+animated_bronze_armour	Animated Bronze Armour		EARTH		11	54	62	62	33	68	62	173	
+cave_goblin_miner	Cave goblin miner		NORMAL		11	54	64	58	34	51	62	173	
+dwarf	Dwarf		EARTH		11	58	61	61	35	57	62	173	
+mourner	Mourner		NORMAL		11	59	61	61	35	54	62	173	
+plague_frog	Plague frog		WATER		11	54	69	36	36	36	62	173	
+shipyard_worker	Shipyard worker		NORMAL		11	54	62	62	33	54	62	173	
+dungeon_rat	Dungeon rat		EARTH		12	56	62	62	34	55	59	172	
+enraged_boar	Enraged Boar		NATURE		12	61	64	59	39	53	59	172	
+grave_scorpion	Grave scorpion		DEATH	NATURE	12	52	61	63	34	56	62	172	
+small_lizard	Small Lizard		NATURE		12	57	62	62	34	55	62	172	S
+spindel_s_spiderling	Spindel's Spiderling		NATURE		12	50	66	34	57	50	62	172	
+unicorn_foal	Unicorn Foal		NATURE		12	57	62	62	34	55	59	172	
+venenatis_spiderling	Venenatis' Spiderling	Venenatis' Spiderling (monster)	NATURE		12	50	66	34	57	50	62	172	
+air_wizard	Air wizard		AIR	MIND	13	61	52	60	60	69	63	170	
+earth_wizard	Earth wizard		EARTH	MIND	13	61	52	60	60	69	63	170	
+fire_wizard	Fire wizard		FIRE	MIND	13	61	52	60	60	69	63	170	
+flawed_golem	Flawed Golem		EARTH		13	61	65	59	36	53	56	170	
+giant_mosquito	Giant mosquito		BLOOD	EARTH	13	47	36	71	34	64	30	170	
+icefiend	Icefiend		WATER	CHAOS	13	57	62	64	34	56	63	170	
+large_mosquito	Large mosquito		BLOOD		13	47	36	71	34	64	63	170	
+summoned_zombie	Summoned Zombie		DEATH		13	60	62	64	34	56	63	170	
+water_wizard	Water wizard		WATER	MIND	13	61	52	60	60	69	63	170	
+imp_champion	Imp Champion		CHAOS		14	64	63	63	42	56	63	169	
+praying_mantis	Praying mantis		NATURE		14	59	64	62	34	54	63	169	
+bark_blamish_snail	Bark Blamish Snail		WATER		15	60	59	68	34	62	56	168	
+bear_cub	Bear Cub		NATURE		15	60	65	62	34	54	64	168	
+forester	Forester	Forester (Woodcutting Guild)	NORMAL		15	58	67	60	34	52	64	168	
+frost_crab	Frost Crab		WATER		15	67	59	59	59	44	64	168	
+oryx	Oryx		NORMAL		15	59	63	64	34	56	61	168	
+revenant_goblin	Revenant goblin		DEATH		15	57	60	59	57	59	60	168	
+rogue	Rogue		NORMAL		15	58	64	64	34	56	64	168	
+sand_crab	Sand Crab		WATER	EARTH	15	67	59	59	59	59	64	168	
+scorpia_s_offspring	Scorpia's offspring	Scorpia's offspring (monster)	NATURE		15	48	73	34	34	26	64	168	
+stag	Stag		NATURE		15	59	63	64	34	56	61	168	
+unicorn	Unicorn		NATURE		15	59	63	64	34	56	61	168	
+famished_shark	Famished shark		WATER		16	58	73	35	35	35	61	167	
+large_chicken	Large chicken		AIR		16	63	64	64	35	56	64	167	
+skeleton_mage	Skeleton Mage		DEATH	MIND	16	59	58	58	62	60	64	167	
+thief	Thief		NORMAL		16	59	65	64	35	55	64	167	
+mosquito_swarm	Mosquito swarm		BLOOD		17	54	45	73	35	65	73	166	
+h_a_m_guard	H.A.M. Guard		NORMAL		18	60	67	63	35	55	57	164	
+locust	Locust		NATURE		18	62	73	35	35	35	65	164	
+soulless	Soulless		DEATH		18	61	63	67	35	59	65	164	
+black_bear	Black bear		NATURE		19	62	67	64	35	56	63	163	
+fox	Fox		NATURE		19	63	61	69	35	76	66	163	
+ghost	Ghost		DEATH		19	62	63	68	35	56	66	163	
+hermit_crab	Hermit crab		WATER		19	70	61	61	61	61	66	163	
+hoop_snake	Hoop Snake		NATURE		19	62	62	69	35	60	66	163	
+khazard_trooper	Khazard trooper		NORMAL		19	61	68	63	35	51	61	163	
+minotaur	Minotaur		EARTH		19	57	67	64	35	57	66	163	
+newtroost	Newtroost		NORMAL		19	59	66	66	35	57	66	163	
+pirate_guard	Pirate Guard		WATER		19	62	69	62	35	54	66	163	
+suit_of_armour	Suit of armour		EARTH		19	63	69	62	35	48	61	163	
+zamorak_crafter	Zamorak crafter		CHAOS		19	62	60	57	64	61	66	163	
+blood_blamish_snail	Blood Blamish Snail		BLOOD	WATER	20	55	64	68	36	63	57	162	
+bruise_blamish_snail	Bruise Blamish Snail		WATER		20	58	64	68	36	62	57	162	
+forgotten_soul	Forgotten Soul		DEATH		20	67	58	64	61	62	66	162	
+fortress_guard	Fortress Guard		NORMAL		20	61	67	65	36	54	57	162	
+invrigar_the_necromancer	Invrigar the Necromancer		MIND		20	61	62	59	62	63	66	162	
+market_guard	Market Guard		NORMAL		20	61	68	64	36	58	62	162	
+poison_scorpion	Poison Scorpion		NATURE		20	61	67	65	36	57	63	162	
+tern	Tern		AIR		20	61	75	36	36	36	63	162	
+crab	Crab		WATER		21	59	65	68	36	59	66	161	
+giant_ant	Giant ant		NATURE	EARTH	21	60	65	68	36	62	66	161	
+jackal	Jackal		NORMAL		21	62	68	65	36	57	66	161	
+lynx_tamer	Lynx Tamer		NATURE		21	61	68	65	36	58	66	161	
+poltenip	Poltenip		NORMAL		21	61	68	65	36	54	66	161	
+radat	Radat		NORMAL		21	61	68	65	36	54	66	161	
+tarik	Tarik	Tarik (Nardah)	NORMAL		21	61	68	65	36	54	66	161	
+black_unicorn_foal	Black unicorn Foal		NATURE		22	62	67	67	36	58	64	160	
+crystalline_spider	Crystalline Spider		NATURE	EARTH	22	56	73	46	46	46	64	160	
+dolphin	Dolphin		WATER		22	66	75	36	36	36	64	160	
+guard_bandit	Guard Bandit		NORMAL		22	62	67	67	36	59	67	160	
+monk_of_zamorak	Monk of Zamorak		CHAOS	MIND	22	60	59	62	64	63	67	160	
+shantay_guard	Shantay Guard		NORMAL		22	64	67	67	36	61	67	160	
+tz_kek	Tz-Kek		FIRE		22	55	67	58	58	58	67	160	
+tz_kih	Tz-Kih		FIRE		22	55	67	58	58	58	67	160	
+yak	Yak		NORMAL		22	67	75	38	38	38	64	160	
+animated_iron_armour	Animated Iron Armour		EARTH		23	60	67	67	36	74	67	159	
+bandit	Bandit		NORMAL		23	63	68	66	36	59	67	159	
+cave_crawler	Cave crawler		NORMAL		23	61	68	67	36	61	64	159	S
+cave_slime	Cave slime		AIR		23	62	56	70	56	64	67	159	S
+crystalline_rat	Crystalline Rat		EARTH		23	56	73	46	51	49	64	159	
+foreman	Foreman		NORMAL		23	60	67	67	36	59	67	159	
+gnome_guard	Gnome guard		NATURE		23	64	67	67	36	59	58	159	
+goat	Goat		NORMAL		23	61	67	67	36	59	67	159	
+khazard_guard	Khazard Guard		NORMAL		23	62	67	68	36	59	67	159	
+pirate	Pirate		WATER		23	60	67	67	36	59	67	159	
+weaponsmaster	Weaponsmaster		NORMAL		23	60	67	67	36	55	63	159	
+alexis	Alexis		NORMAL		24	69	67	67	36	47	67	159	
+boris	Boris		NORMAL		24	69	67	67	36	47	67	159	
+cave_goblin_guard	Cave goblin guard		NORMAL		24	62	67	69	36	58	59	159	
+desert_lizard	Desert Lizard		NATURE		24	62	68	67	36	59	64	159	S
+eduard	Eduard		NORMAL		24	69	67	67	36	47	67	159	
+galina	Galina		NORMAL		24	69	67	67	36	47	67	159	
+georgy	Georgy		NORMAL		24	69	67	67	36	47	67	159	
+goblin_champion	Goblin Champion		MIND		24	64	36	63	71	68	67	159	
+imre	Imre		NORMAL		24	69	67	67	36	47	67	159	
+irina	Irina		NORMAL		24	69	67	67	36	47	67	159	
+joseph	Joseph		NORMAL		24	69	67	67	36	47	67	159	
+ksenia	Ksenia		NORMAL		24	69	67	67	36	47	67	159	
+lev	Lev		NORMAL		24	69	67	67	36	47	67	159	
+liliya	Liliya		NORMAL		24	69	67	67	36	47	67	159	
+milla	Milla		NORMAL		24	69	67	67	36	47	67	159	
+nikita	Nikita		NORMAL		24	69	67	67	36	47	67	159	
+nikolai	Nikolai		NORMAL		24	69	67	67	36	47	67	159	
+sofiya	Sofiya		NORMAL		24	69	67	67	36	47	67	159	
+svetlana	Svetlana		NORMAL		24	69	67	67	36	47	67	159	
+swamp_frog	Swamp frog		WATER		24	62	70	65	36	56	67	159	
+vera	Vera		NORMAL		24	69	67	67	36	47	67	159	
+yadviga	Yadviga		NORMAL		24	69	67	67	36	47	67	159	
+yuri	Yuri		NORMAL		24	69	67	67	36	47	67	159	
+zoja	Zoja		NORMAL		24	69	67	67	36	47	67	159	
+ammonite_crab	Ammonite Crab		WATER		25	73	63	63	63	63	65	158	
+black_guard	Black Guard		NORMAL		25	63	68	68	37	60	68	158	
+experiment	Experiment		NATURE		25	73	37	77	37	68	68	158	
+karamjan_tiger_shark	Karamjan tiger shark		WATER		25	62	77	37	37	37	65	158	
+unicow	Unicow		NORMAL		25	62	68	68	37	59	65	158	
+white_wolf	White wolf		WATER		25	64	67	69	37	60	65	158	
+wolf	Wolf		NORMAL		25	64	67	69	37	60	65	158	
+head_thief	Head Thief		NORMAL		26	65	70	66	37	60	64	157	
+jail_guard	Jail guard		NORMAL		26	64	68	68	37	61	64	157	
+necromancer	Necromancer		MIND		26	66	63	63	63	63	68	157	
+black_unicorn	Black unicorn		NATURE		27	63	68	69	37	60	65	156	
+desert_wolf	Desert Wolf		NORMAL		27	65	68	69	37	60	65	156	
+giant_bat	Giant bat		AIR	EARTH	27	64	69	69	37	66	65	156	
+giant_wasp	Giant wasp		NATURE	EARTH	28	64	67	71	37	65	69	155	
+hobgoblin	Hobgoblin		NORMAL		28	63	69	69	37	60	69	155	
+kalphite_worker	Kalphite Worker		NATURE		28	66	69	69	37	66	66	155	
+pit_scorpion	Pit Scorpion		NATURE		28	64	69	69	37	60	69	155	
+soldier	Soldier	Soldier (Burthorpe)	NORMAL		28	61	69	69	37	58	64	155	
+tower_guard	Tower guard		NORMAL		28	61	69	69	37	60	69	155	
+gunthor_the_brave	Gunthor the brave		NORMAL		29	65	69	70	37	60	60	154	
+rockslug	Rockslug		WATER	EARTH	29	63	69	70	37	61	69	154	S
+brutus	Brutus		AIR		30	69	74	63	37	52	59	107	B
+mind_golem	Mind Golem		EARTH	MIND	30	66	69	70	37	62	62	154	
+mudskipper	Mudskipper		WATER	EARTH	30	61	71	69	37	60	69	154	
+camp_dweller	Camp dweller		NORMAL		31	64	71	69	38	60	70	153	
+crandor_shark	Crandor shark		WATER		31	65	79	38	38	38	67	153	
+jaguar_cub	Jaguar cub		NATURE		31	66	70	70	38	61	70	153	
+mounted_terrorbird_gnome	Mounted terrorbird gnome		NATURE	AIR	31	65	70	70	38	70	67	153	
+vulture	Vulture		AIR		31	55	77	57	38	49	67	153	
+afflicted	Afflicted		NORMAL		32	63	68	73	38	63	70	152	
+corrupted_spider	Corrupted Spider		CHAOS	NATURE	32	57	78	44	44	44	70	152	
+jal_nib	Jal-Nib		FIRE		32	55	38	70	70	56	70	152	
+king_scorpion	King Scorpion		NATURE		32	64	72	68	38	59	67	152	
+outlaw	Outlaw		NORMAL		32	61	72	68	38	59	70	152	
+tribesman	Tribesman		NORMAL		32	66	70	71	38	61	70	152	
+tribeswoman	Tribeswoman		NORMAL		32	66	70	71	38	61	70	152	
+billy_goat	Billy Goat		NORMAL		33	63	71	70	38	61	70	151	
+black_knight	Black Knight		NORMAL		33	67	71	71	38	54	66	151	
+corrupted_rat	Corrupted Rat		CHAOS	EARTH	33	57	78	43	49	47	67	151	
+crystalline_bat	Crystalline Bat		AIR	EARTH	33	67	93	52	45	47	79	151	
+druid	Druid		NATURE		33	64	65	67	63	65	70	151	
+grizzly_bear_cub	Grizzly bear cub		NATURE		33	65	71	70	38	60	67	151	
+watchman	Watchman		NORMAL		33	62	71	71	38	59	70	151	
+air_elemental	Air elemental		AIR		34	64	64	64	68	66	71	151	
+black_heather	Black Heather		NORMAL		34	66	71	70	38	61	71	151	
+deadly_red_spider	Deadly red spider		NATURE		34	65	70	72	38	69	71	151	
+donny_the_lad	Donny the lad		NORMAL		34	66	71	70	38	61	71	151	
+emissary_acolyte	Emissary Acolyte		MIND		34	63	72	70	38	67	71	151	
+speedy_keith	Speedy Keith		NORMAL		34	66	71	70	38	61	71	151	
+tower_archer	Tower Archer		NORMAL		34	68	78	58	38	61	61	151	
+undead_zealot	Undead Zealot		DEATH		34	64	69	73	38	63	71	151	
+water_elemental	Water elemental		WATER		34	64	65	65	65	65	71	151	
+bush_snake	Bush snake		NATURE		35	63	65	75	38	66	76	150	
+earth_elemental	Earth elemental		EARTH		35	65	68	71	52	64	62	150	
+fire_elemental	Fire elemental		FIRE		35	64	71	62	62	62	71	150	
+flesh_crawler	Flesh Crawler		NORMAL		35	63	78	58	38	56	72	150	
+ocelot	Ocelot		NORMAL		35	66	71	72	38	62	68	150	
+archer	Archer	Archer (Ardougne)	NORMAL		37	68	76	66	39	63	62	148	
+cave_lizard	Cave lizard		NATURE		37	61	72	71	39	62	71	148	
+chaos_druid_warrior	Chaos druid warrior		CHAOS	NATURE	37	67	74	70	39	58	67	148	
+cockatrice	Cockatrice		NATURE		37	66	70	73	39	70	68	148	S
+growthling	Growthling		NORMAL		37	55	72	72	39	62	71	148	
+ice_elemental	Ice elemental	Ice elemental (Royal Titans)	WATER		37	67	66	66	66	66	71	148	
+jake	Jake		NORMAL		37	68	73	71	39	61	71	148	
+jungle_spider	Jungle spider		NATURE		37	65	76	56	56	56	71	148	
+palmer	Palmer		NORMAL		37	68	73	71	39	61	71	148	
+renegade_knight	Renegade knight		NORMAL		37	68	72	72	39	62	71	148	
+scorpion	Scorpion		NATURE		37	66	72	72	39	78	68	148	
+sourhog	Sourhog		NORMAL		37	67	69	64	64	80	60	148	
+wilson	Wilson		NORMAL		37	68	73	71	39	61	71	148	
+colonel_radick	Colonel Radick		NORMAL		38	70	72	72	39	62	72	148	
+white_knight	White Knight		NORMAL		38	69	73	71	39	54	58	148	
+blessed_spider	Blessed spider		NATURE		39	65	72	72	39	71	72	147	
+angry_bear	Angry bear		NATURE		40	80	73	73	39	63	69	147	
+blood_jaguar	Blood jaguar		BLOOD	NATURE	40	74	75	70	39	60	60	147	
+loar_shade	Loar Shade		DEATH		40	66	75	70	39	60	72	147	
+skeleton_champion	Skeleton Champion		DEATH		40	70	73	72	39	62	72	147	
+abyssal_leech	Abyssal leech		BLOOD	CHAOS	41	56	77	67	39	71	82	146	
+small_scarab	Small scarab		NATURE		41	67	67	77	39	67	72	146	
+dagannoth_spawn	Dagannoth spawn		WATER		42	66	77	69	39	59	73	145	
+fear_reaper	Fear reaper		DEATH		42	63	73	73	39	63	69	145	
+ghoul	Ghoul		DEATH		42	69	74	72	39	62	73	145	
+goblin_guard	Goblin guard		NORMAL		42	67	73	74	39	64	73	145	
+grizzly_bear	Grizzly bear		NATURE		42	66	74	73	39	63	69	145	
+lizard	Lizard		NATURE		42	67	74	73	39	63	66	145	S
+magic_axe	Magic axe		MIND		42	68	75	71	39	64	73	145	
+skeletal_miner	Skeletal miner		DEATH		42	67	73	74	39	65	73	145	
+spidine	Spidine		NORMAL		42	66	74	73	39	63	73	145	
+ugthanki	Ugthanki		NORMAL		42	68	73	73	39	63	69	145	
+crypt_rat	Crypt rat		DEATH	EARTH	43	66	78	66	39	57	73	145	
+guardian_of_armadyl	Guardian of Armadyl		AIR	EARTH	43	67	73	73	39	55	68	145	
+penance_ranger	Penance Ranger		AIR		43	67	73	74	39	64	73	145	
+eagle_ray	Eagle ray		WATER	AIR	44	70	83	40	40	40	70	144	
+guard_dog	Guard dog		NORMAL		44	69	73	74	40	64	73	144	
+skogre	Skogre		DEATH	EARTH	44	72	72	75	40	65	60	144	
+splatter	Splatter		CHAOS		44	65	61	76	61	70	73	144	
+zogre	Zogre		DEATH	EARTH	44	76	76	79	42	69	64	144	
+angry_giant_rat	Angry giant rat		EARTH		45	80	74	74	40	64	73	143	
+angry_goblin	Angry goblin		NORMAL		45	80	74	74	40	64	73	143	
+angry_unicorn	Angry unicorn		NATURE		45	80	74	74	40	64	70	143	
+baby_tanglefoot	Baby tanglefoot		NATURE		45	67	74	74	40	64	73	143	
+crushing_hand	Crushing hand		DEATH		45	70	80	63	40	54	67	143	S
+crystalline_unicorn	Crystalline Unicorn		NATURE	EARTH	45	67	75	60	65	63	70	143	
+gangster	Gangster		NORMAL		45	67	71	76	40	66	73	143	
+mercenary	Mercenary		NORMAL		45	70	72	75	40	63	73	143	
+vampyre_juvenile	Vampyre Juvenile		BLOOD	FIRE	45	70	75	73	40	63	73	143	
+animated_steel_armour	Animated Steel Armour		WATER	EARTH	46	67	74	74	40	80	74	143	
+death_spawn	Death spawn		DEATH		46	70	76	72	40	63	74	143	
+harpie_bug_swarm	Harpie Bug Swarm		NATURE	AIR	46	63	77	70	40	63	74	143	S
+knight_of_ardougne	Knight of Ardougne		NORMAL		46	69	76	72	40	55	69	143	
+knight_of_varlamore	Knight of Varlamore		NORMAL		46	69	76	72	40	55	69	143	
+oomlie_bird	Oomlie bird		AIR		46	67	74	74	40	64	74	143	
+rock_golem	Rock Golem	Rock Golem (monster)	EARTH		46	69	74	74	40	64	74	143	
+swordchick	Swordchick		NORMAL		46	66	74	75	40	65	74	143	
+jailer	Jailer		NORMAL		47	68	74	74	40	64	74	142	
+mercenary_captain	Mercenary Captain		NORMAL		47	73	74	75	40	63	74	142	
+penance_fighter	Penance Fighter		AIR		47	67	74	75	40	65	74	142	
+scorpia_s_guardian	Scorpia's guardian		NATURE	EARTH	47	72	64	75	64	70	74	142	
+baby_blue_dragon	Baby blue dragon		AIR		48	69	75	75	40	80	71	142	
+baby_green_dragon	Baby green dragon		AIR		48	69	75	75	40	80	71	142	
+baby_red_dragon	Baby red dragon		AIR		48	69	75	75	40	80	71	142	
+borrokar	Borrokar		NORMAL		48	69	75	75	40	64	74	142	
+chaos_dwarf	Chaos dwarf		CHAOS	EARTH	48	71	77	72	40	68	74	142	
+corrupted_bat	Corrupted Bat		CHAOS	AIR	48	68	100	49	47	47	84	142	
+dwarf_gang_member	Dwarf gang member		EARTH		48	63	79	67	40	58	69	142	
+freidir	Freidir		NORMAL		48	69	75	75	40	64	74	142	
+husk	Husk		NORMAL		48	61	73	52	73	83	74	142	
+jennella	Jennella		NORMAL		48	69	75	75	40	64	74	142	
+khazard_commander	Khazard commander		NORMAL		48	62	74	75	40	65	74	142	
+lanzig	Lanzig		NORMAL		48	69	75	75	40	64	74	142	
+lensa	Lensa		NORMAL		48	69	75	75	40	64	74	142	
+poison_spider	Poison spider		NATURE		48	72	76	73	40	72	69	142	
+shadow_warrior	Shadow warrior		NORMAL		48	71	74	75	40	75	74	142	
+warrior	Warrior	Warrior (Rellekka)	NORMAL		48	69	75	75	40	80	79	142	
+fever_spider	Fever spider		NATURE		49	67	76	74	40	74	71	141	S
+moonlight_cockatrice	Moonlight Cockatrice		NATURE		49	69	75	74	40	73	67	141	S
+river_troll	River troll		EARTH		49	71	75	75	40	65	74	141	
+tree_spirit	Tree spirit		NATURE	MIND	49	71	75	75	40	65	74	141	
+wall_beast	Wall beast		NORMAL		49	75	79	69	40	60	74	141	S
+animated_spade	Animated spade		AIR		50	67	76	74	40	67	75	141	
+body_golem	Body Golem		EARTH		50	71	74	76	40	67	66	141	
+grimy_lizard	Grimy Lizard		NATURE		50	72	77	54	68	79	71	141	S
+possessed_pickaxe	Possessed pickaxe		NORMAL		50	67	76	74	40	67	75	141	
+skeleton_fremennik	Skeleton fremennik		DEATH		50	66	78	72	40	60	65	141	
+sulphur_lizard	Sulphur Lizard		NATURE		50	69	78	71	40	61	71	141	S
+undead_lumberjack	Undead Lumberjack		DEATH		50	59	83	59	40	50	75	141	
+dark_warrior	Dark warrior		NORMAL		51	72	75	70	60	66	75	140	
+earth_warrior	Earth warrior		EARTH		51	70	75	75	40	72	75	140	
+icelord	Icelord		WATER		51	71	75	75	40	65	71	140	
+molanisk	Molanisk		AIR		51	69	73	77	40	84	75	140	S
+zombies_champion	Zombies Champion		DEATH		51	71	75	76	40	65	71	140	
+albino_bat	Albino bat		AIR		52	66	80	70	40	60	72	139	
+baboon_thrall	Baboon Thrall		NORMAL		52	56	74	55	74	67	75	139	
+bloodworm	Bloodworm		BLOOD	NATURE	52	68	78	73	40	62	75	139	
+leech	Leech		BLOOD		52	68	78	73	40	62	75	139	
+revenant_pyrefiend	Revenant pyrefiend		DEATH	FIRE	52	69	69	63	74	79	70	139	
+shadow_spider	Shadow spider		NATURE		52	70	75	76	40	75	75	139	
+agile_scarab	Agile Scarab		NATURE		53	65	77	45	72	64	75	139	
+ice_giant	Ice giant		WATER	EARTH	53	76	80	80	43	68	70	139	
+jogre	Jogre		EARTH		53	71	76	76	41	65	62	139	
+lizardman	Lizardman		NATURE		53	71	76	76	41	65	75	139	
+battle_mage	Battle mage		MIND		54	77	41	41	86	76	75	138	
+blood_spawn	Blood spawn		BLOOD		55	57	70	70	70	70	100	138	
+killerwatt	Killerwatt		AIR		55	69	72	64	72	83	85	138	S
+menaphite_thug	Menaphite Thug		NORMAL		55	71	82	66	41	56	76	138	
+spawn	Spawn		NORMAL		55	59	85	54	41	41	76	138	
+swamp_crab	Swamp Crab		WATER		55	73	41	76	76	95	76	138	
+wyrmling	Wyrmling		NATURE	AIR	55	72	62	69	76	91	72	138	S
+zombie_swab	Zombie swab		DEATH		55	69	76	77	41	66	76	138	
+baboon_brawler	Baboon Brawler		CHAOS		56	64	74	56	74	51	76	137	
+baboon_mage	Baboon Mage		MIND		56	62	74	56	74	85	76	137	
+baboon_thrower	Baboon Thrower		NORMAL		56	65	74	56	74	85	76	137	
+bedabin_nomad_fighter	Bedabin Nomad Fighter		NORMAL		56	69	74	78	41	68	76	137	
+crypt_spider	Crypt spider		DEATH	NATURE	56	71	77	76	41	77	76	137	
+giant_champion	Giant Champion		EARTH		56	72	74	78	41	68	72	137	
+hobgoblin_champion	Hobgoblin Champion		NORMAL		56	71	76	77	41	66	76	137	
+scarab	Scarab	Scarab (Tombs of Amascut)	NATURE		56	59	83	74	43	63	79	137	
+sorebones	Sorebones		DEATH		57	70	76	77	41	66	76	137	
+zombie_pirate	Zombie pirate		DEATH	WATER	57	70	76	77	41	66	81	137	
+ogre	Ogre		EARTH		58	72	77	76	41	66	63	136	
+yeti	Yeti		WATER		58	70	79	74	41	64	69	136	
+abyssal_guardian	Abyssal guardian		CHAOS	EARTH	59	70	81	71	41	75	76	136	
+sea_hawk	Sea hawk		WATER	AIR	59	74	87	41	41	41	73	136	
+tortured_soul	Tortured soul		DEATH		59	70	80	73	41	63	76	136	
+vampyre_juvinate	Vampyre Juvinate		BLOOD	FIRE	59	70	72	69	71	70	76	136	
+baby_sea_kraken	Baby sea kraken		WATER		60	70	41	79	75	58	72	135	
+broodoo_victim	Broodoo victim		MIND		60	75	41	69	82	77	67	135	
+phrin_shade	Phrin Shade		DEATH		60	71	79	75	41	64	77	135	
+pyrelord	Pyrelord		FIRE	CHAOS	60	74	81	73	41	62	73	135	S
+revenant_hobgoblin	Revenant hobgoblin		DEATH		60	73	73	67	72	88	77	135	
+basilisk	Basilisk		NATURE		61	73	71	82	41	85	73	135	S
+corrupted_unicorn	Corrupted Unicorn		CHAOS	NATURE	61	67	81	59	64	62	73	135	
+ice_spider	Ice spider		WATER	NATURE	61	72	79	76	41	73	77	135	
+paladin	Paladin		NORMAL		62	71	78	78	42	60	72	134	
+sea_snake_hatchling	Sea Snake Hatchling		WATER	NATURE	62	70	79	76	42	66	77	134	
+crocodile	Crocodile		WATER		63	72	78	78	42	74	74	134	
+osprey	Osprey		AIR		63	73	80	75	42	65	74	134	
+queen_spawn	Queen spawn		NORMAL		63	69	79	76	42	66	77	134	
+shadow_hound	Shadow Hound		NORMAL		63	72	78	78	42	67	77	134	
+wild_dog	Wild dog		NORMAL		63	72	78	78	42	67	77	134	
+catablepon	Catablepon		NORMAL		64	73	73	72	70	89	74	133	
+crystalline_scorpion	Crystalline Scorpion		NATURE	EARTH	64	67	83	60	60	60	74	133	
+golem	Golem	Golem (Zalcano)	EARTH		64	59	72	72	72	72	103	133	
+jungle_wolf	Jungle Wolf		NATURE		64	73	78	78	42	67	74	133	
+otherworldly_being	Otherworldly being		DEATH		64	72	79	76	42	63	77	133	
+bull_shark	Bull shark		WATER		65	74	85	67	42	56	70	133	
+ur_maggot_larvae	Ur-maggot larvae		NATURE		65	65	69	63	80	73	78	133	
+zamorak_wizard	Zamorak wizard		CHAOS	MIND	65	73	63	63	82	77	78	133	
+black_guard_berserker	Black Guard Berserker		NORMAL		66	70	78	78	42	68	83	132	
+defiler	Defiler		CHAOS		66	72	83	72	42	61	78	132	
+infernal_mage	Infernal Mage		FIRE	MIND	66	71	42	76	80	98	78	132	S
+torcher	Torcher		FIRE		66	69	42	75	81	78	78	132	
+black_jaguar	Black jaguar		NATURE		67	74	78	79	42	68	74	132	
+jaguar	Jaguar		NATURE		67	74	78	79	42	68	74	132	
+pirate_captain	Pirate captain	Pirate captain (Feldip Gulf)	WATER		67	70	80	76	42	66	78	132	
+thrower_troll	Thrower Troll		EARTH		67	75	83	72	42	78	63	132	
+white_jaguar	White jaguar		NATURE		67	74	78	79	42	68	74	132	
+butterfly_ray	Butterfly ray		WATER		68	74	86	63	42	53	75	132	
+chasm_crawler	Chasm Crawler		NORMAL		68	72	80	78	42	83	71	132	S
+lobstrosity	Lobstrosity		WATER		68	70	83	74	42	79	71	132	
+locust_rider	Locust rider		NATURE		68	75	79	78	42	67	75	132	
+spawn_of_sarachnis	Spawn of Sarachnis		NATURE		68	65	46	71	82	98	75	132	
+undead_one	Undead one		DEATH		68	69	79	79	42	68	78	132	
+animated_black_armour	Animated Black Armour		EARTH		69	72	79	79	42	85	78	131	
+crystalline_wolf	Crystalline Wolf		EARTH		69	68	84	59	62	61	75	131	
+hero	Hero		NORMAL		69	74	79	79	42	61	73	131	
+mountain_troll	Mountain troll		EARTH		69	75	81	76	42	81	68	131	
+brine_rat	Brine rat		WATER	EARTH	70	70	83	73	42	63	79	131	S
+chaos_golem	Chaos Golem		CHAOS	EARTH	70	76	78	80	42	70	70	131	
+dagannoth_fledgeling	Dagannoth fledgeling		WATER		70	76	79	79	42	68	75	131	
+feral_vampyre	Feral Vampyre		BLOOD	FIRE	70	79	90	76	45	65	85	131	
+jal_akrek_ket	Jal-AkRek-Ket		FIRE		70	60	81	77	42	66	79	131	
+jal_akrek_mej	Jal-AkRek-Mej		FIRE		70	60	42	77	81	99	79	131	
+jal_akrek_xil	Jal-AkRek-Xil		FIRE		70	60	81	77	42	66	79	131	
+jungle_horror	Jungle horror		CHAOS	NATURE	70	69	81	77	42	66	79	131	
+salarin_the_twisted	Salarin the twisted		MIND		70	73	79	80	42	69	79	91	B
+screaming_banshee	Screaming banshee		DEATH		70	87	97	94	51	81	86	131	S
+berry	Berry		AIR		71	75	85	70	42	74	65	130	
+ravager	Ravager		CHAOS		71	71	85	71	42	60	79	130	
+troll_spectator	Troll spectator		EARTH		71	75	85	70	42	74	68	130	
+twig	Twig		AIR		71	75	85	70	42	74	65	130	
+dire_wolf	Dire Wolf		NORMAL		72	74	79	80	43	69	75	130	
+volatile_baboon	Volatile Baboon		NORMAL		72	59	77	59	77	53	79	130	
+big_wolf	Big Wolf		NORMAL		73	74	79	80	43	69	75	129	
+shadow	Shadow	Shadow (Temple of Light)	EARTH		73	60	80	43	78	85	79	129	
+baboon_shaman	Baboon Shaman		MIND		74	68	77	60	77	89	59	129	
+frenzied_ice_troll_runt	Frenzied ice troll runt		WATER	EARTH	74	72	79	80	43	69	79	129	
+ice_troll_runt	Ice troll runt		WATER	EARTH	74	72	79	80	43	69	79	129	
+spinner	Spinner		CHAOS		74	74	60	80	75	77	79	129	
+tzhaar_hur	TzHaar-Hur		FIRE		74	74	72	72	76	74	74	129	
+lizardman_brute	Lizardman brute		NATURE		75	72	80	80	43	69	79	128	
+temple_spider	Temple Spider		NATURE		75	77	93	58	45	59	83	128	
+cyclops	Cyclops		EARTH		76	76	84	74	43	64	76	128	
+emissary_chosen	Emissary Chosen		NORMAL		76	70	80	76	58	81	80	128	
+gang_boss	Gang boss		NORMAL		76	74	81	79	43	68	85	128	
+giant_crypt_rat	Giant crypt rat		DEATH	EARTH	76	73	80	80	43	69	76	128	
+shifter	Shifter		CHAOS		76	71	78	72	70	71	80	128	
+spinolyp	Spinolyp		WATER		76	76	90	52	43	54	80	128	
+third_age_ranger	Third Age Ranger		NORMAL		76	68	81	79	43	85	80	128	
+baboon	Baboon		NORMAL		77	60	78	71	71	89	80	128	
+cursed_baboon	Cursed Baboon		NORMAL		77	62	78	60	78	53	80	128	
+frigatebird	Frigatebird		AIR		78	74	85	75	43	64	76	127	
+jelly	Jelly		WATER		78	74	67	83	67	77	80	127	S
+ghast	Ghast		DEATH		79	78	76	78	66	73	56	127	
+giant_crypt_spider	Giant crypt spider		DEATH	NATURE	79	75	81	80	43	81	80	127	
+green_dragon	Green dragon		FIRE	AIR	79	74	74	74	74	93	69	127	
+tortoise	Tortoise		AIR		79	77	77	84	43	73	73	127	
+cave_horror	Cave horror		CHAOS		80	71	75	71	76	74	76	126	S
+giant_skeleton	Giant skeleton	Giant skeleton (Shadow Dungeon)	DEATH	EARTH	80	73	81	81	43	70	76	126	
+mammoth	Mammoth		NORMAL		80	79	82	80	43	69	73	126	
+riyl_shade	Riyl Shade		DEATH		80	74	82	79	43	68	80	126	
+abyssal_walker	Abyssal walker		CHAOS		81	76	75	85	43	93	75	126	
+huge_spider	Huge spider		NATURE		81	76	80	81	43	70	77	126	
+ogre_chieftain	Ogre chieftain		EARTH		81	72	81	81	43	70	77	126	
+zamorak_ranger	Zamorak ranger		CHAOS		81	70	81	81	43	70	80	126	
+frenzied_ice_troll_female	Frenzied ice troll female		WATER	EARTH	82	75	86	74	43	63	81	126	
+frenzied_ice_troll_male	Frenzied ice troll male		WATER	EARTH	82	75	86	74	43	63	81	126	
+ice_troll_female	Ice troll female		WATER	EARTH	82	75	86	74	43	63	81	126	
+ice_troll_male	Ice troll male		WATER	EARTH	82	75	86	74	43	63	81	126	
+nylocas_hagios	Nylocas Hagios		BLOOD		82	60	91	45	45	45	82	126	
+nylocas_ischyros	Nylocas Ischyros		BLOOD		82	60	91	45	45	45	82	126	
+nylocas_toxobolos	Nylocas Toxobolos		BLOOD		82	60	91	45	45	45	82	126	
+ogress_shaman	Ogress Shaman		EARTH	MIND	82	75	68	78	75	89	77	126	
+ogress_warrior	Ogress Warrior		EARTH		82	75	74	77	72	86	77	126	
+revenant_cyclops	Revenant cyclops		DEATH	EARTH	82	78	77	71	76	80	63	126	
+zamorak_mage	Zamorak mage		CHAOS	MIND	82	70	74	74	75	75	81	126	
+baby_black_dragon	Baby black dragon		AIR		83	75	81	81	44	88	77	125	
+city_guard	City guard		NORMAL		83	75	81	81	44	70	77	125	
+death_wing	Death wing		DEATH	AIR	83	75	81	81	44	70	77	125	
+enclave_guard	Enclave guard		NORMAL		83	75	81	81	44	70	77	125	
+third_age_mage	Third Age Mage		MIND		83	69	44	78	84	101	81	125	
+third_age_warrior	Third Age Warrior		NORMAL		83	69	82	81	44	67	75	125	
+head_guard	Head Guard		NORMAL		84	75	83	80	44	61	81	125	
+moss_guardian	Moss Guardian		EARTH		84	78	81	81	44	70	67	87	B
+mummy	Mummy	Mummy (Pyramid Plunder)	DEATH		84	76	78	84	44	91	81	125	
+sergeant	Sergeant	Sergeant (Shayzien)	NORMAL		84	75	83	80	44	61	81	125	
+zamorak_warrior	Zamorak warrior		CHAOS		84	70	80	83	44	71	81	125	
+ghoul_champion	Ghoul Champion		DEATH		85	77	83	80	44	69	81	124	
+jal_mejrah	Jal-MejRah		FIRE		85	64	78	65	78	58	83	124	
+kalphite_soldier	Kalphite Soldier		NATURE		85	76	82	82	44	88	74	124	
+turoth	Turoth		NATURE	EARTH	85	74	80	83	44	72	81	124	S
+ent	Ent		NATURE		86	74	82	82	44	88	77	124	
+giant_rockslug	Giant rockslug		WATER	EARTH	86	75	81	82	44	71	74	124	S
+monkey_archer	Monkey Archer		MIND		86	71	84	79	44	68	81	124	
+parasite	Parasite		BLOOD		86	75	75	75	75	94	81	124	
+jubster	Jubster		NORMAL		87	72	82	82	44	71	74	124	
+reanimated_demon_spawn	Reanimated demon spawn		CHAOS		87	75	82	81	44	63	81	124	
+dagannoth	Dagannoth		WATER		88	76	84	80	44	85	87	123	
+wolfman	Wolfman		BLOOD		88	77	75	75	75	75	81	123	
+wolfwoman	Wolfwoman		BLOOD		88	61	75	75	75	75	81	123	
+arcane_scarab	Arcane Scarab		NATURE		89	69	76	73	77	94	63	123	
+cockathrice	Cockathrice		NATURE		89	77	81	83	44	86	74	123	S
+corrupted_scorpion	Corrupted Scorpion		CHAOS	NATURE	89	68	89	58	58	58	78	123	
+soldier_scarab	Soldier Scarab		NATURE		89	69	76	73	77	64	58	123	
+spitting_scarab	Spitting Scarab		NATURE		89	69	76	73	77	94	79	123	
+twisted_banshee	Twisted Banshee		DEATH		89	89	99	90	51	77	90	123	S
+elf_archer	Elf Archer		NATURE		90	78	83	81	44	88	82	122	
+hammerhead_shark	Hammerhead shark		WATER		90	79	85	79	44	68	74	122	
+iorwerth_archer	Iorwerth Archer		NORMAL		90	78	83	81	44	88	82	122	
+revenant_hellhound	Revenant hellhound		DEATH	FIRE	90	75	74	74	78	95	69	122	
+sea_snake_young	Sea Snake Young		WATER	NATURE	90	76	83	81	44	70	78	122	
+snakeling	Snakeling		NATURE		90	61	44	44	94	62	87	122	
+tok_xil	Tok-Xil		FIRE		90	69	82	71	71	71	74	122	
+tormented_warrior	Tormented Warrior		CHAOS		90	76	82	82	44	71	82	122	
+captain_cotus	Captain Cotus		NORMAL		91	77	80	74	73	93	77	122	
+kraka	Kraka		AIR		91	79	86	79	44	85	68	122	
+pee_hat	Pee Hat		AIR		91	79	86	79	44	85	68	122	
+animated_mithril_armour	Animated Mithril Armour		EARTH		92	75	83	83	44	89	82	122	
+ranalph_devere	Ranalph Devere		DEATH		92	80	83	83	44	71	82	122	
+scarabs	Scarabs		NATURE		92	65	93	50	44	51	98	122	
+stingray	Stingray		WATER		92	78	90	68	44	57	78	122	
+dust_devil	Dust devil		EARTH		93	78	88	75	44	64	82	121	S
+juvenile_custodian_stalker	Juvenile custodian stalker		NORMAL		93	80	83	75	65	89	82	121	S
+pygmy_kraken	Pygmy kraken		WATER		93	81	44	77	87	62	69	121	
+scarab_mage	Scarab Mage		NATURE	MIND	93	71	77	77	73	94	25	121	
+scion	Scion		NORMAL		93	71	88	75	44	58	78	121	
+dark_ankou	Dark Ankou		DEATH		95	73	82	84	45	73	83	121	
+elite_khazard_guard	Elite Khazard Guard		NORMAL		95	76	81	80	63	74	83	121	
+gryphon	Gryphon		AIR		95	78	80	74	74	93	73	121	S
+mouse	Mouse		NORMAL		95	74	83	83	45	90	71	121	
+aberrant_spectre	Aberrant spectre		DEATH		96	76	45	82	85	83	79	120	S
+araxyte	Araxyte		NATURE		96	73	82	73	73	88	83	120	S
+elite_dark_mage	Elite Dark Mage		MIND		96	75	61	81	81	101	77	120	
+elite_dark_ranger	Elite Dark Ranger		NORMAL		96	75	80	80	68	94	77	120	
+elite_dark_warrior	Elite Dark Warrior		NORMAL		96	75	80	80	68	68	77	120	
+ice_wolf	Ice wolf		WATER		96	74	86	80	45	69	79	120	
+warped_terrorbird	Warped Terrorbird		AIR		96	81	83	61	79	72	79	120	S
+armadylean_guard	Armadylean guard		AIR		97	80	78	76	76	78	79	120	
+corrupted_wolf	Corrupted Wolf		CHAOS		97	68	91	57	61	59	79	120	
+flaming_pyrelord	Flaming pyrelord		FIRE	CHAOS	97	79	87	79	45	68	79	120	S
+wyrm	Wyrm		NATURE	AIR	97	79	77	77	77	96	75	120	S
+ahrim_the_blighted	Ahrim the Blighted		DEATH		98	77	45	84	84	105	72	83	B
+ancient_wizard	Ancient Wizard		MIND		98	75	87	53	76	68	83	119	
+karil_the_tainted	Karil the Tainted		DEATH		98	77	84	84	45	90	83	83	B
+monkey_zombie	Monkey Zombie		DEATH	MIND	98	73	82	73	73	73	83	119	
+nail_beast	Nail beast		NORMAL		98	73	91	69	45	57	58	119	
+revenant_demon	Revenant demon		DEATH	CHAOS	98	75	74	74	81	98	70	119	
+scarab_swarm	Scarab Swarm		NATURE		98	65	92	67	45	70	99	119	
+sulphur_nagua	Sulphur Nagua		DEATH		98	77	84	69	73	89	79	119	S
+wallasalki	Wallasalki		AIR		98	79	45	82	85	105	72	119	
+tentacle	Tentacle	Tentacle (Temple Trekking)	NORMAL		99	75	83	76	69	73	72	119	
+asyn_shade	Asyn Shade		DEATH		100	81	91	85	47	74	88	119	
+blue_dagannoth	Blue dagannoth		WATER		100	79	83	84	45	91	83	119	
+ice_troll_grunt	Ice troll grunt		WATER	EARTH	100	75	88	79	45	67	83	119	
+irvig_senay	Irvig Senay		DEATH		100	80	83	84	45	72	83	119	
+terror_dog	Terror dog		NORMAL		100	76	86	82	45	70	83	119	S
+brawler	Brawler		CHAOS		101	79	82	85	45	74	79	118	
+knight_of_saradomin	Knight of Saradomin		NORMAL		101	78	79	79	73	76	73	118	
+earth_warrior_champion	Earth Warrior Champion		EARTH		102	78	84	84	45	73	83	118	
+frenzied_ice_troll_grunt	Frenzied ice troll grunt		WATER	EARTH	102	76	88	79	45	68	83	118	
+fremennik_warband_berserker	Fremennik warband berserker		NORMAL		103	71	79	74	79	77	73	118	
+frogeel	Frogeel		WATER		103	77	84	84	45	73	80	118	
+tzhaar_mej	TzHaar-Mej		FIRE		103	78	75	75	82	79	78	118	
+fremennik_warband_archer	Fremennik warband archer		NORMAL		104	71	79	74	79	96	73	117	
+fremennik_warband_seer	Fremennik warband seer		MIND		104	71	79	74	79	96	73	117	
+frost_nagua	Frost Nagua		DEATH	WATER	104	79	45	76	90	105	78	117	S
+stick	Stick		AIR		104	80	87	81	45	88	69	117	
+armoured_zombie	Armoured zombie	Armoured zombie (Defender of Varrock)	DEATH	EARTH	105	77	87	81	45	69	84	117	
+revenant_ork	Revenant ork		DEATH	CHAOS	105	78	82	69	79	94	71	117	
+undead_druid	Undead Druid		DEATH	NATURE	105	81	72	73	85	100	84	117	
+kurask	Kurask		NATURE	EARTH	106	77	83	86	45	75	76	117	S
+obor	Obor		EARTH	NORMAL	106	79	90	78	45	79	69	81	B
+san_tojalon	San Tojalon		DEATH		106	79	85	85	45	72	84	117	
+sanguidae	Sanguidae		BLOOD		106	63	91	64	64	67	89	117	
+jogre_champion	Jogre Champion		EARTH		107	80	85	85	45	73	80	116	
+king_sand_crab	King Sand Crab		WATER	EARTH	107	84	78	90	45	78	80	116	
+nylocas_athanatos	Nylocas Athanatos		BLOOD		107	67	45	85	85	85	104	116	
+ork	Ork		CHAOS		107	79	89	80	45	71	79	116	
+akkha_s_shadow	Akkha's Shadow		NATURE		108	75	84	61	81	81	66	116	
+double_agent	Double agent		NATURE		108	80	79	77	77	77	84	116	
+elf_warrior	Elf Warrior		NATURE		108	78	86	83	45	90	84	116	
+iorwerth_warrior	Iorwerth Warrior		NORMAL		108	78	86	83	45	90	84	116	
+saradomin_wizard	Saradomin wizard		MIND		108	80	79	77	77	96	84	116	
+yt_hurkot	Yt-HurKot		FIRE		108	73	81	69	81	95	84	116	
+ancient_zygomite	Ancient Zygomite		NATURE		109	82	78	78	78	98	81	116	S
+experiment_no_2	Experiment No.2		NORMAL		109	77	86	84	46	90	81	116	
+giant_snail	Giant snail		WATER	EARTH	109	82	86	79	63	73	77	116	
+swamp_snake	Swamp snake		WATER	NATURE	109	80	83	81	64	75	73	116	
+albatross	Albatross		WATER		110	81	89	81	46	69	81	115	
+sir_bedivere	Sir Bedivere		NORMAL		110	77	85	85	46	74	79	115	
+tyras_guard	Tyras guard		NORMAL		110	79	84	86	46	67	79	115	
+blue_dragon	Blue dragon		FIRE	AIR	111	78	85	85	46	93	73	115	
+ice_queen	Ice Queen		WATER		111	85	92	92	50	88	92	115	
+narwhal	Narwhal		WATER		111	84	89	81	46	83	69	115	
+suqah	Suqah		WATER		111	78	85	85	46	93	70	115	
+chilled_jelly	Chilled jelly		WATER		112	81	80	75	80	78	85	115	S
+enormous_tentacle	Enormous Tentacle		AIR		112	80	97	46	46	39	81	115	S
+sir_pelleas	Sir Pelleas		NORMAL		112	78	85	86	46	74	79	115	
+warped_jelly	Warped Jelly		WATER		112	81	80	75	80	78	85	115	S
+animated_adamant_armour	Animated Adamant Armour		EARTH		113	78	86	86	46	93	85	114	
+ogre_shaman	Ogre shaman		EARTH	MIND	113	63	79	79	79	79	81	114	
+saradomin_priest	Saradomin priest		MIND		113	77	74	80	81	85	79	114	
+troll_general	Troll general		EARTH		113	81	92	75	46	80	81	114	
+acidic_araxyte	Acidic Araxyte		NATURE		114	73	92	75	46	57	70	114	S
+mirrorback_araxyte	Mirrorback Araxyte		NATURE		114	73	92	75	46	57	70	114	S
+ruptura_araxyte	Ruptura Araxyte		NATURE		114	73	92	75	46	57	70	114	S
+dharok_the_wretched	Dharok the Wretched		DEATH		115	78	86	86	46	66	69	79	B
+guthan_the_infested	Guthan the Infested		DEATH		115	78	86	86	46	66	80	79	B
+nechryael	Nechryael		DEATH	CHAOS	115	79	85	87	46	75	85	114	S
+nylocas_matomenos	Nylocas Matomenos		BLOOD		115	78	79	79	79	79	109	114	
+sir_tristram	Sir Tristram		NORMAL		115	79	86	86	46	74	80	114	
+skeleton_hellhound	Skeleton Hellhound	Skeleton Hellhound (Calvar'ion)	DEATH	FIRE	115	67	88	83	46	89	81	114	
+torag_the_corrupted	Torag the Corrupted		DEATH	CHAOS	115	78	86	86	46	74	80	79	B
+verac_the_defiled	Verac the Defiled		DEATH		115	78	86	86	46	74	80	79	B
+waterfiend	Waterfiend		WATER	CHAOS	115	80	78	81	78	99	85	114	
+lava_strykewyrm	Lava Strykewyrm		FIRE	NATURE	116	82	87	73	73	91	76	113	S
+ancient_feral_vyre	Ancient feral vyre		BLOOD		117	76	88	84	46	72	85	113	
+emissary_ascended	Emissary Ascended		NORMAL		117	76	85	81	67	90	85	113	
+mature_custodian_stalker	Mature custodian stalker		NORMAL		117	84	87	75	73	93	85	113	S
+sir_palomedes	Sir Palomedes		NORMAL		118	78	87	86	46	74	80	113	
+impaler_deer	Impaler deer		NATURE		119	72	95	66	47	59	82	112	
+fiyr_shade	Fiyr Shade		DEATH		120	83	93	88	48	75	90	112	
+revenant_dark_beast	Revenant dark beast		DEATH		120	82	82	73	82	98	72	112	
+sir_lucan	Sir Lucan		NORMAL		120	79	87	86	46	74	80	112	
+ice_troll	Ice troll		WATER	EARTH	121	77	87	87	46	75	86	112	
+spiritual_mage	Spiritual Mage	Spiritual mage	DEATH	MIND	121	79	46	84	89	109	80	112	S
+warped_tortoise	Warped Tortoise		AIR		121	85	84	81	73	77	78	112	S
+sir_gawain	Sir Gawain		NORMAL		122	79	87	86	46	74	81	111	
+spiritual_ranger	Spiritual Ranger	Spiritual ranger	DEATH	MIND	122	79	90	83	46	82	86	111	S
+mutated_bloodveld	Mutated Bloodveld		BLOOD	CHAOS	123	95	108	82	53	68	93	111	S
+abyssal_demon	Abyssal demon		CHAOS		124	82	82	91	47	79	86	111	S
+sir_kay	Sir Kay		NORMAL		124	79	88	86	47	74	81	111	
+stone_guardian	Stone Guardian		EARTH		124	74	82	80	78	87	81	111	
+bandosian_guard	Bandosian guard		CHAOS		125	81	90	84	47	76	81	111	
+spiritual_warrior	Spiritual Warrior	Spiritual warrior	DEATH	MIND	125	79	87	87	47	79	81	111	S
+tiger_shark	Tiger shark		WATER		125	84	91	82	47	70	78	111	
+revenant_knight	Revenant knight		DEATH		126	82	83	72	83	99	81	110	
+cave_kraken	Cave kraken		WATER		127	81	47	89	85	65	71	110	S
+rock_lobster	Rock lobster		WATER	EARTH	127	82	87	87	47	94	94	110	
+sir_lancelot	Sir Lancelot		NORMAL		127	80	87	87	47	75	87	110	
+bryophyta	Bryophyta		EARTH	NATURE	128	80	83	80	78	79	68	76	B
+earthen_nagua	Earthen Nagua		DEATH	EARTH	128	83	91	71	71	89	83	110	S
+spined_kraken	Spined kraken		WATER		128	84	47	82	92	65	73	110	
+elder_chaos_druid	Elder Chaos druid		CHAOS	NATURE	129	83	82	75	84	80	87	109	
+skeleton_heavy	Skeleton heavy		DEATH		130	80	88	87	47	73	87	109	
+skeleton_thug	Skeleton thug		DEATH		130	80	88	87	47	73	87	109	
+bronze_dragon	Bronze dragon		FIRE	AIR	131	81	81	81	79	100	75	109	
+confused_barbarian	Confused barbarian		MIND		132	81	88	88	47	73	87	108	
+lost_barbarian	Lost barbarian		NORMAL		132	81	88	88	47	75	87	108	
+maniacal_monkey_archer	Maniacal Monkey Archer		MIND		132	74	94	78	47	66	87	108	
+skeleton_brute	Skeleton brute		DEATH		132	81	88	88	47	73	87	108	
+skeleton_warlord	Skeleton warlord		DEATH		132	81	88	88	47	73	87	108	
+tar_monster	Tar Monster		NORMAL		132	85	91	84	47	72	83	108	
+manta_ray	Manta ray	Manta ray (monster)	WATER		133	85	95	76	47	64	79	108	
+tzhaar_xil	TzHaar-Xil		FIRE		133	81	87	83	67	77	87	108	
+infernal_pyrelord	Infernal pyrelord		FIRE	CHAOS	134	85	92	83	47	71	83	108	S
+monstrous_basilisk	Monstrous basilisk		NATURE		135	84	85	91	47	99	80	108	S
+revenant_dragon	Revenant dragon		DEATH	AIR	135	83	84	74	84	100	66	108	
+undead_binder	Undead binder		DEATH		135	78	75	92	65	67	82	108	
+giant_rock_crab	Giant Rock Crab		WATER	EARTH	137	85	76	96	47	76	84	107	
+animated_rune_armour	Animated Rune Armour		EARTH		138	81	89	89	47	95	88	107	
+elite_black_knight	Elite Black Knight		NORMAL		138	78	85	82	77	76	77	107	
+strangled	Strangled		NATURE		138	70	89	71	80	84	88	107	
+greater_skeleton_hellhound	Greater Skeleton Hellhound	Greater Skeleton Hellhound (Calvar'ion)	DEATH	FIRE	139	67	92	85	48	91	84	106	
+growler	Growler		MIND		139	83	78	81	85	98	74	106	
+spitting_wyvern	Spitting Wyvern		AIR		139	86	83	77	83	101	69	106	S
+brassican_mage	Brassican Mage		MIND		140	83	83	73	87	81	94	106	
+head	Head	Head (Temple Trekking)	NORMAL		140	83	89	79	72	76	54	106	
+maniacal_monkey	Maniacal monkey		MIND		140	75	100	48	48	48	88	106	
+shade	Shade		DEATH		140	80	88	83	70	78	88	106	
+skeletal_wyvern	Skeletal Wyvern		DEATH	AIR	140	86	81	81	82	103	69	106	S
+urium_shade	Urium Shade		DEATH		140	85	95	91	50	77	92	106	
+kalphite_guardian	Kalphite Guardian		NATURE	EARTH	141	84	89	89	48	96	76	106	
+leon_d_cour	Leon d'Cour		NORMAL		141	81	89	89	48	77	88	106	
+sergeant_strongstack	Sergeant Strongstack		NORMAL		141	81	85	86	70	80	83	106	
+tortured_gorilla	Tortured gorilla		MIND		141	86	82	81	81	101	79	106	
+dire_bat	Dire bat		AIR		142	78	83	81	81	97	84	106	
+elder_custodian_stalker	Elder custodian stalker		NORMAL		142	88	88	73	82	98	88	106	S
+sergeant_grimspike	Sergeant Grimspike		NORMAL		142	83	87	85	68	78	83	106	
+sergeant_steelwill	Sergeant Steelwill		WATER		142	81	71	86	86	86	83	106	
+zakl_n_gritch	Zakl'n Gritch		CHAOS		142	83	88	85	68	74	79	106	
+wingman_skree	Wingman Skree		AIR		143	81	76	85	84	84	79	105	
+screaming_twisted_banshee	Screaming twisted banshee		DEATH		144	94	100	94	52	80	87	105	S
+aquanite	Aquanite		WATER		145	85	48	80	96	111	79	105	S
+gorak	Gorak		CHAOS		145	80	89	90	48	77	85	105	
+tstanon_karlak	Tstanon Karlak		CHAOS		145	83	86	86	70	76	75	105	
+bree	Bree		NORMAL		146	84	86	84	75	94	79	104	
+skeleton_hero	Skeleton hero		DEATH		146	81	92	87	48	73	89	104	
+reef_snake	Reef snake		NATURE		147	84	88	79	79	99	79	104	
+taloned_wyvern	Taloned Wyvern		AIR		147	86	85	81	81	101	69	104	S
+flockleader_geerin	Flockleader Geerin		AIR		149	82	86	89	66	81	79	104	
+oipuis	Oipuis		NORMAL		149	82	83	83	83	83	89	104	
+ouhai	Ouhai		NORMAL		149	82	83	83	83	83	89	104	
+padulah	Padulah		NORMAL		149	82	83	83	83	83	89	104	
+starlight	Starlight		NORMAL		149	84	83	82	83	87	79	104	
+uodai	Uodai		NORMAL		149	82	83	83	83	83	89	104	
+uyoro	Uyoro		NORMAL		149	82	83	83	83	83	89	104	
+lizardman_shaman	Lizardman shaman		NATURE	MIND	150	83	81	84	83	104	81	103	
+balfrug_kreeyath	Balfrug Kreeyath		CHAOS	AIR	151	84	76	86	85	95	75	103	
+vyrewatch_sentinel	Vyrewatch Sentinel		BLOOD		151	92	91	97	88	92	99	103	S
+long_tailed_wyvern	Long-tailed Wyvern		AIR		152	86	86	81	81	101	70	103	S
+red_dragon	Red dragon		FIRE	AIR	152	83	90	90	48	98	77	103	
+evil_chicken	Evil Chicken		AIR		159	81	49	86	95	91	90	101	
+flight_kilisa	Flight Kilisa		AIR		159	83	88	89	66	81	80	101	
+gemstone_crab	Gemstone Crab		WATER	EARTH	160	68	84	84	84	84	56	101	
+smoke_devil	Smoke devil		FIRE		160	86	88	94	49	101	90	101	S
+blood_reaver	Blood Reaver		BLOOD	CHAOS	161	84	49	84	96	114	80	100	
+serpent_shaman	Serpent shaman		NATURE	MIND	161	82	84	74	90	97	85	100	
+lesser_demon_champion	Lesser Demon Champion		CHAOS		162	84	84	84	84	84	86	100	
+malevolent_mage	Malevolent Mage		MIND		162	85	49	89	94	114	86	100	S
+jal_ak	Jal-Ak		FIRE		165	71	87	77	87	104	71	99	
+runite_golem	Runite Golem		EARTH		165	82	90	93	49	80	91	99	
+angry_barbarian_spirit	Angry barbarian spirit		DEATH	MIND	166	86	95	88	49	73	91	99	
+berserk_barbarian_spirit	Berserk barbarian spirit		DEATH	MIND	166	86	95	88	49	73	91	99	
+enraged_barbarian_spirit	Enraged barbarian spirit		DEATH	MIND	166	86	95	88	49	73	91	99	
+ferocious_barbarian_spirit	Ferocious barbarian spirit		DEATH	MIND	166	86	95	88	49	73	91	99	
+strangled_boar	Strangled Boar		NATURE		166	71	94	72	80	84	91	99	
+monkey_guard	Monkey Guard		MIND		167	83	81	89	81	86	87	99	
+judge_of_yama	Judge of Yama		CHAOS		168	94	84	79	89	84	77	99	
+deviant_spectre	Deviant spectre		DEATH		169	86	49	83	98	92	87	98	S
+crystalline_bear	Crystalline Bear		NATURE	EARTH	172	80	85	85	85	85	83	98	
+crystalline_dark_beast	Crystalline Dark Beast		EARTH		172	87	92	92	92	92	90	98	
+crystalline_dragon	Crystalline Dragon		AIR	EARTH	172	80	85	85	85	85	79	98	
+great_white_shark	Great white shark		WATER		175	89	98	84	50	82	79	97	
+black_demon	Black demon		CHAOS		178	94	101	104	55	86	93	96	
+mutated_terrorbird	Mutated Terrorbird		AIR		178	92	91	70	89	82	84	96	S
+armoured_kraken	Armoured kraken		WATER	EARTH	180	89	50	92	94	70	74	96	
+yt_mejkot	Yt-MejKot		FIRE		180	78	93	80	80	80	80	96	
+dark_beast	Dark beast		CHAOS	DEATH	182	88	87	82	88	106	84	95	S
+strangled_lynx	Strangled Lynx		NATURE		182	73	96	73	81	86	88	95	
+the_mimic	The Mimic		MIND	CHAOS	186	89	92	88	74	103	82	65	B
+iron_dragon	Iron dragon		FIRE	AIR	189	86	89	89	79	106	80	93	
+drake	Drake		AIR		192	89	89	86	85	102	76	93	S
+hydra	Hydra		NATURE	AIR	194	92	90	76	90	106	73	92	S
+venator	Venator		BLOOD		195	86	95	81	81	81	89	92	S
+strangled_bear	Strangled Bear		NATURE		197	81	97	75	82	87	85	92	
+greater_nechryael	Greater Nechryael		DEATH	CHAOS	200	88	101	85	51	72	94	91	S
+scurrius	Scurrius		EARTH	NATURE	200	98	100	77	73	83	85	63	B
+chaos_fanatic	Chaos Fanatic		CHAOS	MIND	202	89	51	96	94	119	107	63	B
+frost_dragon	Frost dragon		FIRE	WATER	202	90	89	87	87	109	81	90	
+insatiable_bloodveld	Insatiable Bloodveld		BLOOD	CHAOS	202	92	101	88	51	74	86	90	S
+basilisk_knight	Basilisk Knight		NATURE		204	92	88	88	88	110	86	90	S
+crazy_archaeologist	Crazy archaeologist		MIND		204	89	92	98	51	106	101	63	B
+orca	Orca		WATER		205	95	101	88	51	75	81	90	
+cave_abomination	Cave abomination		CHAOS	EARTH	206	84	89	82	91	87	90	90	S
+vitreous_jelly	Vitreous Jelly		WATER		206	88	86	92	85	89	90	90	S
+dire_gryphon	Dire gryphon		AIR		209	92	97	86	76	103	80	89	S
+penance_queen	Penance Queen		AIR		209	91	98	93	51	79	77	62	B
+ancient_wyvern	Ancient Wyvern		AIR		210	93	91	91	81	108	71	89	S
+veiled_kraken	Veiled kraken		WATER		210	90	95	85	82	105	71	89	
+vampyre_kraken	Vampyre kraken		BLOOD	FIRE	211	93	51	89	101	72	71	88	
+chaotic_death_spawn	Chaotic death spawn		DEATH		215	74	95	62	95	84	102	88	
+scorpia	Scorpia		NATURE		225	89	98	96	52	104	79	59	B
+amoxliatl	Amoxliatl		DEATH	WATER	226	96	52	87	104	121	63	59	BS
+brutal_green_dragon	Brutal green dragon		FIRE	AIR	227	87	93	88	88	110	83	85	
+dawn	Dawn		AIR	EARTH	228	98	94	87	87	109	71	59	BS
+giant_mole	Giant Mole		EARTH		230	89	90	90	90	113	88	59	B
+jaguar_warrior	Jaguar warrior		NATURE		234	84	99	85	80	95	86	84	
+derwen	Derwen		NATURE	EARTH	235	94	99	85	81	62	76	83	
+porazdir	Porazdir		CHAOS		235	94	94	81	92	65	76	83	
+shellbane_gryphon	Shellbane gryphon		AIR	WATER	235	97	96	88	84	108	77	58	BS
+ancient_custodian	Ancient Custodian		NORMAL		239	95	101	82	82	82	93	83	S
+shockwave_colossus	Shockwave Colossus		MIND		239	84	89	81	98	96	82	83	
+jal_imkot	Jal-ImKot		FIRE		240	79	99	84	84	105	84	82	
+vitreous_chilled_jelly	Vitreous Chilled Jelly		WATER		241	90	89	94	88	91	93	82	S
+vitreous_warped_jelly	Vitreous Warped Jelly		WATER		241	90	89	94	88	91	89	82	S
+spiked_turoth	Spiked Turoth		NATURE	EARTH	244	89	103	94	53	80	89	82	S
+blood_starved_venator	Blood-starved venator		BLOOD		246	95	98	88	84	108	83	81	S
+steel_dragon	Steel dragon		FIRE	WATER	246	90	95	95	79	110	84	81	
+mutated_tortoise	Mutated Tortoise		AIR		247	98	95	91	85	88	84	81	S
+dusk	Dusk		EARTH		248	98	95	85	91	88	72	56	BS
+magma_strykewyrm	Magma strykewyrm		FIRE	NATURE	249	95	100	84	84	105	83	81	S
+jal_mejjak	Jal-MejJak		FIRE		250	79	53	113	53	99	105	80	
+lava_dragon	Lava dragon		FIRE	AIR	252	91	100	99	53	106	85	80	
+abhorrent_spectre	Abhorrent spectre		DEATH		253	92	53	94	104	99	89	80	S
+corrupted_bear	Corrupted Bear		CHAOS	NATURE	258	82	97	89	89	89	90	79	
+corrupted_dark_beast	Corrupted Dark Beast		CHAOS		258	85	101	92	92	92	94	79	
+corrupted_dragon	Corrupted Dragon		CHAOS	AIR	258	82	97	89	89	89	85	79	
+shadow_wyrm	Shadow Wyrm		NATURE	AIR	259	94	98	85	90	110	81	79	S
+calvar_ion	Calvar'ion		DEATH		264	87	95	93	88	113	77	54	B
+choke_devil	Choke devil		EARTH		264	94	106	92	54	78	95	78	S
+mad_angel	Mad Angel		EARTH		270	102	98	91	87	111	78	53	B
+brutal_blue_dragon	Brutal blue dragon		FIRE	AIR	271	92	95	91	91	114	86	76	
+demonic_gorilla	Demonic gorilla		CHAOS	MIND	275	97	93	93	92	112	89	76	
+deranged_archaeologist	Deranged archaeologist		MIND		276	90	102	100	54	108	107	52	B
+king_black_dragon	King Black Dragon		FIRE	NATURE	276	98	99	99	99	124	88	52	B
+insatiable_mutated_bloodveld	Insatiable mutated Bloodveld		BLOOD	CHAOS	278	98	106	95	54	81	91	75	S
+javelin_colossus	Javelin Colossus		NORMAL		278	91	100	87	90	107	85	75	
+nuclear_smoke_devil	Nuclear smoke devil		FIRE		280	92	98	105	54	113	96	75	S
+dreadborn_araxyte	Dreadborn Araxyte		NATURE		281	97	104	84	84	92	91	75	S
+cruor	Cruor		BLOOD		285	101	54	102	102	128	94	74	
+fumus	Fumus		FIRE		285	101	54	102	102	128	94	74	
+glacies	Glacies		WATER		285	101	54	102	102	128	94	74	
+umbra	Umbra		MIND		285	101	54	102	102	128	94	74	
+brutal_red_dragon	Brutal red dragon		FIRE	AIR	289	95	96	90	95	116	87	73	
+king_kurask	King kurask		NATURE	EARTH	295	94	103	102	55	88	83	72	S
+nechryarch	Nechryarch		DEATH	CHAOS	300	96	109	94	55	80	97	71	S
+thermonuclear_smoke_devil	Thermonuclear smoke devil		FIRE		301	93	101	104	55	113	101	49	BS
+spindel	Spindel		NATURE		302	102	97	92	93	116	88	49	B
+dagannoth_prime	Dagannoth Prime		WATER		303	94	95	95	95	119	93	49	B
+dagannoth_rex	Dagannoth Rex		WATER		303	94	103	103	55	98	93	49	B
+dagannoth_supreme	Dagannoth Supreme		WATER		303	94	98	84	98	115	93	49	B
+mithril_dragon	Mithril dragon		FIRE	AIR	304	94	97	97	88	116	88	71	
+elder_aquanite	Elder aquanite		WATER		305	99	55	96	109	129	86	70	S
+colossal_hydra	Colossal Hydra		NATURE	AIR	309	106	100	81	100	115	70	70	S
+brutal_black_dragon	Brutal black dragon		FIRE	AIR	318	99	99	98	98	123	92	68	S
+cerberus	Cerberus		CHAOS		318	104	100	83	100	116	71	47	BS
+sarachnis	Sarachnis		NATURE		318	99	104	89	89	111	84	47	B
+artio	Artio		NATURE	EARTH	320	101	105	93	83	89	87	47	B
+manticore	Manticore		NATURE	AIR	320	94	99	92	96	103	54	68	
+skotizo	Skotizo		CHAOS		321	101	96	92	99	120	84	47	B
+blood_moon	Blood Moon		BLOOD		329	102	106	83	94	111	71	46	B
+blue_moon	Blue Moon		WATER		329	102	106	83	94	111	71	46	B
+eclipse_moon	Eclipse Moon		EARTH		329	102	106	83	94	111	71	46	B
+kalphite_queen	Kalphite Queen		NATURE		333	94	100	100	86	103	85	45	B
+repugnant_spectre	Repugnant spectre		DEATH		335	99	56	99	110	105	95	65	S
+zalcano	Zalcano		EARTH	CHAOS	336	110	97	97	97	97	85	45	B
+akkha	Akkha		NATURE		337	110	125	114	120	129	101	15	RB
+adamant_dragon	Adamant dragon		FIRE	AIR	338	96	99	99	91	119	85	65	
+kephri	Kephri		NATURE		341	97	70	124	136	145	89	15	RB
+greater_abyssal_demon	Greater abyssal demon		CHAOS		342	100	107	104	57	89	105	64	S
+vampyre_snail	Vampyre Snail		BLOOD	FIRE	346	103	103	103	79	118	91	64	
+justiciar_zachariah	Justiciar Zachariah		MIND	NORMAL	348	97	109	81	93	66	82	63	
+marble_gargoyle	Marble gargoyle		EARTH		349	95	108	103	57	111	95	63	S
+abyssal_sire	Abyssal Sire		CHAOS		350	101	92	102	97	120	60	44	BS
+branda_the_fire_queen	Branda the Fire Queen		FIRE		350	105	109	88	88	110	75	44	B
+eldric_the_ice_king	Eldric the Ice King		WATER		350	105	109	88	88	110	75	44	B
+basilisk_sentinel	Basilisk Sentinel		NATURE		358	103	98	98	98	123	96	62	S
+ba_ba	Ba-Ba		EARTH	NORMAL	359	109	129	111	117	143	89	15	RB
+ket_zek	Ket-Zek		FIRE		360	90	107	92	92	92	86	61	
+jal_xil	Jal-Xil		FIRE		370	87	112	81	90	86	97	60	
+zebak	Zebak		WATER		371	115	132	105	115	139	56	15	RB
+night_beast	Night beast		CHAOS	DEATH	374	104	100	95	101	123	92	59	S
+guardian_drake	Guardian Drake		AIR	EARTH	376	105	100	93	102	118	87	59	S
+revenant_maledictus	Revenant maledictus		DEATH		397	115	102	94	102	124	81	39	B
+nylocas_prinkipas	Nylocas Prinkipas		BLOOD		400	101	119	75	75	75	98	55	
+alchemical_hydra	Alchemical Hydra		NATURE	AIR	426	114	107	85	107	123	70	36	BS
+dagon_hai_elder	Dagon'hai Elder		MIND		427	117	125	100	128	145	107	15	RB
+dagon_hai_monk	Dagon'hai Monk		MIND		427	108	106	84	108	124	90	52	
+tormented_demon	Tormented Demon		CHAOS		450	107	106	94	106	106	86	49	
+vet_ion	Vet'ion		DEATH		454	97	106	104	98	126	86	33	B
+venenatis	Venenatis		NATURE		464	112	105	103	102	128	96	32	B
+callisto	Callisto		NATURE	EARTH	470	114	112	103	92	98	91	32	B
+jal_zek	Jal-Zek		FIRE		490	96	113	97	101	99	97	43	
+avatar_of_creation	Avatar of Creation		NORMAL		525	121	130	62	62	74	79	39	
+avatar_of_destruction	Avatar of Destruction		NORMAL		525	121	130	62	62	74	79	39	
+elidinis_warden	Elidinis' Warden		MIND		544	121	118	123	118	145	80	15	RB
+kree_arra	Kree'arra		AIR		580	99	116	107	101	130	103	22	B
+commander_zilyana	Commander Zilyana		AIR	MIND	596	99	106	111	111	139	120	21	B
+galvek	Galvek		FIRE	AIR	608	120	122	101	97	124	70	20	B
+general_graardor	General Graardor		NORMAL	EARTH	624	100	121	113	85	129	87	20	B
+the_smorks	The Smorks		CHAOS		640	117	118	123	118	145	92	15	RB
+the_hueycoatl	The Hueycoatl		AIR		642	130	113	119	96	138	87	20	B
+k_ril_tsutsaroth	K'ril Tsutsaroth		CHAOS		650	100	116	112	105	136	82	20	B
+crystalline_hunllef	Crystalline Hunllef		EARTH		674	112	112	112	112	134	91	20	B
+maggot_king	Maggot King		NATURE		741	126	121	111	111	139	101	20	B
+phantom_muspah	Phantom Muspah		DEATH	MIND	741	93	123	110	108	136	93	20	B
+doom_of_mokhaiotl	Doom of Mokhaiotl		CHAOS		758	114	120	94	123	140	93	20	B
+duke_sucellus	Duke Sucellus		CHAOS		758	110	117	113	116	143	82	20	B
+vardorvis	Vardorvis		BLOOD	NATURE	784	115	119	67	130	141	110	20	B
+corporeal_beast	Corporeal Beast		DEATH	MIND	785	129	114	114	117	144	101	20	B
+the_whisperer	The Whisperer		MIND		791	118	119	116	108	124	64	20	B
+the_leviathan	The Leviathan		WATER		798	118	122	115	104	138	90	20	B
+nylocas_vasilias	Nylocas Vasilias		BLOOD		800	136	143	90	90	90	112	15	RB
+the_nightmare	The Nightmare		MIND		814	131	115	115	115	144	85	20	B
+pestilent_bloat	Pestilent Bloat		DEATH		870	133	133	104	115	138	120	15	RB
+bork	Bork		CHAOS		871	130	120	131	99	145	86	15	RB
+dreadnoth_the_jellied	Dreadnoth the Jellied		CHAOS		888	134	128	106	121	138	106	15	RB
+araxxor	Araxxor		NATURE		890	118	125	103	112	135	74	20	BS
+corrupted_hunllef	Corrupted Hunllef		CHAOS		894	118	115	115	115	138	93	20	B
+jaltok_jad	JalTok-Jad		FIRE		900	103	126	107	108	107	69	15	
+xarth	Xarth		CHAOS		912	136	118	110	129	145	118	15	RB
+the_maiden_of_sugadinti	The Maiden of Sugadinti		BLOOD		940	131	124	109	124	118	49	15	RB
+xarpus	Xarpus		EARTH		960	143	103	127	124	126	106	15	RB
+archive_guardian	Archive Guardian		EARTH		984	124	122	120	119	145	97	15	RB
+ezekiel	Ezekiel		AIR		984	139	120	120	120	145	109	15	RB
+sotetseg	Sotetseg		DEATH	CHAOS	995	143	122	116	122	145	97	15	RB
+nex	Nex		BLOOD	WATER	1001	133	121	113	110	140	113	20	B
+phosani_s_nightmare	Phosani's Nightmare		MIND		1024	132	115	115	115	144	85	20	B
+moia	Moia		MIND		1064	132	114	114	129	145	109	15	RB
+demonic_brutus	Demonic Brutus		CHAOS		1224	110	123	106	113	138	105	20	B
+yama	Yama		CHAOS		1238	126	120	110	113	112	69	20	B
+tzkal_zuk	TzKal-Zuk		FIRE		1400	114	127	112	98	133	41	20	B
+sol_heredit	Sol Heredit		FIRE	NORMAL	1563	116	121	105	116	139	101	20	B

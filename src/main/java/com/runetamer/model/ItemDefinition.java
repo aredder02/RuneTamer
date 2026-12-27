@@ -20,6 +20,10 @@ public class ItemDefinition
 	private final boolean restoresPp;
 	private final String teachesMoveId;
 	private final String description;
+	private final int requiredBadges;
+	private final HeldEffect heldEffect;
+	private final int heldStrength;
+	private final RuneType heldType;
 
 	public ItemDefinition(
 		String id,
@@ -30,7 +34,27 @@ public class ItemDefinition
 		boolean curesStatus,
 		boolean restoresPp,
 		String teachesMoveId,
-		String description)
+		String description,
+		int requiredBadges)
+	{
+		this(id, name, category, shopPrice, healAmount, curesStatus, restoresPp, teachesMoveId, description,
+			requiredBadges, null, 0, null);
+	}
+
+	private ItemDefinition(
+		String id,
+		String name,
+		Category category,
+		int shopPrice,
+		int healAmount,
+		boolean curesStatus,
+		boolean restoresPp,
+		String teachesMoveId,
+		String description,
+		int requiredBadges,
+		HeldEffect heldEffect,
+		int heldStrength,
+		RuneType heldType)
 	{
 		this.id = id;
 		this.name = name;
@@ -41,6 +65,44 @@ public class ItemDefinition
 		this.restoresPp = restoresPp;
 		this.teachesMoveId = teachesMoveId;
 		this.description = description;
+		this.requiredBadges = requiredBadges;
+		this.heldEffect = heldEffect;
+		this.heldStrength = heldStrength;
+		this.heldType = heldType;
+	}
+
+	/**
+	 * Creates a held item. A price of 0 means shops never sell it.
+	 */
+	public static ItemDefinition held(String id, String name, int shopPrice, int requiredBadges,
+		HeldEffect effect, int strength, RuneType type, String description)
+	{
+		return new ItemDefinition(id, name, Category.HELD_ITEM, shopPrice, 0, false, false, null, description,
+			requiredBadges, effect, strength, type);
+	}
+
+	/**
+	 * Gym badges needed before shops sell this item.
+	 */
+	public int getRequiredBadges()
+	{
+		return requiredBadges;
+	}
+
+	/**
+	 * The strength of the given effect, or 0 if this item does not have it.
+	 */
+	public int getHeldStrength(HeldEffect effect)
+	{
+		return heldEffect == effect ? heldStrength : 0;
+	}
+
+	/**
+	 * The type of the moves a type item boosts and of the elites that drop it, or null.
+	 */
+	public RuneType getHeldType()
+	{
+		return heldType;
 	}
 
 	public String getId()

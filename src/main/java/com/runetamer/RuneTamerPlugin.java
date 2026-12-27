@@ -2,19 +2,33 @@ package com.runetamer;
 
 import com.google.inject.Provides;
 import com.runetamer.battle.BattleEngine;
+import com.runetamer.data.DropRegistry;
+import com.runetamer.data.HealerRegistry;
 import com.runetamer.data.NpcTrainerRegistry;
+import com.runetamer.data.ShopRegistry;
+import com.runetamer.data.ShopRegistry.ShopStock;
 import com.runetamer.data.SpeciesRegistry;
+import com.runetamer.model.BallTier;
 import com.runetamer.model.MonsterSpecies;
 import com.runetamer.model.TrainerData;
 import com.runetamer.service.GameStateManager;
 import com.runetamer.service.SpriteService;
 import com.runetamer.ui.BattleWindow;
 import com.runetamer.ui.RuneTamerPanel;
+import com.runetamer.ui.ShopWindow;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Random;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import javax.inject.Inject;
 import javax.swing.SwingUtilities;
 import lombok.extern.slf4j.Slf4j;
@@ -25,19 +39,36 @@ import net.runelite.api.GameState;
 import net.runelite.api.MenuAction;
 import net.runelite.api.MenuEntry;
 import net.runelite.api.NPC;
+import net.runelite.api.NPCComposition;
 import net.runelite.api.Player;
+import net.runelite.api.Skill;
+import net.runelite.api.SoundEffectVolume;
+import net.runelite.api.coords.WorldPoint;
 import net.runelite.api.events.ActorDeath;
+import net.runelite.api.events.ChatMessage;
 import net.runelite.api.events.GameStateChanged;
+import net.runelite.api.events.GameTick;
+import net.runelite.api.events.HitsplatApplied;
 import net.runelite.api.events.InteractingChanged;
 import net.runelite.api.events.ItemContainerChanged;
 import net.runelite.api.events.MenuEntryAdded;
+import net.runelite.api.events.MenuOpened;
+import net.runelite.api.events.NpcDespawned;
+import net.runelite.api.events.WidgetClosed;
+import net.runelite.api.events.WidgetLoaded;
+import net.runelite.api.gameval.InterfaceID;
 import net.runelite.api.gameval.InventoryID;
+import net.runelite.api.gameval.SoundEffectID;
+import net.runelite.client.callback.ClientThread;
 import net.runelite.client.config.ConfigManager;
 import net.runelite.client.eventbus.Subscribe;
+import net.runelite.client.events.ConfigChanged;
+import net.runelite.client.events.ServerNpcLoot;
 import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
 import net.runelite.client.ui.ClientToolbar;
 import net.runelite.client.ui.NavigationButton;
+import net.runelite.client.util.Text;
 
 @Slf4j
 @PluginDescriptor(
@@ -47,11 +78,21 @@ import net.runelite.client.ui.NavigationButton;
 )
 public class RuneTamerPlugin extends Plugin
 {
-	private static final int MYTHIC_LURE_DENOMINATOR = 250;
+	/** Shopkeepers often stand behind a counter, so this is slightly more than one tile. */
+	private static final int MAX_INTERACT_DISTANCE = 3;
+	private static final int BOSS_TOTEM_DENOMINATOR = 250;
 	private static final int ROAMING_SPAWN_DENOMINATOR = 100;
+	private static final int BOSS_TOKEN_DENOMINATOR = 5;
+	/** Raid bosses can die once per phase, so later deaths within 5 minutes count as the same kill. */
+	private static final int RAID_BOSS_KILL_TICKS = 500;
+	private static final Pattern CLUE_COMPLETED_PATTERN =
+		Pattern.compile("You have completed [0-9,]+ ([a-z]+) Treasure Trails?\\.");
 
 	@Inject
 	private Client client;
+
+	@Inject
+	private ClientThread clientThread;
 
 	@Inject
 	private RuneTamerConfig config;
@@ -70,6 +111,15 @@ public class RuneTamerPlugin extends Plugin
 	private RuneTamerPanel panel;
 	private BattleWindow battleWindow;
 	private Actor lastInteractedNpc;
+	/** Where the player stood when the storage box was opened, or null while it is closed. */
+	private WorldPoint storageLocation;
+	/** NPCs the local player has hit. */
+	private final Set<NPC> damagedNpcs = new HashSet<>();
+	/** Dead NPCs that were already credited, as one NPC may die several times before it despawns. */
+	private final Set<NPC> creditedNpcs = new HashSet<>();
+	/** Bosses credited on death whose loot has not arrived yet. */
+	private final Set<String> bossesAwaitingLoot = new HashSet<>();
+	private final Map<String, Integer> raidBossKillTicks = new HashMap<>();
 
 	@Override
 	protected void startUp() throws Exception
@@ -78,13 +128,14 @@ public class RuneTamerPlugin extends Plugin
 
 		SwingUtilities.invokeLater(() ->
 		{
-			battleWindow = new BattleWindow(gameState, spriteService);
+			battleWindow = new BattleWindow(gameState, spriteService, this::playHitSound);
 			panel = new RuneTamerPanel(
 				gameState,
 				battleWindow,
 				spriteService,
 				() -> Math.max(1, config.shinyOdds()),
-				() -> Math.max(1, config.eliteOdds())
+				() -> Math.max(1, config.eliteOdds()),
+				config::healAnywhere
 			);
 			navButton = NavigationButton.builder()
 				.tooltip("RuneTamer")
@@ -123,16 +174,29 @@ public class RuneTamerPlugin extends Plugin
 			});
 		}
 		lastInteractedNpc = null;
+		storageLocation = null;
+		clearKillTracking();
 		log.debug("RuneTamer stopped!");
 	}
 
 	@Subscribe
 	public void onGameStateChanged(GameStateChanged gameStateChanged)
 	{
-		if (gameStateChanged.getGameState() == GameState.LOGGED_IN && config.chatNotifications())
+		if (gameStateChanged.getGameState() == GameState.LOGIN_SCREEN || gameStateChanged.getGameState() == GameState.HOPPING)
 		{
-			client.addChatMessage(ChatMessageType.GAMEMESSAGE, "", "RuneTamer: " + config.greeting(), null);
+			gameState.resetInventoryBaseline();
+			gameState.setAtBank(false);
+			gameState.setRegionId(-1);
+			clearKillTracking();
 		}
+	}
+
+	private void clearKillTracking()
+	{
+		damagedNpcs.clear();
+		creditedNpcs.clear();
+		bossesAwaitingLoot.clear();
+		raidBossKillTicks.clear();
 	}
 
 	@Subscribe
@@ -140,7 +204,238 @@ public class RuneTamerPlugin extends Plugin
 	{
 		if (event.getContainerId() == InventoryID.INV)
 		{
-			gameState.updateInventoryCache(event.getItemContainer());
+			List<String> rewards = gameState.updateInventoryCache(event.getItemContainer());
+			if (config.chatNotifications() && !rewards.isEmpty())
+			{
+				client.addChatMessage(ChatMessageType.GAMEMESSAGE, "",
+					"<col=70d670>RuneTamer Bag:</col> " + String.join(", ", rewards), null);
+			}
+		}
+	}
+
+	@Subscribe
+	public void onWidgetLoaded(WidgetLoaded event)
+	{
+		if (event.getGroupId() == InterfaceID.BANKMAIN)
+		{
+			gameState.setAtBank(true);
+		}
+	}
+
+	@Subscribe
+	public void onWidgetClosed(WidgetClosed event)
+	{
+		if (event.getGroupId() == InterfaceID.BANKMAIN)
+		{
+			gameState.setAtBank(false);
+		}
+	}
+
+	@Subscribe
+	public void onConfigChanged(ConfigChanged event)
+	{
+		if ("runetamer".equals(event.getGroup()) && "healAnywhere".equals(event.getKey()))
+		{
+			gameState.notifyListeners();
+		}
+	}
+
+	/**
+	 * Plays the battle hit sound, even if the game's own sound effects are muted, as battles have their own toggle.
+	 */
+	private void playHitSound()
+	{
+		clientThread.invoke(() ->
+		{
+			if (client.getGameState() == GameState.LOGGED_IN)
+			{
+				client.playSoundEffect(SoundEffectID.UNARMED_PUNCH, SoundEffectVolume.MEDIUM_LOW);
+			}
+		});
+	}
+
+	/**
+	 * Adds client-side options below the ones that open a bank, pray at an altar or talk to a healer.
+	 */
+	@Subscribe
+	public void onMenuOpened(MenuOpened event)
+	{
+		MenuEntry[] entries = event.getMenuEntries();
+		boolean storageAdded = false;
+		boolean healAdded = false;
+		// From top to bottom, as inserting an entry only moves the ones above it
+		for (int i = entries.length - 1; i >= 0; i--)
+		{
+			if (!storageAdded && isBankOption(entries[i]))
+			{
+				storageAdded = true;
+				MenuEntry entry = entries[i];
+				client.getMenu().createMenuEntry(i)
+					.setOption("RuneTamer Storage")
+					.setTarget(entry.getTarget())
+					.setType(MenuAction.RUNELITE)
+					.onClick(e -> openStorage(entry.getNpc(), entry.getParam0(), entry.getParam1()));
+			}
+			else if (!healAdded && isHealerOption(entries[i]))
+			{
+				healAdded = true;
+				MenuEntry entry = entries[i];
+				client.getMenu().createMenuEntry(i)
+					.setOption("RuneTamer Heal")
+					.setTarget(entry.getTarget())
+					.setType(MenuAction.RUNELITE)
+					.onClick(e -> healParty(entry.getNpc(), entry.getParam0(), entry.getParam1()));
+			}
+		}
+	}
+
+	private static boolean isObjectOption(MenuAction type)
+	{
+		return type == MenuAction.GAME_OBJECT_FIRST_OPTION
+			|| type == MenuAction.GAME_OBJECT_SECOND_OPTION
+			|| type == MenuAction.GAME_OBJECT_THIRD_OPTION
+			|| type == MenuAction.GAME_OBJECT_FOURTH_OPTION
+			|| type == MenuAction.GAME_OBJECT_FIFTH_OPTION;
+	}
+
+	private static boolean isNpcOption(MenuAction type)
+	{
+		return type == MenuAction.NPC_FIRST_OPTION
+			|| type == MenuAction.NPC_SECOND_OPTION
+			|| type == MenuAction.NPC_THIRD_OPTION
+			|| type == MenuAction.NPC_FOURTH_OPTION
+			|| type == MenuAction.NPC_FIFTH_OPTION;
+	}
+
+	static boolean isHealerOption(MenuEntry entry)
+	{
+		if (isObjectOption(entry.getType()))
+		{
+			return "Pray".equals(entry.getOption()) || "Pray-at".equals(entry.getOption());
+		}
+		return isNpcOption(entry.getType()) && entry.getNpc() != null && entry.getNpc().getName() != null
+			&& HealerRegistry.isHealer(Text.removeTags(entry.getNpc().getName()));
+	}
+
+	/**
+	 * Heals the party at a healer NPC or, if there is none, at the altar on the given scene tile.
+	 */
+	private void healParty(NPC healer, int sceneX, int sceneY)
+	{
+		if (!isStarterChosen())
+		{
+			return;
+		}
+		if (!isNear(healer, sceneX, sceneY))
+		{
+			sendMessage("You need to be closer to heal your party.");
+			return;
+		}
+		gameState.healAllParty();
+		sendMessage("Your party has been healed.");
+	}
+
+	/**
+	 * Whether the player is near an NPC or, if there is none, the object on the given scene tile.
+	 */
+	private boolean isNear(NPC npc, int sceneX, int sceneY)
+	{
+		if (npc != null)
+		{
+			return isNear(npc);
+		}
+		WorldPoint player = client.getLocalPlayer().getWorldLocation();
+		return player.distanceTo(WorldPoint.fromScene(client, sceneX, sceneY, player.getPlane())) <= MAX_INTERACT_DISTANCE;
+	}
+
+	private boolean isNear(NPC npc)
+	{
+		return npc.getWorldArea().distanceTo(client.getLocalPlayer().getWorldLocation()) <= MAX_INTERACT_DISTANCE;
+	}
+
+	/**
+	 * Whether the player picked a starter. Tells them to do so if not.
+	 */
+	private boolean isStarterChosen()
+	{
+		if (gameState.getSave().isStarterChosen())
+		{
+			return true;
+		}
+		sendMessage("Choose a starter in the RuneTamer sidebar first!");
+		return false;
+	}
+
+	private void sendMessage(String message)
+	{
+		client.addChatMessage(ChatMessageType.GAMEMESSAGE, "", "<col=e6b840>RuneTamer:</col> " + message, null);
+	}
+
+	static boolean isBankOption(MenuEntry entry)
+	{
+		if (!isObjectOption(entry.getType()) && !isNpcOption(entry.getType()))
+		{
+			return false;
+		}
+		// Booths and bankers have a Bank option, while bank chests are opened with Use
+		String target = Text.removeTags(entry.getTarget()).toLowerCase(Locale.ROOT);
+		return "Bank".equals(entry.getOption())
+			|| "Use".equals(entry.getOption()) && target.startsWith("bank chest");
+	}
+
+	/**
+	 * Opens the storage box at a banker or, if there is none, at the bank on the given scene tile.
+	 */
+	private void openStorage(NPC banker, int sceneX, int sceneY)
+	{
+		if (!isStarterChosen())
+		{
+			return;
+		}
+		if (!isNear(banker, sceneX, sceneY))
+		{
+			sendMessage("You need to be closer to the bank to open your storage.");
+			return;
+		}
+		SwingUtilities.invokeLater(() ->
+		{
+			if (panel != null)
+			{
+				panel.openStorage();
+			}
+		});
+	}
+
+	@Subscribe
+	public void onGameTick(GameTick event)
+	{
+		if (client.getLocalPlayer() != null)
+		{
+			// Instances report the region they are a copy of
+			gameState.setRegionId(WorldPoint.fromLocalInstance(client, client.getLocalPlayer().getLocalLocation()).getRegionID());
+		}
+		closeDistantStorage();
+	}
+
+	/**
+	 * Closes the storage box once the player walks away from where it was opened.
+	 */
+	private void closeDistantStorage()
+	{
+		if (panel == null || !panel.isStorageOpen() || client.getLocalPlayer() == null)
+		{
+			storageLocation = null;
+			return;
+		}
+		WorldPoint player = client.getLocalPlayer().getWorldLocation();
+		if (storageLocation == null)
+		{
+			storageLocation = player;
+		}
+		else if (player.distanceTo(storageLocation) > MAX_INTERACT_DISTANCE)
+		{
+			storageLocation = null;
+			SwingUtilities.invokeLater(panel::closeStorage);
 		}
 	}
 
@@ -161,7 +456,49 @@ public class RuneTamerPlugin extends Plugin
 		{
 			return;
 		}
-		TrainerData trainer = NpcTrainerRegistry.matchNpc(npc.getName());
+		String npcName = Text.removeTags(npc.getName());
+
+		// Right-click Shop option for actual in-game shopkeepers
+		ShopStock shop = ShopRegistry.matchNpc(npcName);
+		if (shop != null)
+		{
+			String shopTarget = "<col=70d670>" + shop.getShopName() + "</col>";
+			boolean exists = false;
+			for (MenuEntry existing : client.getMenu().getMenuEntries())
+			{
+				if ("RuneTamer Shop".equals(existing.getOption()) && shopTarget.equals(existing.getTarget()))
+				{
+					exists = true;
+					break;
+				}
+			}
+			if (!exists)
+			{
+				client.getMenu().createMenuEntry(-1)
+					.setOption("RuneTamer Shop")
+					.setTarget(shopTarget)
+					.setType(MenuAction.RUNELITE)
+					.onClick(e ->
+					{
+						if (!isStarterChosen())
+						{
+							return;
+						}
+						if (!isNear(npc))
+						{
+							sendMessage("You need to be closer to " + npcName + " to trade.");
+							return;
+						}
+						SwingUtilities.invokeLater(() ->
+						{
+							ShopWindow win = new ShopWindow(panel, gameState, npcName, shop);
+							win.setVisible(true);
+						});
+					});
+			}
+		}
+
+		TrainerData trainer = NpcTrainerRegistry.matchNpc(npcName);
 		if (trainer == null)
 		{
 			return;
@@ -185,16 +522,24 @@ public class RuneTamerPlugin extends Plugin
 			.setType(MenuAction.RUNELITE)
 			.onClick(e ->
 			{
-				if (!gameState.getSave().isStarterChosen())
+				if (!isStarterChosen())
 				{
-					client.addChatMessage(ChatMessageType.GAMEMESSAGE, "",
-						"<col=e6b840>RuneTamer:</col> Choose a starter in the RuneTamer sidebar first!", null);
+					return;
+				}
+				if (!trainer.meetsRequirements(client.getLocalPlayer().getCombatLevel(), client.getRealSkillLevel(Skill.SLAYER)))
+				{
+					sendMessage(trainer.getName() + " only battles players with these levels: " + trainer.getRequirementText() + ".");
+					return;
+				}
+				TrainerData first = gameState.getEliteFourToBeatFirst(trainer);
+				if (first != null)
+				{
+					sendMessage("You have to beat " + first.getName() + " before you can challenge " + trainer.getName() + ".");
 					return;
 				}
 				if (!gameState.hasAlivePartyMember())
 				{
-					client.addChatMessage(ChatMessageType.GAMEMESSAGE, "",
-						"<col=e6b840>RuneTamer:</col> Your party is fainted! Heal in the Party tab first.", null);
+					sendMessage("Your party has fainted! Heal at an altar, priest or nurse first.");
 					return;
 				}
 				BattleEngine engine = gameState.startTrainerBattle(trainer);
@@ -216,6 +561,22 @@ public class RuneTamerPlugin extends Plugin
 	}
 
 	@Subscribe
+	public void onHitsplatApplied(HitsplatApplied event)
+	{
+		if (event.getActor() instanceof NPC && event.getHitsplat().isMine())
+		{
+			damagedNpcs.add((NPC) event.getActor());
+		}
+	}
+
+	@Subscribe
+	public void onNpcDespawned(NpcDespawned event)
+	{
+		damagedNpcs.remove(event.getNpc());
+		creditedNpcs.remove(event.getNpc());
+	}
+
+	@Subscribe
 	public void onActorDeath(ActorDeath event)
 	{
 		if (!config.trackNpcKills())
@@ -232,8 +593,8 @@ public class RuneTamerPlugin extends Plugin
 		{
 			return;
 		}
-		// Only credit kills the local player was interacting with or that targeted the player
-		if (actor != lastInteractedNpc && actor.getInteracting() != local)
+		// Only credit kills the local player damaged, was interacting with or that targeted the player
+		if (!damagedNpcs.contains(actor) && actor != lastInteractedNpc && actor.getInteracting() != local)
 		{
 			return;
 		}
@@ -242,25 +603,24 @@ public class RuneTamerPlugin extends Plugin
 			lastInteractedNpc = null;
 		}
 
-		String npcName = actor.getName();
-		if (npcName == null)
+		if (actor.getName() == null || !creditedNpcs.add((NPC) actor))
 		{
 			return;
 		}
+		String npcName = Text.removeTags(actor.getName());
 
 		MonsterSpecies matched = SpeciesRegistry.matchOsrsNpcName(npcName);
 		if (matched != null)
 		{
-			gameState.grantBankedEncounter(matched.getId(), 1);
-			if (config.chatNotifications())
+			if (SpeciesRegistry.isBoss(matched.getId()))
 			{
-				client.addChatMessage(ChatMessageType.GAMEMESSAGE, "",
-					"<col=e6b840>RuneTamer:</col> Banked 1 " + matched.getName() + " encounter token!", null);
+				bossesAwaitingLoot.add(matched.getId());
 			}
+			creditKill(matched, actor.getCombatLevel());
 		}
 
-		// Rare Mythic Lure roll on high-tier bosses (1/250)
-		if (SpeciesRegistry.isMythicLureBoss(npcName) && rng.nextInt(MYTHIC_LURE_DENOMINATOR) == 0)
+		// Rare Boss Totem roll on high-tier bosses (1/250)
+		if (SpeciesRegistry.isTotemBoss(npcName) && rng.nextInt(BOSS_TOTEM_DENOMINATOR) == 0)
 		{
 			gameState.getSave().addItem("mythic_lure", 1);
 			gameState.save();
@@ -268,7 +628,7 @@ public class RuneTamerPlugin extends Plugin
 			if (config.chatNotifications())
 			{
 				client.addChatMessage(ChatMessageType.GAMEMESSAGE, "",
-					"<col=ff55ff>RuneTamer:</col> A Mythic Lure dropped from " + npcName + "!", null);
+					"<col=ff55ff>RuneTamer:</col> A Boss Totem dropped from " + npcName + "!", null);
 			}
 		}
 
@@ -283,6 +643,87 @@ public class RuneTamerPlugin extends Plugin
 				client.addChatMessage(ChatMessageType.GAMEMESSAGE, "",
 					"<col=55ccff>RuneTamer:</col> A rare roaming " + roamer.getName() + " has appeared!", null);
 			}
+		}
+	}
+
+	/**
+	 * Banks an encounter token for a kill. Bosses only have a chance to drop one.
+	 */
+	private void creditKill(MonsterSpecies species, int combatLevel)
+	{
+		String id = species.getId();
+		if (SpeciesRegistry.isRaidBoss(id))
+		{
+			Integer lastKill = raidBossKillTicks.get(id);
+			if (lastKill != null && client.getTickCount() - lastKill < RAID_BOSS_KILL_TICKS)
+			{
+				return;
+			}
+			raidBossKillTicks.put(id, client.getTickCount());
+		}
+
+		if (SpeciesRegistry.isBoss(id) && rng.nextInt(BOSS_TOKEN_DENOMINATOR) != 0)
+		{
+			gameState.recordKill(id);
+			return;
+		}
+
+		gameState.grantBankedEncounter(id, combatLevel);
+		if (config.chatNotifications())
+		{
+			client.addChatMessage(ChatMessageType.GAMEMESSAGE, "",
+				"<col=e6b840>RuneTamer:</col> Banked 1 " + species.getName() + " encounter token!", null);
+		}
+	}
+
+	@Subscribe
+	public void onChatMessage(ChatMessage event)
+	{
+		if (event.getType() != ChatMessageType.GAMEMESSAGE && event.getType() != ChatMessageType.SPAM)
+		{
+			return;
+		}
+		Matcher matcher = CLUE_COMPLETED_PATTERN.matcher(Text.removeTags(event.getMessage()));
+		if (matcher.find())
+		{
+			String tier = matcher.group(1);
+			rollBallDrop(BallTier.GILDED, DropRegistry.gildedBallChance(tier, config.gildedBallOdds()), "your " + tier + " clue");
+		}
+	}
+
+	@Subscribe
+	public void onServerNpcLoot(ServerNpcLoot event)
+	{
+		NPCComposition npc = event.getComposition();
+		String npcName = Text.removeTags(npc.getName());
+
+		// Some bosses never report a death, so their loot counts as the kill
+		MonsterSpecies species = SpeciesRegistry.matchOsrsNpcName(npcName);
+		if (config.trackNpcKills() && species != null && SpeciesRegistry.isBoss(species.getId())
+			&& !bossesAwaitingLoot.remove(species.getId()))
+		{
+			creditKill(species, npc.getCombatLevel());
+		}
+
+		rollBallDrop(BallTier.THIRD_AGE,
+			DropRegistry.thirdAgeBallChance(npcName, npc.getCombatLevel(), config.thirdAgeBallOdds()), npcName);
+		if (DropRegistry.isSuperiorSlayerMonster(npcName))
+		{
+			rollBallDrop(BallTier.SLAYER, DropRegistry.SLAYER_BALL_CHANCE, npcName);
+		}
+	}
+
+	private void rollBallDrop(BallTier tier, double chance, String source)
+	{
+		if (!gameState.getSave().isStarterChosen() || rng.nextDouble() >= chance)
+		{
+			return;
+		}
+		gameState.awardBall(tier);
+		if (config.chatNotifications())
+		{
+			client.addChatMessage(ChatMessageType.GAMEMESSAGE, "",
+				"<col=ff55ff>RuneTamer:</col> You received a " + tier.getDisplayName() + " from " + source + "!", null);
 		}
 	}
 

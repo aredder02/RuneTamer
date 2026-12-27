@@ -1,0 +1,271 @@
+# from	to	kind (level or hidden, which uses a Gilded Shard)	conditions, all needed: level, area (see areas.tsv), time (day or night), holding (item id), party (species id)	hint
+imp	pyrefiend	level	level=16	
+pyrefiend	fire_giant	level	level=30	
+giant_frog	mogre	level	level=16	
+mogre	ice_warrior	level	level=30	
+giant_spider	zygomite	level	level=16	
+zygomite	hespori	level	level=32	
+goblin	barbarian	level	level=18	
+terrorbird	aviancie	level	level=24	
+rock_crab	gargoyle	level	level=24	
+dark_wizard	chaos_druid	level	level=20	
+chaos_druid	banshee	level	level=28	
+lesser_demon	greater_demon	level	level=30	
+skeleton	ankou	level	level=24	
+werewolf	bloodveld	level	level=26	
+bloodveld	vyrewatch	level	level=34	
+rat	giant_rat	level	level=7	
+giant_rat	crypt_rat	level	level=16	
+crypt_rat	giant_crypt_rat	level	level=26	
+spider	deadly_red_spider	level	level=14	
+deadly_red_spider	poison_spider	level	level=18	
+poison_spider	temple_spider	level	level=26	
+crypt_spider	giant_crypt_spider	level	level=27	
+chicken	large_chicken	level	level=10	
+duckling	duck	level	level=6	
+cow_calf	cow	level	level=8	
+chompy_bird	jubbly_bird	level	level=8	
+bear_cub	black_bear	level	level=10	
+grizzly_bear_cub	grizzly_bear	level	level=18	
+black_bear	grizzly_bear	level	level=18	
+unicorn_foal	unicorn	level	level=9	
+black_unicorn_foal	black_unicorn	level	level=14	
+small_lizard	desert_lizard	level	level=11	
+desert_lizard	lizard	level	level=17	
+jackal	desert_wolf	level	level=13	
+wolf	dire_wolf	level	level=24	
+dire_wolf	big_wolf	level	level=28	
+white_wolf	ice_wolf	level	level=30	
+bat	giant_bat	level	level=13	
+giant_bat	dire_bat	level	level=40	
+frog	big_frog	level	level=8	
+big_frog	giant_frog	level	level=12	
+gnome_child	gnome	level	level=5	
+cave_goblin	cave_goblin_guard	level	level=11	
+baby_green_dragon	green_dragon	level	level=26	
+baby_blue_dragon	blue_dragon	level	level=34	
+baby_red_dragon	red_dragon	level	level=43	
+baby_black_dragon	black_dragon	level	level=57	
+bronze_dragon	iron_dragon	level	level=50	
+iron_dragon	steel_dragon	level	level=61	
+steel_dragon	mithril_dragon	level	level=71	
+mithril_dragon	adamant_dragon	level	level=78	
+adamant_dragon	rune_dragon	level	level=84	
+wyrmling	wyrm	level	level=30	
+spitting_wyvern	taloned_wyvern	level	level=42	
+taloned_wyvern	long_tailed_wyvern	level	level=46	
+long_tailed_wyvern	ancient_wyvern	level	level=55	
+ice_troll_runt	ice_troll_grunt	level	level=31	
+ice_troll_grunt	ice_troll	level	level=36	
+frenzied_ice_troll_runt	frenzied_ice_troll_grunt	level	level=31	
+river_troll	mountain_troll	level	level=24	
+mountain_troll	troll_general	level	level=35	
+ghost	tortured_soul	level	level=21	
+zombie	armoured_zombie	level	level=33	
+skeleton_fremennik	skeleton_brute	level	level=38	
+skeleton_brute	skeleton_hero	level	level=42	
+skeleton_hellhound	greater_skeleton_hellhound	level	level=40	
+loar_shade	phrin_shade	level	level=21	
+phrin_shade	riyl_shade	level	level=26	
+riyl_shade	asyn_shade	level	level=31	
+asyn_shade	fiyr_shade	level	level=36	
+fiyr_shade	urium_shade	level	level=41	
+tz_kih	tz_kek	level	level=14	
+tz_kek	tok_xil	level	level=29	
+tok_xil	yt_mejkot	level	level=48	
+yt_mejkot	ket_zek	level	level=80	
+tzhaar_hur	tzhaar_mej	level	level=32	
+tzhaar_xil	tzhaar_ket	level	level=42	
+jal_nib	jal_mejrah	level	level=28	
+jal_mejrah	jal_ak	level	level=45	
+jal_ak	jal_imkot	level	level=60	
+jal_imkot	jal_xil	level	level=80	
+jal_xil	jal_zek	level	level=84	
+jal_zek	jaltok_jad	level	level=92	
+greater_demon	black_demon	level	level=48	
+tortured_gorilla	demonic_gorilla	level	level=66	
+icefiend	waterfiend	level	level=35	
+abyssal_leech	abyssal_guardian	level	level=21	
+abyssal_guardian	abyssal_walker	level	level=27	
+abyssal_walker	abyssal_demon	level	level=37	
+death_spawn	nechryael	level	level=35	
+nechryael	greater_nechryael	level	level=52	
+vyrewatch	vyrewatch_sentinel	level	level=43	
+vampyre_juvenile	vampyre_juvinate	level	level=21	
+vampyre_juvinate	feral_vampyre	level	level=25	
+feral_vampyre	ancient_feral_vyre	level	level=36	
+venator	blood_starved_venator	level	level=61	
+banshee	twisted_banshee	level	level=38	
+basilisk	basilisk_knight	level	level=53	
+jelly	warped_jelly	level	level=34	
+aberrant_spectre	deviant_spectre	level	level=46	
+turoth	kurask	level	level=33	
+dust_devil	smoke_devil	level	level=45	
+pygmy_kraken	cave_kraken	level	level=37	
+baby_sea_kraken	spined_kraken	level	level=37	
+spined_kraken	armoured_kraken	level	level=48	
+armoured_kraken	veiled_kraken	level	level=54	
+sand_crab	king_sand_crab	level	level=33	
+kalphite_worker	kalphite_soldier	level	level=28	
+kalphite_soldier	kalphite_guardian	level	level=41	
+dagannoth_spawn	dagannoth_fledgeling	level	level=24	
+dagannoth_fledgeling	dagannoth	level	level=29	
+lizardman	lizardman_brute	level	level=26	
+lizardman_brute	lizardman_shaman	level	level=42	
+ogre	ogre_chieftain	level	level=27	
+black_knight	elite_black_knight	level	level=40	
+white_knight	knight_of_saradomin	level	level=32	
+knight_of_ardougne	paladin	level	level=22	
+paladin	hero	level	level=28	
+thief	head_thief	level	level=14	
+pirate	pirate_captain	level	level=24	
+dwarf	chaos_dwarf	level	level=18	
+black_guard	black_guard_berserker	level	level=24	
+wizard	battle_mage	level	level=20	
+chaos_druid_warrior	elder_chaos_druid	level	level=38	
+monk	saradomin_priest	level	level=35	
+monk_of_zamorak	zamorak_wizard	level	level=23	
+animated_bronze_armour	animated_iron_armour	level	level=11	
+animated_iron_armour	animated_steel_armour	level	level=17	
+animated_steel_armour	animated_black_armour	level	level=24	
+animated_black_armour	animated_mithril_armour	level	level=30	
+animated_mithril_armour	animated_adamant_armour	level	level=35	
+animated_adamant_armour	animated_rune_armour	level	level=40	
+revenant_imp	revenant_goblin	level	level=10	
+revenant_goblin	revenant_hobgoblin	level	level=21	
+revenant_hobgoblin	revenant_ork	level	level=33	
+revenant_ork	revenant_knight	level	level=39	
+revenant_pyrefiend	revenant_hellhound	level	level=29	
+revenant_hellhound	revenant_dark_beast	level	level=36	
+revenant_cyclops	revenant_demon	level	level=32	
+revenant_demon	revenant_dragon	level	level=40	
+bull_shark	hammerhead_shark	level	level=29	
+hammerhead_shark	tiger_shark	level	level=37	
+tiger_shark	great_white_shark	level	level=48	
+small_scarab	scarab	level	level=20	
+gryphon	dire_gryphon	level	level=54	
+juvenile_custodian_stalker	mature_custodian_stalker	level	level=36	
+mature_custodian_stalker	elder_custodian_stalker	level	level=42	
+warped_terrorbird	mutated_terrorbird	level	level=48	
+warped_tortoise	mutated_tortoise	level	level=62	
+sea_snake_hatchling	sea_snake_young	level	level=29	
+flawed_golem	mind_golem	level	level=13	
+mind_golem	body_golem	level	level=19	
+body_golem	chaos_golem	level	level=25	
+hill_giant	moss_giant	hidden	level=15;area=mossy	Moss grows on giants that linger in damp places, like the sewers under a big city.
+hill_giant	ice_giant	hidden	level=18;area=icy	Its skin turns pale in the cold. Take it somewhere icy.
+hill_giant	fire_giant	hidden	level=25;area=volcanic	It wants to feel the heat of a volcano.
+hill_giant	obor	hidden	level=45;area=edgeville_dungeon	Its strongest kin guards a locked lair in the dungeon under Edgeville.
+moss_giant	bryophyta	hidden	level=45;area=varrock_sewers	A mother of moss calls from deep within the Varrock sewers.
+fire_giant	branda_the_fire_queen	hidden	level=80;area=royal_titans	A queen of flame rules from a cave of ice south of Port Sarim.
+ice_giant	eldric_the_ice_king	hidden	level=80;area=royal_titans	A frozen king holds court in the ice caves south of Port Sarim.
+ice_warrior	ice_queen	hidden	level=40;area=icy;time=night	She only takes her throne on ice, and after dark.
+goblin	goblin_champion	hidden	level=8;area=champions	Champions are made where champions gather, south of Varrock.
+imp	imp_champion	hidden	level=8;area=champions	Even an imp can become a champion, in the right guild.
+skeleton	skeleton_champion	hidden	level=15;area=champions	Its old bones remember fighting beneath a guild south of Varrock.
+zombie	zombies_champion	hidden	level=18;area=champions	A guild south of Varrock keeps a door for undead champions.
+hobgoblin	hobgoblin_champion	hidden	level=20;area=champions	Take it to the guild of champions.
+ghoul	ghoul_champion	hidden	level=25;area=champions	Take it to the guild of champions.
+jogre	jogre_champion	hidden	level=32;area=champions	Take it to the guild of champions.
+earth_warrior	earth_warrior_champion	hidden	level=30;area=champions	Take it to the guild of champions.
+lesser_demon	lesser_demon_champion	hidden	level=29;area=champions	A worthy demon belongs in the guild of champions, before it grows any greater.
+mummy	asyn_shade	hidden	level=30;area=graveyard;time=night	Unwrap it in a graveyard at night.
+chicken	undead_chicken	hidden	area=graveyard	It looks a little too comfortable around graves.
+large_chicken	evil_chicken	hidden	level=40;time=night	It broods over a grudge, but only at night.
+cow	undead_cow	hidden	area=graveyard	Its restless kin haunt places near graves.
+cow	unicow	hidden	level=12;party=unicorn	It looks up to a unicorn. Keep one in your party.
+cow	brutus	hidden	level=20;area=cow_field	The biggest bull of all never left the farms of Lumbridge.
+brutus	demonic_brutus	hidden	level=85;holding=zamorakian_hasta	It grows angrier when it holds a weapon of Zamorak.
+giant_crypt_rat	scurrius	hidden	level=55;area=varrock_sewers	The Varrock sewers need a new king.
+unicorn	crystalline_unicorn	hidden	level=18;area=prifddinas	It gleams in the light of the crystal city.
+wolf	crystalline_wolf	hidden	level=20;area=prifddinas	It gleams in the light of the crystal city.
+grizzly_bear	crystalline_bear	hidden	level=46;area=prifddinas	It gleams in the light of the crystal city.
+giant_bat	crystalline_bat	hidden	level=15;area=prifddinas	It gleams in the light of the crystal city.
+scorpion	crystalline_scorpion	hidden	level=22;area=prifddinas	It gleams in the light of the crystal city.
+giant_rat	crystalline_rat	hidden	level=11;area=prifddinas	It gleams in the light of the crystal city.
+crystalline_unicorn	corrupted_unicorn	hidden	level=24;area=wilderness	Crystal turns red in lawless lands.
+crystalline_wolf	corrupted_wolf	hidden	level=32;area=wilderness	Crystal turns red in lawless lands.
+crystalline_bear	corrupted_bear	hidden	level=63;area=wilderness	Crystal turns red in lawless lands.
+crystalline_bat	corrupted_bat	hidden	level=20;area=wilderness	Crystal turns red in lawless lands.
+crystalline_scorpion	corrupted_scorpion	hidden	level=30;area=wilderness	Crystal turns red in lawless lands.
+crystalline_rat	corrupted_rat	hidden	level=16;area=wilderness	Crystal turns red in lawless lands.
+crystalline_dark_beast	corrupted_dark_beast	hidden	level=63;area=wilderness	Crystal turns red in lawless lands.
+crystalline_dragon	corrupted_dragon	hidden	level=63;area=wilderness	Crystal turns red in lawless lands.
+crystalline_hunllef	corrupted_hunllef	hidden	level=88;area=wilderness	Crystal turns red in lawless lands.
+green_dragon	brutal_green_dragon	hidden	level=58;area=dragons	It turns brutal where the oldest dragons sleep, such as the Ancient Cavern.
+blue_dragon	brutal_blue_dragon	hidden	level=65;area=dragons	It turns brutal where the oldest dragons sleep, such as the Ancient Cavern.
+red_dragon	brutal_red_dragon	hidden	level=69;area=dragons	It turns brutal where the oldest dragons sleep, such as the Ancient Cavern.
+black_dragon	brutal_black_dragon	hidden	level=74;area=dragons	It turns brutal where the oldest dragons sleep, such as the Ancient Cavern.
+black_dragon	king_black_dragon	hidden	level=70;area=wilderness	Two more heads wait for it deep in the Wilderness.
+blue_dragon	vorkath	hidden	level=85;area=ungael;time=night	Death and blue scales meet on the island of Ungael, by night.
+crawling_hand	crushing_hand	hidden	level=17;area=slayer_tower	A slayer's tower in Morytania brings out its superior side.
+banshee	screaming_banshee	hidden	level=28;area=slayer_tower	A slayer's tower in Morytania brings out its superior side.
+infernal_mage	malevolent_mage	hidden	level=45;area=slayer_tower	A slayer's tower in Morytania brings out its superior side.
+bloodveld	insatiable_bloodveld	hidden	level=33;area=slayer_tower;holding=blood_fury	It hungers in the Slayer Tower while an amulet of blood hangs from its neck.
+aberrant_spectre	abhorrent_spectre	hidden	level=45;area=slayer_tower	A slayer's tower in Morytania brings out its superior side.
+gargoyle	marble_gargoyle	hidden	level=65;area=slayer_tower;holding=granite_ring	Granite turns to marble in the Slayer Tower.
+gargoyle	dusk	hidden	level=62;area=slayer_tower;time=night	One of two guardians stirs on the Slayer Tower at night.
+gargoyle	dawn	hidden	level=62;area=slayer_tower;time=day	One of two guardians stirs on the Slayer Tower by day.
+cave_crawler	chasm_crawler	hidden	level=23;area=fremennik_dungeon	A slayer cave near Rellekka brings out its superior side.
+rockslug	giant_rockslug	hidden	level=28;area=fremennik_dungeon	A slayer cave near Rellekka brings out its superior side.
+cockatrice	cockathrice	hidden	level=29;area=fremennik_dungeon	A slayer cave near Rellekka brings out its superior side.
+pyrefiend	flaming_pyrelord	hidden	level=28;area=fremennik_dungeon	A slayer cave near Rellekka brings out its superior side.
+pyrelord	infernal_pyrelord	hidden	level=38;area=volcanic	It longs for a volcano.
+basilisk	monstrous_basilisk	hidden	level=39;area=fremennik_dungeon	A slayer cave near Rellekka brings out its superior side.
+basilisk_knight	basilisk_sentinel	hidden	level=78;area=fremennik_dungeon	A slayer cave near Rellekka brings out its superior side.
+jelly	vitreous_jelly	hidden	level=33;area=fremennik_dungeon;holding=trident_of_the_seas	It turns to glass in the Fremennik slayer caves while it holds a trident.
+turoth	spiked_turoth	hidden	level=32;area=fremennik_dungeon;holding=toxic_blowpipe	It grows spikes in the Fremennik slayer caves while it holds a toxic weapon.
+kurask	king_kurask	hidden	level=70;area=fremennik_dungeon	A slayer cave near Rellekka brings out its superior side.
+bloodveld	mutated_bloodveld	hidden	level=33;area=catacombs	Something under Kourend Castle changes its blood.
+mutated_bloodveld	insatiable_mutated_bloodveld	hidden	level=66;area=catacombs	The catacombs under Kourend bring out its superior side.
+twisted_banshee	screaming_twisted_banshee	hidden	level=42;area=catacombs	The catacombs under Kourend bring out its superior side.
+warped_jelly	vitreous_warped_jelly	hidden	level=60;area=catacombs	The catacombs under Kourend bring out its superior side.
+chilled_jelly	vitreous_chilled_jelly	hidden	level=60;area=icy	It is not nearly cold enough yet.
+deviant_spectre	repugnant_spectre	hidden	level=77;area=catacombs	The catacombs under Kourend bring out its superior side.
+greater_nechryael	nechryarch	hidden	level=71;area=catacombs	The catacombs under Kourend bring out its superior side.
+abyssal_demon	greater_abyssal_demon	hidden	level=78;area=catacombs	The catacombs under Kourend bring out its superior side.
+abyssal_demon	abyssal_sire	hidden	level=80;area=abyss	Its sire calls it home, to the space between worlds.
+black_demon	skotizo	hidden	level=75;area=catacombs	A demon of darkness is summoned beneath Kourend.
+dark_beast	night_beast	hidden	level=80;time=night	It waits for the night.
+dark_beast	crystalline_dark_beast	hidden	level=47;area=prifddinas	It gleams in the light of the crystal city.
+dust_devil	choke_devil	hidden	level=44;area=smoke_dungeon	Let it breathe the smoke beneath the desert.
+smoke_devil	nuclear_smoke_devil	hidden	level=67;area=smoke_devils	It grows in the smoke of its own dungeon, south of Castle Wars.
+smoke_devil	thermonuclear_smoke_devil	hidden	level=72;area=smoke_devils;holding=infernal_cape	In its own dungeon, and wearing a cape of fire, it goes critical.
+cave_horror	cave_abomination	hidden	level=52;area=horror_caves	The caves of a pirate island bring out its superior side.
+wyrm	shadow_wyrm	hidden	level=64;area=karuulm	The depths of Mount Karuulm bring out its superior side.
+drake	guardian_drake	hidden	level=80;area=karuulm	The depths of Mount Karuulm bring out its superior side.
+hydra	colossal_hydra	hidden	level=72;area=karuulm	The depths of Mount Karuulm bring out its superior side.
+colossal_hydra	alchemical_hydra	hidden	level=85;area=karuulm;holding=toxic_blowpipe	In Mount Karuulm, a toxic weapon and strange chemicals make a volatile mix.
+aquanite	elder_aquanite	hidden	level=71;holding=trident_of_the_seas	It ages well with a trident in its grip.
+araxyte	dreadborn_araxyte	hidden	level=67;area=araxytes	Bring it back to the spider cave in Morytania.
+dreadborn_araxyte	araxxor	hidden	level=88;area=araxytes;holding=toxic_blowpipe	The spider cave in Morytania has room for one more horror, armed with venom.
+cave_kraken	kraken	hidden	level=71;area=kraken_cove	Something far larger sleeps in the cove where cave krakens live.
+kalphite_guardian	kalphite_queen	hidden	level=78;area=kalphite	The hive in the desert needs a queen.
+dagannoth	dagannoth_rex	hidden	level=72;area=dagannoth_kings;holding=berserker_ring	Three kings rule below Waterbirth. The eldest wears a berserker's ring.
+dagannoth	dagannoth_prime	hidden	level=72;area=dagannoth_kings;holding=seers_ring	Three kings rule below Waterbirth. The wisest wears a seer's ring.
+dagannoth	dagannoth_supreme	hidden	level=72;area=dagannoth_kings;holding=armadyl_crossbow	Three kings rule below Waterbirth. One strikes from afar, with the bow of a god.
+rock_crab	giant_rock_crab	hidden	level=20;area=waterbirth	It would grow large on an island north-west of Rellekka.
+ogre	zogre	hidden	level=18;area=jiggig	An ogre burial ground could make it sick. Very sick.
+pirate	zombie_pirate	hidden	level=20;area=pirates	Cursed crews sail near the island of Mos Le'Harmless.
+monkey	monkey_zombie	hidden	level=30;area=ape_atoll	Old monkeys do not rest on Ape Atoll.
+monk	monk_of_zamorak	hidden	level=13;area=wilderness	Its faith wavers in the Wilderness.
+terrorbird	warped_terrorbird	hidden	level=22;area=poison_waste	A poisoned swamp in the far west would warp it.
+tortoise	warped_tortoise	hidden	level=36;area=poison_waste	A poisoned swamp in the far west would warp it.
+zygomite	ancient_zygomite	hidden	level=30;area=fossil_island	Its ancestors grow on an island full of fossils.
+lava_strykewyrm	magma_strykewyrm	hidden	level=62;area=volcanic	Lava becomes magma beneath a volcano.
+elder_custodian_stalker	ancient_custodian	hidden	level=60;time=night	It keeps its longest watch at night.
+revenant_dragon	revenant_maledictus	hidden	level=85;area=wilderness;time=night	The fallen gather around it in the Wilderness at night.
+scorpion	scorpia	hidden	level=55;area=wilderness	A mother of scorpions hides in the Wilderness.
+spindel	venenatis	hidden	level=85;area=wilderness	Her true form is trapped deeper in the Wilderness.
+artio	callisto	hidden	level=85;area=wilderness	Her true form is trapped deeper in the Wilderness.
+calvar_ion	vet_ion	hidden	level=85;area=wilderness	His true form is trapped deeper in the Wilderness.
+hellhound	cerberus	hidden	level=75;area=cerberus	Three heads guard the river of souls beneath Taverley.
+temple_spider	sarachnis	hidden	level=70;area=forthos	The dungeon it comes from has a spider queen.
+snakeling	zulrah	hidden	level=80;area=zul_andra	Its village feeds a very large serpent.
+ket_zek	tztok_jad	hidden	level=88;area=tzhaar	The TzHaar have a cave for the strongest of its kind.
+jaltok_jad	tzkal_zuk	hidden	level=95;area=tzhaar;holding=infernal_cape	The last lava titan wears a cape of fire, deep in the city of TzHaar.
+vyrewatch_sentinel	vardorvis	hidden	level=85;area=stranglewood	One vampyre fell in a strangled forest, and rose again.
+aviancie	kree_arra	hidden	level=85;area=god_wars;holding=armadyl_crossbow	With Armadyl's own weapon, it could lead an army in a frozen war.
+ork	general_graardor	hidden	level=85;area=god_wars	Bandos needs a general in a frozen war.
+knight_of_saradomin	commander_zilyana	hidden	level=85;area=god_wars	Saradomin needs a commander in a frozen war.
+black_demon	k_ril_tsutsaroth	hidden	level=85;area=god_wars;holding=zamorakian_hasta	With Zamorak's own spear, it could lead an army in a frozen war.

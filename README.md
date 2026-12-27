@@ -6,13 +6,22 @@
 
 ## Key Features
 
-* **Banked Encounters:** Defeating an NPC in regular OSRS combat grants **1 banked encounter** for that monster, letting you safely fight and catch creatures whenever you're ready without risking your character in-game.
-* **Level 5 Starter & Evolutions:** Begin your journey with a Level 5 starter monster and unlock standard evolutions, hidden evolutions, and alternate forms.
+* **Banked Encounters:** Defeating a monster in regular OSRS combat grants **1 banked encounter** for that monster, letting you safely fight and catch creatures whenever you're ready without risking your character in-game. Encounter levels scale with the NPC's combat level, up to Lv. 85 (Lv. 100 for Elites).
+* **900+ Monsters:** Covers the OSRS monsters that can be fought outside of a one-time quest fight. Monster data comes from the [OSRS Wiki](https://oldschool.runescape.wiki) (CC BY-NC-SA 3.0).
+* **Bosses:** Every boss has a **1/5 chance** per kill to bank an encounter. Raid bosses, including those before the final fight, are always encountered at Lv. 90.
+* **Shiny Monsters:** Every species has its own shiny colour, listed in `shinies.tsv`. Shinies also roll better IVs (10-15 per stat instead of 0-15).
+* **Storage Box:** Keep monsters beyond your party of 6 in a paged grid. Open it from the sidebar while banking, or right-click a bank booth, bank chest or banker and pick **RuneTamer Storage** from within 3 tiles. It closes when you walk away.
+* **Healers:** Right-click an altar, priest, monk or nurse and pick **RuneTamer Heal** to restore your party. Cities without an altar have another local who heals. You need to be within 3 tiles. The **Heal Anywhere** setting turns the sidebar heal button back on.
+* **Level 5 Starter & Evolutions:** Begin your journey with a Level 5 starter monster and evolve it by levelling up. Many monsters also have hidden evolutions: use a Gilded Shard under the right conditions, such as a place, the time of day or a held item. Their info shows a hint for each.
 * **Full RPG Stats, Natures & Abilities:** Every monster features 6 core stats (`HP`, `Attack`, `Defence`, `Magic Attack`, `Magic Defence`, `Speed`), stat-modifying Natures, learnable movesets, and OSRS-themed passive abilities (*Protect from Melee/Magic*, *Smite*, *Vengeance*, *Venomous*).
 * **10-Type Rune System:** Strategic type matchups based on OSRS Runes (**Normal, Air, Water, Earth, Fire, Nature, Mind, Chaos, Death, Blood**).
-* **Skilling-Based Crafting & Shop:** Gather logs, ores, and monster drops to craft tiered catching balls and consumables, or spend earned coins in the RuneTamer shop.
-* **Elite Encounters, Shinies & RuneDex:** Hunt rare Shiny variants, take on high-risk Elite Encounters for exclusive items, and complete your **RuneDex**.
-* **Gyms, Elite Four & Legendaries:** Earn badges across Gielinor's Gyms, challenge the Elite Four, and hunt rare roaming or boss-drop Mythic encounters.
+* **Skilling-Based Crafting & Shop:** Gather logs, ores, and monster drops to craft tiered catching balls and consumables, or right-click a shopkeeper and pick the RuneTamer shop option. What a shop sells depends on the kind of shop, and better stock unlocks as you earn gym badges. You need to be within 3 tiles.
+* **Moves:** Each species has its own moveset, and every boss has a unique move. Click a monster in the Runepedia to see its move table, stats and evolutions. Click one in your party to change its moves.
+* **Held Items:** Give a monster an item that works in battle. Some are sold in shops. The strongest only drop from wild Elites (50% chance), including items that boost one type and only drop from Elites of that type.
+* **Elite Encounters, Shinies & Runepedia:** Hunt rare Shiny variants, take on high-risk Elite Encounters for exclusive items, and complete your **Runepedia**.
+* **Gyms, Elite Four & Legendaries:** Earn 27 badges: 17 from city Gyms and 10 from Slayer Masters, who only battle you if you meet their normal combat and Slayer requirements. Leaders have trained monsters, held items and healing, so bring good IVs, EVs and items of your own. Then beat the Elite Four in order: Harrallak Menarous, Archmage Sedridor, Oziach and the Wise Old Man.
+* **Roamers and Boss Totems:** Each kill has a 1/100 chance to make a roaming Black Dragon, Chaos Elemental or Kraken appear. Zulrah, Vorkath and TzTok-Jad have a 1/250 chance to drop a Boss Totem, which summons one of them.
+* **Guide:** The **More** tab explains catch rates, IVs, EVs, items and everything else.
 * **Challenge Mode Locks:** Built-in ruleset toggles designed for Ironman-style, region-locked, or chunk-locked content creator runs.
 
 ---
@@ -67,13 +76,22 @@ Damage = (((2 * Level / 5 + 2) * Power * (Atk / Def)) / 50 + 2) * STAB * TypeMul
 CatchScore = ((3 * MaxHP - 2 * CurrentHP) * SpeciesCatchRate * BallBonus * StatusBonus) / (3 * MaxHP)
 ```
 
-| Ball Tier | Example Crafting Materials | BallBonus |
-| :--- | :--- | :--- |
-| **Wooden / Bronze Ball** | 1 Regular Log + 1 Copper/Tin Ore | `1.0x` |
-| **Iron / Steel Ball** | 1 Oak/Willow Log + 1 Iron/Coal Ore | `1.5x` |
-| **Mithril / Adamant Ball** | 1 Maple/Yew Log + 1 Mithril/Adamantite Ore | `2.0x` |
-| **Rune Ball** | 1 Magic Log + 1 Runite Ore | `2.5x` |
-| **Elite / Gilded Jar** | Elite Encounter Drop / Rare Crafting | `3.5x` |
+| Ball Tier | How to get it | BallBonus | BallBonus vs the rarest species |
+| :--- | :--- | :--- | :--- |
+| **Bronze Ball** | 1 bar or 2 ores of that metal | `1.0x` | `0.35x` |
+| **Iron Ball** | 1 bar or 2 ores of that metal | `1.25x` | `0.5x` |
+| **Silver Ball** | 1 bar or 2 ores of that metal | `1.4x` | `0.63x` |
+| **Steel Ball** | 1 bar or 2 ores of that metal | `1.6x` | `0.8x` |
+| **Gold Ball** | 1 bar or 2 ores of that metal | `1.8x` | `0.99x` |
+| **Mithril Ball** | 1 bar or 2 ores of that metal | `2.0x` | `1.3x` |
+| **Adamantite Ball** | 1 bar or 2 ores of that metal | `2.3x` | `1.73x` |
+| **Cupronickel Ball** | 1 bar or 2 ores of that metal | `2.6x` | `2.21x` |
+| **Runite Ball** | 1 bar or 2 ores of that metal | `3.0x` | `3.0x` |
+| **Slayer Ball** | 50% drop from superior slayer monsters | `10x` vs Slayer monsters, otherwise `1.0x` | `10x` vs Slayer monsters, otherwise `0.35x` |
+| **Gilded Ball** | Clue rewards: 1/500 (beginner) up to 1/75 (master) | `3.8x` | `3.8x` |
+| **3rd Age Ball** | Boss drop: 1/75 at combat level 750+, rarer for lower levels | Guaranteed catch | Guaranteed catch |
+
+The bonus starts to drop below a catch rate of 60 and is lowest at 15 (raid bosses).
 
 ---
 

@@ -3,6 +3,7 @@ package com.runetamer;
 import net.runelite.client.config.Config;
 import net.runelite.client.config.ConfigGroup;
 import net.runelite.client.config.ConfigItem;
+import net.runelite.client.config.Range;
 
 @ConfigGroup("runetamer")
 public interface RuneTamerConfig extends Config
@@ -10,7 +11,7 @@ public interface RuneTamerConfig extends Config
 	@ConfigItem(
 		keyName = "trackNpcKills",
 		name = "Bank Encounters on Kills",
-		description = "Grant a banked RuneTamer encounter token when defeating matching OSRS NPCs."
+		description = "Bank a RuneTamer encounter token when defeating OSRS monsters. Bosses and raid bosses have a 1/5 chance per kill."
 	)
 	default boolean trackNpcKills()
 	{
@@ -28,9 +29,19 @@ public interface RuneTamerConfig extends Config
 	}
 
 	@ConfigItem(
+		keyName = "healAnywhere",
+		name = "Heal Anywhere",
+		description = "Allow healing from the sidebar instead of only at altars, priests and other healers."
+	)
+	default boolean healAnywhere()
+	{
+		return false;
+	}
+
+	@ConfigItem(
 		keyName = "loadWikiSprites",
 		name = "Load OSRS Wiki Sprites",
-		description = "Fetch official OSRS monster images from the Old School RuneScape Wiki for battle & dex cards.",
+		description = "Fetch official OSRS monster images from the Old School RuneScape Wiki for battle & Runepedia cards.",
 		warning = "This feature submits your IP address to a 3rd-party server not controlled or verified by RuneLite developers"
 	)
 	default boolean loadWikiSprites()
@@ -41,7 +52,7 @@ public interface RuneTamerConfig extends Config
 	@ConfigItem(
 		keyName = "chatNotifications",
 		name = "Chat Notifications",
-		description = "Show RuneTamer chat notifications for banked encounters, roaming spawns, and Mythic Lures."
+		description = "Show RuneTamer chat notifications for banked encounters, roaming spawns, Boss Totems, and rare balls."
 	)
 	default boolean chatNotifications()
 	{
@@ -55,7 +66,7 @@ public interface RuneTamerConfig extends Config
 	)
 	default int shinyOdds()
 	{
-		return 128;
+		return 1280;
 	}
 
 	@ConfigItem(
@@ -65,16 +76,28 @@ public interface RuneTamerConfig extends Config
 	)
 	default int eliteOdds()
 	{
-		return 50;
+		return 100;
 	}
 
 	@ConfigItem(
-		keyName = "greeting",
-		name = "Welcome Greeting",
-		description = "Greeting shown in chat on login (kept for config compatibility)."
+		keyName = "gildedBallOdds",
+		name = "Gilded Ball Odds (1 in X)",
+		description = "Gilded Ball odds per completed beginner clue. Higher clue tiers scale up to 6.7x more likely (master)."
 	)
-	default String greeting()
+	@Range(min = 1)
+	default int gildedBallOdds()
 	{
-		return "Ready to tame!";
+		return 500;
+	}
+
+	@ConfigItem(
+		keyName = "thirdAgeBallOdds",
+		name = "3rd Age Ball Odds (1 in X)",
+		description = "3rd Age Ball odds per kill for bosses of combat level 750+. Lower level bosses are much rarer."
+	)
+	@Range(min = 1)
+	default int thirdAgeBallOdds()
+	{
+		return 75;
 	}
 }

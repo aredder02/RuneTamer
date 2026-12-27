@@ -3,13 +3,17 @@ package com.runetamer.data;
 import com.runetamer.model.TrainerData;
 import com.runetamer.model.TrainerData.TeamEntry;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 public final class NpcTrainerRegistry
 {
 	private static final Map<String, TrainerData> NPC_TRAINERS = new LinkedHashMap<>();
+	/** Gym leaders, slayer masters and the Elite Four, which only match on their exact name. */
+	private static final Map<String, TrainerData> GYM_LEADERS = new HashMap<>();
 
 	static
 	{
@@ -73,12 +77,13 @@ public final class NpcTrainerRegistry
 			new TeamEntry("ankou", 38, false),
 			new TeamEntry("vyrewatch", 40, false)));
 
-		// Named Gym Leaders (right-click shortcut!)
-		NPC_TRAINERS.put("duke horacio", GymRegistry.get("gym_lumbridge"));
-		NPC_TRAINERS.put("aubury", GymRegistry.get("gym_varrock"));
-		NPC_TRAINERS.put("vannaka", GymRegistry.get("gym_karamja"));
-		NPC_TRAINERS.put("mazchna", GymRegistry.get("gym_morytania"));
-		NPC_TRAINERS.put("wise old man", GymRegistry.get("e4_champ"));
+		for (TrainerData trainer : GymRegistry.all())
+		{
+			for (String npcName : trainer.getNpcNames())
+			{
+				GYM_LEADERS.put(npcName.toLowerCase(Locale.ROOT), trainer.withName(npcName));
+			}
+		}
 	}
 
 	private static void reg(String npcNameLower, String title, int coinReward, List<TeamEntry> team)
@@ -88,9 +93,6 @@ public final class NpcTrainerRegistry
 			"npc_" + npcNameLower.replace(' ', '_'),
 			display,
 			title,
-			null,
-			false,
-			0,
 			coinReward,
 			team
 		));
@@ -133,6 +135,11 @@ public final class NpcTrainerRegistry
 			return null;
 		}
 		String lower = npcName.trim().toLowerCase();
+		TrainerData leader = GYM_LEADERS.get(lower);
+		if (leader != null)
+		{
+			return leader;
+		}
 		TrainerData exact = NPC_TRAINERS.get(lower);
 		if (exact != null)
 		{

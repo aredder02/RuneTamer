@@ -1,6 +1,7 @@
 package com.runetamer.model;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -14,10 +15,16 @@ public class PlayerSave
 	private List<MonsterInstance> party = new ArrayList<>();
 	private List<MonsterInstance> storage = new ArrayList<>();
 	private Map<String, Integer> bankedEncounters = new HashMap<>();
+	/** Species id to (OSRS combat level of the kill to token count). Tokens banked before this was tracked are absent. */
+	private Map<String, Map<Integer, Integer>> bankedCombatLevels = new HashMap<>();
 	private Set<String> runeDexSeen = new HashSet<>();
 	private Set<String> runeDexCaught = new HashSet<>();
 	private Set<String> runeDexShiny = new HashSet<>();
+	private List<String> runeDexCaughtOrder = new ArrayList<>();
+	private Map<String, Integer> catchCounts = new HashMap<>();
+	private boolean battleSoundMuted;
 	private Map<String, Integer> balls = new HashMap<>();
+	private Map<String, Integer> oreProgress = new HashMap<>();
 	private Map<String, Integer> items = new HashMap<>();
 	private int coins = 500;
 	private List<String> badges = new ArrayList<>();
@@ -50,6 +57,10 @@ public class PlayerSave
 		{
 			bankedEncounters = new HashMap<>();
 		}
+		if (bankedCombatLevels == null)
+		{
+			bankedCombatLevels = new HashMap<>();
+		}
 		if (runeDexSeen == null)
 		{
 			runeDexSeen = new HashSet<>();
@@ -62,9 +73,38 @@ public class PlayerSave
 		{
 			runeDexShiny = new HashSet<>();
 		}
+		if (runeDexCaughtOrder == null)
+		{
+			runeDexCaughtOrder = new ArrayList<>();
+		}
+		if (catchCounts == null)
+		{
+			catchCounts = new HashMap<>();
+		}
+		for (String speciesId : runeDexCaught)
+		{
+			// Catches made before they were counted: assume one, or as many as the player still owns
+			catchCounts.computeIfAbsent(speciesId, id -> Math.max(1, countOwned(id)));
+		}
 		if (balls == null)
 		{
 			balls = new HashMap<>();
+		}
+		else
+		{
+			// Migrate legacy ball tier keys seamlessly
+			Map<String, Integer> migrated = new HashMap<>();
+			for (Map.Entry<String, Integer> e : balls.entrySet())
+			{
+				BallTier tier = BallTier.fromLegacyKey(e.getKey());
+				String k = tier != null ? tier.name() : e.getKey();
+				migrated.put(k, migrated.getOrDefault(k, 0) + e.getValue());
+			}
+			balls = migrated;
+		}
+		if (oreProgress == null)
+		{
+			oreProgress = new HashMap<>();
 		}
 		if (items == null)
 		{
@@ -82,11 +122,29 @@ public class PlayerSave
 
 	public void grantStarterSupplies()
 	{
-		addBall(BallTier.WOODEN_BRONZE, 10);
-		addBall(BallTier.IRON_STEEL, 3);
+		addBall(BallTier.BRONZE, 10);
+		addBall(BallTier.IRON, 4);
+		addBall(BallTier.STEEL, 2);
 		addItem("lobster_food", 5);
 		addItem("anti_poison", 3);
 		coins = Math.max(coins, 500);
+	}
+
+	/**
+	 * Adds ore progress toward a ball. Every 2 ores awards 1 RuneBall!
+	 * Returns how many full balls were awarded.
+	 */
+	public int addOreProgress(BallTier tier, int oreCount)
+	{
+		int total = oreProgress.getOrDefault(tier.name(), 0) + oreCount;
+		int awarded = total / 2;
+		int remainder = total % 2;
+		oreProgress.put(tier.name(), remainder);
+		if (awarded > 0)
+		{
+			addBall(tier, awarded);
+		}
+		return awarded;
 	}
 
 	public int getBallCount(BallTier tier)
@@ -141,6 +199,30 @@ public class PlayerSave
 		bankedEncounters.put(speciesId, Math.max(0, getBankedEncounterCount(speciesId) + amount));
 	}
 
+	public void addBankedCombatLevel(String speciesId, int combatLevel)
+	{
+		bankedCombatLevels.computeIfAbsent(speciesId, k -> new HashMap<>()).merge(combatLevel, 1, Integer::sum);
+	}
+
+	/**
+	 * Takes the highest combat level recorded for a species' banked tokens, or 0 if none is recorded.
+	 */
+	public int takeBankedCombatLevel(String speciesId)
+	{
+		Map<Integer, Integer> levels = bankedCombatLevels.get(speciesId);
+		if (levels == null || levels.isEmpty())
+		{
+			return 0;
+		}
+		int highest = Collections.max(levels.keySet());
+		levels.computeIfPresent(highest, (k, count) -> count > 1 ? count - 1 : null);
+		if (levels.isEmpty())
+		{
+			bankedCombatLevels.remove(speciesId);
+		}
+		return highest;
+	}
+
 	public boolean consumeBankedEncounter(String speciesId)
 	{
 		int count = getBankedEncounterCount(speciesId);
@@ -171,13 +253,8 @@ public class PlayerSave
 
 	public int getCurrentLevelCap()
 	{
-		// Progressive cap: 15 at 0 badges, +10 per badge, 99 after 4+ badges/E4
-		int b = badges.size();
-		if (b >= 4)
-		{
-			return 99;
-		}
-		return 15 + (b * 12);
+		// Stays just above the next gym when they are beaten in order
+		return Math.min(MonsterInstance.MAX_LEVEL, 15 + badges.size() * 4);
 	}
 
 	public boolean isStarterChosen()
@@ -218,6 +295,72 @@ public class PlayerSave
 	public Set<String> getRuneDexShiny()
 	{
 		return runeDexShiny;
+	}
+
+	/**
+	 * Caught species ordered from oldest to most recent catch. Species caught before
+	 * this was tracked are absent.
+	 */
+	public List<String> getRuneDexCaughtOrder()
+	{
+		return runeDexCaughtOrder;
+	}
+
+	/**
+	 * Registers a species as owned, marking it as the most recent catch.
+	 */
+	public void recordCaught(String speciesId, boolean shiny)
+	{
+		runeDexSeen.add(speciesId);
+		runeDexCaught.add(speciesId);
+		catchCounts.putIfAbsent(speciesId, 0);
+		runeDexCaughtOrder.remove(speciesId);
+		runeDexCaughtOrder.add(speciesId);
+		if (shiny)
+		{
+			runeDexShiny.add(speciesId);
+		}
+	}
+
+	/**
+	 * Registers a catch, which also adds to the species' catch count.
+	 */
+	public void recordCatch(String speciesId, boolean shiny)
+	{
+		recordCaught(speciesId, shiny);
+		catchCounts.merge(speciesId, 1, Integer::sum);
+	}
+
+	/**
+	 * How often a species was caught. Evolving into it does not count.
+	 */
+	public int getCatchCount(String speciesId)
+	{
+		return catchCounts.getOrDefault(speciesId, 0);
+	}
+
+	private int countOwned(String speciesId)
+	{
+		int owned = 0;
+		for (MonsterInstance mon : party)
+		{
+			owned += speciesId.equals(mon.getSpeciesId()) ? 1 : 0;
+		}
+		for (MonsterInstance mon : storage)
+		{
+			owned += speciesId.equals(mon.getSpeciesId()) ? 1 : 0;
+		}
+		return owned;
+	}
+
+	public boolean isBattleSoundMuted()
+	{
+		return battleSoundMuted;
+	}
+
+	public void setBattleSoundMuted(boolean battleSoundMuted)
+	{
+		this.battleSoundMuted = battleSoundMuted;
 	}
 
 	public Map<String, Integer> getBalls()

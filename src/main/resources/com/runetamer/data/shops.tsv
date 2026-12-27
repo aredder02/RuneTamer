@@ -1,0 +1,338 @@
+# lower case NPC name	shop kind
+'squawking' steve beanie	FOOD
+aemad	GENERAL
+agelus	HERBLORE
+agmundi	CLOTHING
+aleck	HUNTER
+alfonse the waiter	FOOD
+ali the barman	FOOD
+alice	HERBLORE
+allanna	HERBLORE
+alry the angler	FOOD
+amelia	HERBLORE
+ameyalli	HERBLORE
+amos	JEWELLERY
+aneirin	ARMOUR
+anton	WEAPONS
+antonius	FOOD
+apothecary	HERBLORE
+arcuani	RANGED
+arhein	GENERAL
+armour salesman	RANGED
+arnold lydspor	GENERAL
+artima	CLOTHING
+artimeus	HUNTER
+asyff	CLOTHING
+aubury	MAGIC
+aurel	GENERAL
+ava	RANGED
+baba yaga	MAGIC
+baker	FOOD
+barker	CLOTHING
+barmaid	FOOD
+barman	FOOD
+bartender	FOOD
+bast	FOOD
+betty	MAGIC
+blacksmith	METALS
+blair	ARMOUR
+bob	WEAPONS
+bolkoy	GENERAL
+bow and arrow salesman	RANGED
+branwen	HERBLORE
+brian	RANGED
+briget	WEAPONS
+brikka	FOOD
+caerwyn	FOOD
+camarst	FOOD
+candle maker	CLOTHING
+cassie	ARMOUR
+celyn	WEAPONS
+chadwell	GENERAL
+charley	FOOD
+charlie the cook	FOOD
+cobado	FOOD
+conara	JEWELLERY
+cook	FOOD
+daga	WEAPONS
+dal	GENERAL
+dalldav	RANGED
+darren	CLOTHING
+daryl	RANGED
+davon	JEWELLERY
+declan	CLOTHING
+delf	METALS
+derwen	FOOD
+despoina callidra	FOOD
+diana	WEAPONS
+dommik	CLOTHING
+doria	CLOTHING
+drasdan ranor	GENERAL
+drogo dwarf	METALS
+durrik	GENERAL
+edmond	CLOTHING
+edward	CLOTHING
+efa	MAGIC
+efaritay hallow	WEAPONS
+eira	FOOD
+elder blunn	WEAPONS
+elder coco	CLOTHING
+elder krill	FOOD
+elder reggle	HERBLORE
+elder strom	HUNTER
+eleanor	JEWELLERY
+elgan	MAGIC
+embalmer	FOOD
+emblem trader	HUNTER
+emelio	FOOD
+emily	FOOD
+erdan	ARMOUR
+eudav	GENERAL
+ezekial lovecraft	FOOD
+fairy shop keeper	GENERAL
+farmer bea	HUNTER
+fat tony	FOOD
+faustus	FOOD
+feoras	WEAPONS
+fernahei	FOOD
+fidelio	GENERAL
+filamina	MAGIC
+finn	GENERAL
+fionella	GENERAL
+fish monger	FOOD
+fishmonger	FOOD
+floria	CLOTHING
+flosi dalksson	FOOD
+flynn	WEAPONS
+fortunato	FOOD
+frankie	FOOD
+frenita	FOOD
+friendly forester	METALS
+frincos	HERBLORE
+fuggy	FOOD
+fur merchant	HUNTER
+fur trader	HUNTER
+gabooty	CLOTHING
+gaius	WEAPONS
+garden supplier	HERBLORE
+gem merchant	JEWELLERY
+gem trader	JEWELLERY
+gerrant	FOOD
+gethin	FOOD
+ghost shopkeeper	GENERAL
+glenda	JEWELLERY
+gnome waiter	FOOD
+golova	FOOD
+grace	CLOTHING
+greengrocer	FOOD
+gregory	FOOD
+grinka krast	CLOTHING
+grum	JEWELLERY
+guinevere	CLOTHING
+gulldamar	JEWELLERY
+gulluck	WEAPONS
+gunslik	GENERAL
+gwallter	GENERAL
+gwyn	METALS
+halla	CLOTHING
+hamab	CLOTHING
+harry	FOOD
+heckel funch	FOOD
+helemos	WEAPONS
+henderson	FOOD
+hendor	METALS
+herquin	JEWELLERY
+hervi	JEWELLERY
+hickton	RANGED
+hirko	RANGED
+holoy	RANGED
+horace	GENERAL
+horvik	METALS
+hring hring	METALS
+hudo	FOOD
+huito	HERBLORE
+hura	RANGED
+ian	CLOTHING
+ichta	ARMOUR
+ifaba	GENERAL
+imia	HUNTER
+irksol	JEWELLERY
+iron bill	RANGED
+ishmael	FOOD
+ivan strom	WEAPONS
+iwan	WEAPONS
+jack	CLOTHING
+jamila	CLOTHING
+jatix	HERBLORE
+jennifer	GENERAL
+jiminua	GENERAL
+joe	FOOD
+jofridr mordstatter	CLOTHING
+jorzik	ARMOUR
+jossik	GENERAL
+jukat	WEAPONS
+kaleb paramaya	FOOD
+kaylee	FOOD
+kazemde	GENERAL
+keepa kettilon	FOOD
+kenelme	FOOD
+khazard barman	FOOD
+kjut	FOOD
+larry	CLOTHING
+leenz	GENERAL
+leke quo keran	WEAPONS
+lenyig karna	FOOD
+leon	HUNTER
+leprechaun larry	HERBLORE
+lidio	FOOD
+lilly	HERBLORE
+lliann	CLOTHING
+llio	HERBLORE
+logava	FOOD
+louie legs	ARMOUR
+lowe	RANGED
+lucy	FOOD
+lunami	WEAPONS
+lundail	MAGIC
+lurgon	GENERAL
+mag	HERBLORE
+mage of zamorak	MAGIC
+mairin	FOOD
+mama	FOOD
+market seller	GENERAL
+marla	FOOD
+martin thwait	GENERAL
+megan	FOOD
+melana moonlander	GENERAL
+metla	METALS
+mike	CLOTHING
+mr supplies jnr	GENERAL
+munty	GENERAL
+nahta	MAGIC
+nardok	WEAPONS
+nathifa	FOOD
+necto	METALS
+neil	CLOTHING
+nia	CLOTHING
+nolar	CLOTHING
+noterazzo	GENERAL
+nulodion	RANGED
+nurmof	METALS
+obli	GENERAL
+ogre merchant	HERBLORE
+old man ral	WEAPONS
+olivia	HERBLORE
+oobapohk	RANGED
+ordan	METALS
+oronwen	CLOTHING
+osian	JEWELLERY
+osvald	FOOD
+oswald	FOOD
+oziach	METALS
+peksa	ARMOUR
+pellem	HUNTER
+perdie	HUNTER
+perry	WEAPONS
+petrified pete	METALS
+picaria	FOOD
+primula	HERBLORE
+prospector percy	CLOTHING
+quartermaster	WEAPONS
+rachael	FOOD
+raetul	CLOTHING
+ranael	ARMOUR
+randivor	FOOD
+rasolo	GENERAL
+rauborn	FOOD
+raum urda-stein	ARMOUR
+razmire keelgan	GENERAL
+regath	GENERAL
+reldak	ARMOUR
+richard	HERBLORE
+rimae sirsalis	CLOTHING
+roachey	FOOD
+roavar	FOOD
+robyn	CLOTHING
+rokuh	FOOD
+rometti	CLOTHING
+romily weaklax	FOOD
+rommik	CLOTHING
+rufus	FOOD
+runa	FOOD
+salius	ARMOUR
+sam	CLOTHING
+samir	FOOD
+santiri	WEAPONS
+sarah	HERBLORE
+saro	ARMOUR
+scavvo	METALS
+sebamo	MAGIC
+seddu	ARMOUR
+shop assistant	GENERAL
+shop keeper	GENERAL
+shopkeeper	GENERAL
+sian	RANGED
+sigmund the merchant	GENERAL
+silk merchant	CLOTHING
+silver merchant	JEWELLERY
+simon	CLOTHING
+sir tiffy cashien	ARMOUR
+sir vyvin	WEAPONS
+skulgrimen	ARMOUR
+skuli myrka	WEAPONS
+smith	WEAPONS
+solihib	FOOD
+spice merchant	FOOD
+spice seller	FOOD
+spike	WEAPONS
+spirit angler	FOOD
+stonemason	METALS
+sulisal	FOOD
+tamayu	WEAPONS
+tati and sune	METALS
+teicuh	MAGIC
+thessalia	CLOTHING
+thirus	METALS
+thora the barkeep	FOOD
+thurid	ARMOUR
+thyria	MAGIC
+tiadeche	FOOD
+tina	FOOD
+tizoro	METALS
+toci	JEWELLERY
+toothy	METALS
+tostig	FOOD
+trader crewmember	GENERAL
+trader stan	GENERAL
+trader sven	CLOTHING
+tribal weapon salesman	RANGED
+tutab	MAGIC
+tynan	FOOD
+tzhaar-hur-lek	JEWELLERY
+tzhaar-hur-rin	METALS
+tzhaar-hur-tel	WEAPONS
+tzhaar-hur-zal	ARMOUR
+tzhaar-mej-roh	MAGIC
+urbi	WEAPONS
+valaine	ARMOUR
+vanessa	HERBLORE
+vanligga gastfrihet	HUNTER
+vannah	HERBLORE
+varrian sobak	CLOTHING
+veliaf hurtz	FOOD
+vermundi	CLOTHING
+vigr	WEAPONS
+wayne	ARMOUR
+william	CLOTHING
+wistan	GENERAL
+wizard akutha	MAGIC
+wizard sinina	MAGIC
+wydin	FOOD
+xochitl	CLOTHING
+yarnio	FOOD
+yarsul	METALS
+yrsa	CLOTHING
+zaff	MAGIC
+zeke	WEAPONS
+zembo	FOOD
+zenesha	ARMOUR

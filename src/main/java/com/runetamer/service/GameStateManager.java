@@ -2,13 +2,17 @@ package com.runetamer.service;
 
 import com.google.gson.Gson;
 import com.runetamer.battle.BattleEngine;
+import com.runetamer.battle.EncounterLevels;
 import com.runetamer.battle.MonsterFactory;
+import com.runetamer.battle.TrainerTeamBuilder;
+import com.runetamer.data.EvolutionRegistry;
 import com.runetamer.data.GymRegistry;
 import com.runetamer.data.ItemRegistry;
-import com.runetamer.data.ItemRegistry.CraftingRecipe;
 import com.runetamer.data.MoveRegistry;
 import com.runetamer.data.SpeciesRegistry;
 import com.runetamer.model.BallTier;
+import com.runetamer.model.Evolution;
+import com.runetamer.model.EvolutionEvent;
 import com.runetamer.model.ItemDefinition;
 import com.runetamer.model.MonsterInstance;
 import com.runetamer.model.MonsterSpecies;
@@ -16,13 +20,12 @@ import com.runetamer.model.Move;
 import com.runetamer.model.MoveSlot;
 import com.runetamer.model.PlayerSave;
 import com.runetamer.model.TrainerData;
-import com.runetamer.model.TrainerData.TeamEntry;
+import java.time.LocalTime;
 import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashSet;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
-import java.util.Set;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import lombok.extern.slf4j.Slf4j;
@@ -43,7 +46,11 @@ public class GameStateManager
 	private final List<Runnable> listeners = new ArrayList<>();
 
 	private PlayerSave save = new PlayerSave();
-	private volatile Set<Integer> cachedInventoryItemIds = Collections.emptySet();
+	private Map<Integer, Integer> previousInventoryCounts = new HashMap<>();
+	private boolean inventoryInitialized;
+	private volatile boolean atBank;
+	/** The OSRS map region the player is in, or -1. */
+	private volatile int regionId = -1;
 
 	@Inject
 	public GameStateManager(ConfigManager configManager, Gson gson)
@@ -135,8 +142,7 @@ public class GameStateManager
 		MonsterInstance starter = MonsterFactory.create(speciesId, 5, false, false);
 		save.getParty().clear();
 		save.getParty().add(starter);
-		save.getRuneDexSeen().add(speciesId);
-		save.getRuneDexCaught().add(speciesId);
+		save.recordCatch(speciesId, false);
 		save.grantStarterSupplies();
 		save.setStarterChosen(true);
 		save();
@@ -173,9 +179,24 @@ public class GameStateManager
 		return false;
 	}
 
-	public void grantBankedEncounter(String speciesId, int amount)
+	/**
+	 * Banks one encounter token. A combat level of 0 falls back to the species' usual combat level.
+	 */
+	public void grantBankedEncounter(String speciesId, int combatLevel)
 	{
-		save.addBankedEncounter(speciesId, amount);
+		save.addBankedEncounter(speciesId, 1);
+		if (combatLevel > 0)
+		{
+			save.addBankedCombatLevel(speciesId, combatLevel);
+		}
+		recordKill(speciesId);
+	}
+
+	/**
+	 * Counts a kill and marks the species as seen, without banking an encounter.
+	 */
+	public void recordKill(String speciesId)
+	{
 		save.getRuneDexSeen().add(speciesId);
 		save.incrementTotalKills();
 		save();
@@ -204,12 +225,19 @@ public class GameStateManager
 		{
 			return null;
 		}
-		int avgLevel = getAveragePartyLevel();
-		int level = Math.max(3, Math.min(99, avgLevel + rng.nextInt(5) - 2));
-		MonsterInstance wild = MonsterFactory.createWild(speciesId, level, true, true, shinyOdds, eliteOdds);
+		int combatLevel = save.takeBankedCombatLevel(speciesId);
+		MonsterInstance wild = SpeciesRegistry.isRaidBoss(speciesId)
+			? MonsterFactory.createRaidBoss(speciesId, shinyOdds)
+			: MonsterFactory.createWild(speciesId, rollEncounterLevel(speciesId, combatLevel), true, true, shinyOdds, eliteOdds);
 		save();
 		notifyListeners();
 		return new BattleEngine(save, wild);
+	}
+
+	private int rollEncounterLevel(String speciesId, int combatLevel)
+	{
+		int effective = combatLevel > 0 ? combatLevel : SpeciesRegistry.getCombatLevel(speciesId);
+		return EncounterLevels.fromCombatLevel(effective) + rng.nextInt(5) - 2;
 	}
 
 	public BattleEngine startPracticeEncounter(String speciesId, int shinyOdds, int eliteOdds)
@@ -231,14 +259,14 @@ public class GameStateManager
 		}
 		String speciesId = save.getRoamingSpeciesId();
 		save.setRoamingSpeciesId(null);
-		int level = Math.max(20, getAveragePartyLevel() + 3);
+		int level = rollEncounterLevel(speciesId, 0);
 		MonsterInstance wild = MonsterFactory.createWild(speciesId, level, true, true, shinyOdds, eliteOdds);
 		save();
 		notifyListeners();
 		return new BattleEngine(save, wild);
 	}
 
-	public BattleEngine startMythicLureEncounter(int shinyOdds)
+	public BattleEngine startTotemEncounter(int shinyOdds)
 	{
 		if (!save.isStarterChosen() || !hasAlivePartyMember())
 		{
@@ -248,13 +276,13 @@ public class GameStateManager
 		{
 			return null;
 		}
-		List<MonsterSpecies> mythics = SpeciesRegistry.getMythics();
-		MonsterSpecies picked = mythics.get(rng.nextInt(mythics.size()));
-		int level = Math.max(40, getAveragePartyLevel() + 5);
-		MonsterInstance mythic = MonsterFactory.createWild(picked.getId(), level, true, false, shinyOdds, 0);
+		List<MonsterSpecies> bosses = SpeciesRegistry.getTotemBosses();
+		MonsterSpecies picked = bosses.get(rng.nextInt(bosses.size()));
+		int level = rollEncounterLevel(picked.getId(), 0);
+		MonsterInstance boss = MonsterFactory.createWild(picked.getId(), level, true, false, shinyOdds, 0);
 		save();
 		notifyListeners();
-		return new BattleEngine(save, mythic);
+		return new BattleEngine(save, boss);
 	}
 
 	public BattleEngine startTrainerBattle(String trainerId)
@@ -264,79 +292,124 @@ public class GameStateManager
 
 	public BattleEngine startTrainerBattle(TrainerData trainer)
 	{
-		if (!save.isStarterChosen() || !hasAlivePartyMember() || trainer == null)
+		if (!save.isStarterChosen() || !hasAlivePartyMember() || trainer == null || getEliteFourToBeatFirst(trainer) != null)
 		{
 			return null;
 		}
-		List<MonsterInstance> team = new ArrayList<>();
-		for (TeamEntry entry : trainer.getTeam())
-		{
-			team.add(MonsterFactory.create(entry.getSpeciesId(), entry.getLevel(), false, entry.isElite()));
-		}
-		return new BattleEngine(save, trainer, team);
+		return new BattleEngine(save, trainer, TrainerTeamBuilder.build(trainer));
 	}
 
-	public boolean craftBallWithCoins(CraftingRecipe recipe)
+	/**
+	 * The member of the Elite Four that has to be beaten before the given trainer accepts a battle, or null.
+	 */
+	public TrainerData getEliteFourToBeatFirst(TrainerData trainer)
 	{
-		if (save.getCoins() < recipe.getCoinCostFallback())
-		{
-			return false;
-		}
-		save.addCoins(-recipe.getCoinCostFallback());
-		save.addBall(recipe.getResultBall(), 1);
-		save();
-		notifyListeners();
-		return true;
+		return GymRegistry.getEliteFourToBeatFirst(trainer, save.getEliteFourDefeated());
 	}
 
-	public void updateInventoryCache(ItemContainer inv)
+	/**
+	 * Compares the inventory to its last state and auto-grants RuneBalls, food & potions
+	 * when gaining skilling items (bars, ores, cooked food, potions) outside of a bank.
+	 * Returns a list of human-readable reward notifications for chat feedback.
+	 */
+	public List<String> updateInventoryCache(ItemContainer inv)
 	{
+		List<String> rewards = new ArrayList<>();
 		if (inv == null)
 		{
-			cachedInventoryItemIds = Collections.emptySet();
-			return;
+			previousInventoryCounts.clear();
+			inventoryInitialized = false;
+			return rewards;
 		}
-		Set<Integer> ids = new HashSet<>();
+		Map<Integer, Integer> currentCounts = new HashMap<>();
 		for (Item item : inv.getItems())
 		{
 			if (item != null && item.getQuantity() > 0)
 			{
-				ids.add(item.getId());
+				currentCounts.merge(item.getId(), item.getQuantity(), Integer::sum);
 			}
 		}
-		cachedInventoryItemIds = ids;
+
+		// Grant skilling rewards only after first baseline snapshot and NOT while banking
+		if (inventoryInitialized && !atBank && save.isStarterChosen())
+		{
+			boolean changed = false;
+			for (Map.Entry<Integer, Integer> entry : currentCounts.entrySet())
+			{
+				int itemId = entry.getKey();
+				int prev = previousInventoryCounts.getOrDefault(itemId, 0);
+				int delta = entry.getValue() - prev;
+				if (delta <= 0 || delta > 28)
+				{
+					continue;
+				}
+
+				BallTier barBall = ItemRegistry.getBallForBar(itemId);
+				if (barBall != null)
+				{
+					save.addBall(barBall, delta);
+					rewards.add("+" + delta + " " + barBall.getDisplayName());
+					changed = true;
+					continue;
+				}
+
+				BallTier oreBall = ItemRegistry.getBallForOre(itemId);
+				if (oreBall != null)
+				{
+					int awarded = save.addOreProgress(oreBall, delta);
+					if (awarded > 0)
+					{
+						rewards.add("+" + awarded + " " + oreBall.getDisplayName());
+					}
+					changed = true;
+					continue;
+				}
+
+				String bagItemId = ItemRegistry.getBagItemForOsrsItem(itemId);
+				if (bagItemId != null)
+				{
+					ItemDefinition def = ItemRegistry.get(bagItemId);
+					if (def != null)
+					{
+						save.addItem(bagItemId, delta);
+						rewards.add("+" + delta + " " + def.getName());
+						changed = true;
+					}
+				}
+			}
+			if (changed)
+			{
+				save();
+			}
+		}
+
+		previousInventoryCounts = currentCounts;
+		inventoryInitialized = true;
+		notifyListeners();
+		return rewards;
+	}
+
+	public void resetInventoryBaseline()
+	{
+		inventoryInitialized = false;
+		previousInventoryCounts.clear();
+	}
+
+	public void awardBall(BallTier tier)
+	{
+		save.addBall(tier, 1);
+		save();
 		notifyListeners();
 	}
 
-	public boolean hasOsrsCraftingMaterials(CraftingRecipe recipe)
+	public boolean buyBall(BallTier tier)
 	{
-		Set<Integer> invIds = cachedInventoryItemIds;
-		if (invIds.isEmpty())
+		if (tier == null || tier.getShopPrice() <= 0 || save.getBadges().size() < tier.getRequiredBadges() || save.getCoins() < tier.getShopPrice())
 		{
 			return false;
 		}
-		return containsAny(invIds, recipe.getValidLogIds()) && containsAny(invIds, recipe.getValidOreIds());
-	}
-
-	private boolean containsAny(Set<Integer> invIds, int[] ids)
-	{
-		for (int targetId : ids)
-		{
-			if (invIds.contains(targetId))
-			{
-				return true;
-			}
-		}
-		return false;
-	}
-
-	public boolean redeemGildedShardForJar()
-	{
-		if (!save.consumeItem("gilded_shard"))
-		{
-			return false;
-		}
-		save.addBall(BallTier.ELITE_GILDED, 1);
+		save.addCoins(-tier.getShopPrice());
+		save.addBall(tier, 1);
 		save();
 		notifyListeners();
 		return true;
@@ -345,7 +418,7 @@ public class GameStateManager
 	public boolean buyShopItem(String itemId)
 	{
 		ItemDefinition def = ItemRegistry.get(itemId);
-		if (def == null || def.getShopPrice() <= 0 || save.getCoins() < def.getShopPrice())
+		if (def == null || def.getShopPrice() <= 0 || save.getBadges().size() < def.getRequiredBadges() || save.getCoins() < def.getShopPrice())
 		{
 			return false;
 		}
@@ -384,6 +457,11 @@ public class GameStateManager
 
 	public boolean teachScrollMove(int partyIndex, String itemId)
 	{
+		return teachScrollMove(partyIndex, itemId, 0);
+	}
+
+	public boolean teachScrollMove(int partyIndex, String itemId, int replaceSlotIndex)
+	{
 		if (partyIndex < 0 || partyIndex >= save.getParty().size())
 		{
 			return false;
@@ -412,38 +490,122 @@ public class GameStateManager
 		}
 		else
 		{
-			mon.getMoves().set(0, new MoveSlot(move.getId(), move.getMaxPp()));
+			int safeIdx = Math.max(0, Math.min(3, replaceSlotIndex));
+			mon.getMoves().set(safeIdx, new MoveSlot(move.getId(), move.getMaxPp()));
 		}
 		save();
 		notifyListeners();
 		return true;
 	}
 
-	public boolean triggerHiddenEvolution(int partyIndex)
+	/**
+	 * The moves a monster can switch to: those its species learns up to its level and that it does not know.
+	 */
+	public static List<Move> getLearnableMoves(MonsterInstance mon)
 	{
-		if (partyIndex < 0 || partyIndex >= save.getParty().size())
-		{
-			return false;
-		}
-		MonsterInstance mon = save.getParty().get(partyIndex);
+		List<Move> moves = new ArrayList<>();
 		MonsterSpecies species = SpeciesRegistry.get(mon.getSpeciesId());
-		if (species == null || species.getHiddenEvolutionId() == null)
+		for (Map.Entry<Integer, String> learned : species.getLearnset().entrySet())
 		{
-			return false;
+			boolean known = mon.getMoves().stream().anyMatch(slot -> slot.getMoveId().equals(learned.getValue()));
+			if (learned.getKey() <= mon.getLevel() && !known)
+			{
+				moves.add(MoveRegistry.get(learned.getValue()));
+			}
 		}
-		if (!save.consumeItem("gilded_shard"))
+		return moves;
+	}
+
+	/**
+	 * Teaches a learnable move, in place of the given slot if the monster already knows 4 moves.
+	 */
+	public void changeMove(MonsterInstance mon, Move move, int slotIndex)
+	{
+		MoveSlot slot = new MoveSlot(move.getId(), move.getMaxPp());
+		if (mon.getMoves().size() < 4)
 		{
-			return false;
+			mon.getMoves().add(slot);
 		}
-		MonsterSpecies target = SpeciesRegistry.get(species.getHiddenEvolutionId());
-		if (target == null)
+		else
 		{
-			return false;
+			// Used PP stays used, so switching moves is no way to restore them
+			MoveSlot replaced = mon.getMoves().get(slotIndex);
+			slot.setCurrentPp(move.getMaxPp() * replaced.getCurrentPp() / replaced.getMaxPp());
+			mon.getMoves().set(slotIndex, slot);
 		}
+		save();
+		notifyListeners();
+	}
+
+	/**
+	 * Uses a Gilded Shard on a monster. Returns null, and keeps the shard, if the conditions of none of its
+	 * hidden evolutions are met.
+	 */
+	public EvolutionEvent triggerHiddenEvolution(MonsterInstance mon)
+	{
+		Evolution evolution = EvolutionRegistry.findHiddenEvolution(mon, save, regionId, LocalTime.now());
+		if (evolution == null || !save.consumeItem("gilded_shard"))
+		{
+			return null;
+		}
+		MonsterSpecies species = SpeciesRegistry.get(mon.getSpeciesId());
+		MonsterSpecies target = SpeciesRegistry.get(evolution.getToId());
+		EvolutionEvent event = new EvolutionEvent(mon.getDisplayName(species), species, target, mon.isShiny());
 		mon.setSpeciesId(target.getId());
-		save.getRuneDexSeen().add(target.getId());
-		save.getRuneDexCaught().add(target.getId());
+		save.recordCaught(target.getId(), mon.isShiny());
 		mon.healFull(target);
+		save();
+		notifyListeners();
+		return event;
+	}
+
+	public void setEvolutionStopped(MonsterInstance mon, boolean stopped)
+	{
+		mon.setEvolutionStopped(stopped);
+		save();
+		notifyListeners();
+	}
+
+	public void setRegionId(int regionId)
+	{
+		this.regionId = regionId;
+	}
+
+	public boolean isAtBank()
+	{
+		return atBank;
+	}
+
+	public void setAtBank(boolean atBank)
+	{
+		if (this.atBank != atBank)
+		{
+			this.atBank = atBank;
+			notifyListeners();
+		}
+	}
+
+	public boolean depositToStorage(int partyIndex)
+	{
+		if (save.getParty().size() <= 1 || partyIndex < 0 || partyIndex >= save.getParty().size())
+		{
+			return false;
+		}
+		MonsterInstance mon = save.getParty().remove(partyIndex);
+		save.getStorage().add(mon);
+		save();
+		notifyListeners();
+		return true;
+	}
+
+	public boolean withdrawFromStorage(int storageIndex)
+	{
+		if (save.getParty().size() >= 6 || storageIndex < 0 || storageIndex >= save.getStorage().size())
+		{
+			return false;
+		}
+		MonsterInstance mon = save.getStorage().remove(storageIndex);
+		save.getParty().add(mon);
 		save();
 		notifyListeners();
 		return true;

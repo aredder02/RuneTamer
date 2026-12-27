@@ -1,0 +1,944 @@
+# species	name	main colour of the shiny version, as RRGGBB
+imp	Imp	E8B428
+giant_frog	Giant Frog	DE7C2C
+giant_spider	Giant Spider	C42A36
+goblin	Goblin	8A48C8
+cow	Cow	F088AE
+guard	Guard	4A72C4
+barbarian	Barbarian	4A72C4
+hill_giant	Hill Giant	2A9C90
+terrorbird	Terrorbird	BE3C96
+bat	Bat	E8B428
+aviancie	Aviansie	BE3C96
+lobster	Lobster	BCA0EC
+mogre	Mogre	38323F
+ice_warrior	Ice Warrior	C42A36
+rock_crab	Rock Crab	F088AE
+moss_giant	Moss Giant	DE7C2C
+gargoyle	Gargoyle	B4623C
+tzhaar_ket	TzHaar-Ket	9CE0EA
+pyrefiend	Pyrefiend	4A72C4
+fire_giant	Fire Giant	4A72C4
+hellhound	Hellhound	EFE8D8
+zygomite	Zygomite	BE3C96
+hespori	Hespori	F088AE
+dark_wizard	Dark Wizard	BE3C96
+chaos_druid	Chaos Druid	EFE8D8
+banshee	Banshee	DE7C2C
+lesser_demon	Lesser Demon	3A9E50
+greater_demon	Greater Demon	A6C440
+skeleton	Skeleton	BCA0EC
+zombie	Zombie	8A48C8
+ankou	Ankou	A6C440
+werewolf	Werewolf	2A9C90
+bloodveld	Bloodveld	A6C440
+vyrewatch	Vyrewatch	E8B428
+black_dragon	Black Dragon	C42A36
+chaos_elemental	Chaos Elemental	A6C440
+kraken	Kraken	C42A36
+zulrah	Zulrah	BE3C96
+vorkath	Vorkath	8A48C8
+tztok_jad	TzTok-Jad	38323F
+rune_dragon	Rune Dragon	B4623C
+great_olm	Great Olm	8A48C8
+verzik_vitur	Verzik Vitur	3A9E50
+tumekens_warden	Tumeken's Warden	BCA0EC
+ocellus	Ocellus	E8B428
+ice_demon	Ice demon	B4623C
+muttadile	Muttadile	BE3C96
+tekton	Tekton	3A9E50
+vanguard	Vanguard	9CE0EA
+vasa_nistirio	Vasa Nistirio	E8B428
+vespula	Vespula	2A9C90
+alrik	Alrik	BE3C96
+chicken	Chicken	38323F
+chinchompa	Chinchompa	B4623C
+duck	Duck	BCA0EC
+duckling	Duckling	4A72C4
+einar	Einar	F088AE
+gnome	Gnome	BE3C96
+gnome_child	Gnome child	38323F
+gnome_troop	Gnome troop	BCA0EC
+gnome_woman	Gnome woman	F088AE
+halla	Halla	4A72C4
+ragnar	Ragnar	BCA0EC
+rat	Rat	A6C440
+spider	Spider	BCA0EC
+thorhild	Thorhild	9CE0EA
+undead_chicken	Undead chicken	F088AE
+yrsa	Yrsa	38323F
+anja	Anja	9CE0EA
+black_chinchompa	Black chinchompa	B4623C
+broddi	Broddi	BCA0EC
+bunny	Bunny	BCA0EC
+carnivorous_chinchompa	Carnivorous chinchompa	4A72C4
+cow_calf	Cow calf	2A9C90
+embertailed_jerboa	Embertailed jerboa	9CE0EA
+entrana_firebird	Entrana firebird	4A72C4
+hengel	Hengel	BE3C96
+jeff	Jeff	9CE0EA
+jonny_the_beard	Jonny the Beard	A6C440
+man	Man	4A72C4
+penguin	Penguin	E8B428
+rabbit	Rabbit	38323F
+ragnvald	Ragnvald	BE3C96
+ram	Ram	E8B428
+rannveig	Rannveig	8A48C8
+rooster	Rooster	EFE8D8
+rusty	Rusty	BE3C96
+skraeling	Skraeling	4A72C4
+thora	Thora	38323F
+undead_cow	Undead cow	BCA0EC
+valgerd	Valgerd	38323F
+cave_goblin	Cave goblin	C42A36
+cuffs	Cuffs	2A9C90
+drunken_man	Drunken man	8A48C8
+gardener	Gardener	38323F
+monk	Monk	4A72C4
+monkey	Monkey	8A48C8
+pheasant	Pheasant	9CE0EA
+seagull	Seagull	E8B428
+sleepwalker	Sleepwalker	3A9E50
+woman	Woman	4A72C4
+zombie_rat	Zombie rat	A6C440
+ceolburg	Ceolburg	EFE8D8
+eadburg	Eadburg	DE7C2C
+hygd	Hygd	A6C440
+porcupine	Porcupine	A6C440
+bird	Bird	F088AE
+boar	Boar	2A9C90
+breoca	Breoca	8A48C8
+frog	Frog	BE3C96
+gnome_archer	Gnome Archer	F088AE
+gnome_driver	Gnome Driver	B4623C
+gnome_mage	Gnome Mage	F088AE
+highwayman	Highwayman	4A72C4
+ocga	Ocga	DE7C2C
+penda	Penda	8A48C8
+servant	Servant	B4623C
+snake	Snake	F088AE
+cave_bug	Cave bug	BE3C96
+chompy_bird	Chompy bird	38323F
+giant_rat	Giant rat	C42A36
+mugger	Mugger	EFE8D8
+farmer	Farmer	BE3C96
+revenant_imp	Revenant imp	DE7C2C
+crawling_hand	Crawling Hand	DE7C2C
+al_kharid_warrior	Al Kharid warrior	3A9E50
+blessed_giant_rat	Blessed giant rat	C42A36
+buffalo	Buffalo	C42A36
+jubbly_bird	Jubbly bird	8A48C8
+myre_blamish_snail	Myre Blamish Snail	BE3C96
+wizard	Wizard	E8B428
+big_frog	Big frog	F088AE
+lost_soul	Lost Soul	C42A36
+ochre_blamish_snail	Ochre Blamish Snail	8A48C8
+rowdy_slave	Rowdy slave	8A48C8
+thug	Thug	E8B428
+animated_bronze_armour	Animated Bronze Armour	9CE0EA
+cave_goblin_miner	Cave goblin miner	38323F
+dwarf	Dwarf	EFE8D8
+mourner	Mourner	EFE8D8
+plague_frog	Plague frog	8A48C8
+shipyard_worker	Shipyard worker	8A48C8
+dungeon_rat	Dungeon rat	C42A36
+enraged_boar	Enraged Boar	2A9C90
+grave_scorpion	Grave scorpion	F088AE
+small_lizard	Small Lizard	B4623C
+spindel_s_spiderling	Spindel's Spiderling	EFE8D8
+unicorn_foal	Unicorn Foal	38323F
+venenatis_spiderling	Venenatis' Spiderling	3A9E50
+air_wizard	Air wizard	DE7C2C
+earth_wizard	Earth wizard	BCA0EC
+fire_wizard	Fire wizard	EFE8D8
+flawed_golem	Flawed Golem	3A9E50
+giant_mosquito	Giant mosquito	BCA0EC
+icefiend	Icefiend	C42A36
+large_mosquito	Large mosquito	8A48C8
+summoned_zombie	Summoned Zombie	8A48C8
+water_wizard	Water wizard	A6C440
+imp_champion	Imp Champion	2A9C90
+praying_mantis	Praying mantis	BE3C96
+bark_blamish_snail	Bark Blamish Snail	BCA0EC
+bear_cub	Bear Cub	BE3C96
+forester	Forester	BCA0EC
+frost_crab	Frost Crab	E8B428
+oryx	Oryx	BE3C96
+revenant_goblin	Revenant goblin	DE7C2C
+rogue	Rogue	BCA0EC
+sand_crab	Sand Crab	8A48C8
+scorpia_s_offspring	Scorpia's offspring	C42A36
+stag	Stag	BCA0EC
+unicorn	Unicorn	A6C440
+famished_shark	Famished shark	B4623C
+large_chicken	Large chicken	38323F
+skeleton_mage	Skeleton Mage	BE3C96
+thief	Thief	BCA0EC
+mosquito_swarm	Mosquito swarm	BCA0EC
+h_a_m_guard	H.A.M. Guard	EFE8D8
+locust	Locust	B4623C
+soulless	Soulless	C42A36
+black_bear	Black bear	C42A36
+fox	Fox	8A48C8
+ghost	Ghost	E8B428
+hermit_crab	Hermit crab	4A72C4
+hoop_snake	Hoop Snake	F088AE
+khazard_trooper	Khazard trooper	8A48C8
+minotaur	Minotaur	3A9E50
+newtroost	Newtroost	4A72C4
+pirate_guard	Pirate Guard	3A9E50
+suit_of_armour	Suit of armour	B4623C
+zamorak_crafter	Zamorak crafter	2A9C90
+blood_blamish_snail	Blood Blamish Snail	E8B428
+bruise_blamish_snail	Bruise Blamish Snail	A6C440
+forgotten_soul	Forgotten Soul	C42A36
+fortress_guard	Fortress Guard	8A48C8
+invrigar_the_necromancer	Invrigar the Necromancer	BCA0EC
+market_guard	Market Guard	BCA0EC
+poison_scorpion	Poison Scorpion	3A9E50
+tern	Tern	C42A36
+crab	Crab	9CE0EA
+giant_ant	Giant ant	2A9C90
+jackal	Jackal	8A48C8
+lynx_tamer	Lynx Tamer	2A9C90
+poltenip	Poltenip	9CE0EA
+radat	Radat	38323F
+tarik	Tarik	9CE0EA
+black_unicorn_foal	Black unicorn Foal	3A9E50
+crystalline_spider	Crystalline Spider	C42A36
+dolphin	Dolphin	DE7C2C
+guard_bandit	Guard Bandit	4A72C4
+monk_of_zamorak	Monk of Zamorak	9CE0EA
+shantay_guard	Shantay Guard	F088AE
+tz_kek	Tz-Kek	2A9C90
+tz_kih	Tz-Kih	9CE0EA
+yak	Yak	3A9E50
+animated_iron_armour	Animated Iron Armour	E8B428
+bandit	Bandit	BCA0EC
+cave_crawler	Cave crawler	BE3C96
+cave_slime	Cave slime	BE3C96
+crystalline_rat	Crystalline Rat	C42A36
+foreman	Foreman	8A48C8
+gnome_guard	Gnome guard	F088AE
+goat	Goat	4A72C4
+khazard_guard	Khazard Guard	8A48C8
+pirate	Pirate	4A72C4
+weaponsmaster	Weaponsmaster	4A72C4
+alexis	Alexis	3A9E50
+boris	Boris	9CE0EA
+cave_goblin_guard	Cave goblin guard	BE3C96
+desert_lizard	Desert Lizard	EFE8D8
+eduard	Eduard	2A9C90
+galina	Galina	3A9E50
+georgy	Georgy	3A9E50
+goblin_champion	Goblin Champion	EFE8D8
+imre	Imre	2A9C90
+irina	Irina	EFE8D8
+joseph	Joseph	2A9C90
+ksenia	Ksenia	9CE0EA
+lev	Lev	3A9E50
+liliya	Liliya	EFE8D8
+milla	Milla	9CE0EA
+nikita	Nikita	2A9C90
+nikolai	Nikolai	2A9C90
+sofiya	Sofiya	2A9C90
+svetlana	Svetlana	9CE0EA
+swamp_frog	Swamp frog	BCA0EC
+vera	Vera	3A9E50
+yadviga	Yadviga	EFE8D8
+yuri	Yuri	2A9C90
+zoja	Zoja	9CE0EA
+ammonite_crab	Ammonite Crab	C42A36
+black_guard	Black Guard	E8B428
+experiment	Experiment	DE7C2C
+karamjan_tiger_shark	Karamjan tiger shark	B4623C
+unicow	Unicow	8A48C8
+white_wolf	White wolf	C42A36
+wolf	Wolf	B4623C
+head_thief	Head Thief	3A9E50
+jail_guard	Jail guard	2A9C90
+necromancer	Necromancer	2A9C90
+black_unicorn	Black unicorn	3A9E50
+desert_wolf	Desert Wolf	BE3C96
+giant_bat	Giant bat	B4623C
+giant_wasp	Giant wasp	38323F
+hobgoblin	Hobgoblin	4A72C4
+kalphite_worker	Kalphite Worker	F088AE
+pit_scorpion	Pit Scorpion	9CE0EA
+soldier	Soldier	3A9E50
+tower_guard	Tower guard	C42A36
+gunthor_the_brave	Gunthor the brave	EFE8D8
+rockslug	Rockslug	C42A36
+brutus	Brutus	3A9E50
+mind_golem	Mind Golem	A6C440
+mudskipper	Mudskipper	BE3C96
+camp_dweller	Camp dweller	9CE0EA
+crandor_shark	Crandor shark	E8B428
+jaguar_cub	Jaguar cub	4A72C4
+mounted_terrorbird_gnome	Mounted terrorbird gnome	F088AE
+vulture	Vulture	9CE0EA
+afflicted	Afflicted	C42A36
+corrupted_spider	Corrupted Spider	3A9E50
+jal_nib	Jal-Nib	C42A36
+king_scorpion	King Scorpion	2A9C90
+outlaw	Outlaw	C42A36
+tribesman	Tribesman	4A72C4
+tribeswoman	Tribeswoman	38323F
+billy_goat	Billy Goat	EFE8D8
+black_knight	Black Knight	3A9E50
+corrupted_rat	Corrupted Rat	9CE0EA
+crystalline_bat	Crystalline Bat	C42A36
+druid	Druid	38323F
+grizzly_bear_cub	Grizzly bear cub	8A48C8
+watchman	Watchman	9CE0EA
+air_elemental	Air elemental	E8B428
+black_heather	Black Heather	BE3C96
+deadly_red_spider	Deadly red spider	EFE8D8
+donny_the_lad	Donny the lad	2A9C90
+emissary_acolyte	Emissary Acolyte	4A72C4
+speedy_keith	Speedy Keith	BCA0EC
+tower_archer	Tower Archer	4A72C4
+undead_zealot	Undead Zealot	9CE0EA
+water_elemental	Water elemental	DE7C2C
+bush_snake	Bush snake	BCA0EC
+earth_elemental	Earth elemental	BE3C96
+fire_elemental	Fire elemental	4A72C4
+flesh_crawler	Flesh Crawler	9CE0EA
+ocelot	Ocelot	EFE8D8
+archer	Archer	F088AE
+cave_lizard	Cave lizard	4A72C4
+chaos_druid_warrior	Chaos druid warrior	9CE0EA
+cockatrice	Cockatrice	BE3C96
+growthling	Growthling	8A48C8
+ice_elemental	Ice elemental	B4623C
+jake	Jake	EFE8D8
+jungle_spider	Jungle spider	BE3C96
+palmer	Palmer	4A72C4
+renegade_knight	Renegade knight	A6C440
+scorpion	Scorpion	2A9C90
+sourhog	Sourhog	2A9C90
+wilson	Wilson	9CE0EA
+colonel_radick	Colonel Radick	BCA0EC
+white_knight	White Knight	C42A36
+blessed_spider	Blessed spider	F088AE
+angry_bear	Angry bear	4A72C4
+blood_jaguar	Blood jaguar	9CE0EA
+loar_shade	Loar Shade	38323F
+skeleton_champion	Skeleton Champion	2A9C90
+abyssal_leech	Abyssal leech	9CE0EA
+small_scarab	Small scarab	E8B428
+dagannoth_spawn	Dagannoth spawn	F088AE
+fear_reaper	Fear reaper	BE3C96
+ghoul	Ghoul	38323F
+goblin_guard	Goblin guard	9CE0EA
+grizzly_bear	Grizzly bear	4A72C4
+lizard	Lizard	38323F
+magic_axe	Magic axe	BCA0EC
+skeletal_miner	Skeletal miner	C42A36
+spidine	Spidine	3A9E50
+ugthanki	Ugthanki	38323F
+crypt_rat	Crypt rat	38323F
+guardian_of_armadyl	Guardian of Armadyl	BE3C96
+penance_ranger	Penance Ranger	DE7C2C
+eagle_ray	Eagle ray	F088AE
+guard_dog	Guard dog	2A9C90
+skogre	Skogre	38323F
+splatter	Splatter	9CE0EA
+zogre	Zogre	38323F
+angry_giant_rat	Angry giant rat	4A72C4
+angry_goblin	Angry goblin	4A72C4
+angry_unicorn	Angry unicorn	9CE0EA
+baby_tanglefoot	Baby tanglefoot	8A48C8
+crushing_hand	Crushing hand	E8B428
+crystalline_unicorn	Crystalline Unicorn	C42A36
+gangster	Gangster	8A48C8
+mercenary	Mercenary	EFE8D8
+vampyre_juvenile	Vampyre Juvenile	A6C440
+animated_steel_armour	Animated Steel Armour	A6C440
+death_spawn	Death spawn	EFE8D8
+harpie_bug_swarm	Harpie Bug Swarm	B4623C
+knight_of_ardougne	Knight of Ardougne	E8B428
+knight_of_varlamore	Knight of Varlamore	8A48C8
+oomlie_bird	Oomlie bird	2A9C90
+rock_golem	Rock Golem	4A72C4
+swordchick	Swordchick	BCA0EC
+jailer	Jailer	8A48C8
+mercenary_captain	Mercenary Captain	2A9C90
+penance_fighter	Penance Fighter	38323F
+scorpia_s_guardian	Scorpia's guardian	A6C440
+baby_blue_dragon	Baby blue dragon	B4623C
+baby_green_dragon	Baby green dragon	38323F
+baby_red_dragon	Baby red dragon	2A9C90
+borrokar	Borrokar	38323F
+chaos_dwarf	Chaos dwarf	2A9C90
+corrupted_bat	Corrupted Bat	A6C440
+dwarf_gang_member	Dwarf gang member	4A72C4
+freidir	Freidir	8A48C8
+husk	Husk	B4623C
+jennella	Jennella	38323F
+khazard_commander	Khazard commander	8A48C8
+lanzig	Lanzig	3A9E50
+lensa	Lensa	38323F
+poison_spider	Poison spider	EFE8D8
+shadow_warrior	Shadow warrior	C42A36
+warrior	Warrior	F088AE
+fever_spider	Fever spider	4A72C4
+moonlight_cockatrice	Moonlight Cockatrice	B4623C
+river_troll	River troll	C42A36
+tree_spirit	Tree spirit	2A9C90
+wall_beast	Wall beast	8A48C8
+animated_spade	Animated spade	EFE8D8
+body_golem	Body Golem	A6C440
+grimy_lizard	Grimy Lizard	F088AE
+possessed_pickaxe	Possessed pickaxe	8A48C8
+skeleton_fremennik	Skeleton fremennik	F088AE
+sulphur_lizard	Sulphur Lizard	38323F
+undead_lumberjack	Undead Lumberjack	8A48C8
+dark_warrior	Dark warrior	8A48C8
+earth_warrior	Earth warrior	4A72C4
+icelord	Icelord	C42A36
+molanisk	Molanisk	BE3C96
+zombies_champion	Zombies Champion	F088AE
+albino_bat	Albino bat	E8B428
+baboon_thrall	Baboon Thrall	B4623C
+bloodworm	Bloodworm	9CE0EA
+leech	Leech	38323F
+revenant_pyrefiend	Revenant pyrefiend	DE7C2C
+shadow_spider	Shadow spider	8A48C8
+agile_scarab	Agile Scarab	8A48C8
+ice_giant	Ice giant	DE7C2C
+jogre	Jogre	8A48C8
+lizardman	Lizardman	BE3C96
+battle_mage	Battle mage	C42A36
+blood_spawn	Blood spawn	EFE8D8
+killerwatt	Killerwatt	E8B428
+menaphite_thug	Menaphite Thug	EFE8D8
+spawn	Spawn	BCA0EC
+swamp_crab	Swamp Crab	F088AE
+wyrmling	Wyrmling	A6C440
+zombie_swab	Zombie swab	BE3C96
+baboon_brawler	Baboon Brawler	2A9C90
+baboon_mage	Baboon Mage	DE7C2C
+baboon_thrower	Baboon Thrower	8A48C8
+bedabin_nomad_fighter	Bedabin Nomad Fighter	C42A36
+crypt_spider	Crypt spider	F088AE
+giant_champion	Giant Champion	F088AE
+hobgoblin_champion	Hobgoblin Champion	BCA0EC
+scarab	Scarab	9CE0EA
+sorebones	Sorebones	B4623C
+zombie_pirate	Zombie pirate	8A48C8
+ogre	Ogre	4A72C4
+yeti	Yeti	C42A36
+abyssal_guardian	Abyssal guardian	2A9C90
+sea_hawk	Sea hawk	DE7C2C
+tortured_soul	Tortured soul	C42A36
+vampyre_juvinate	Vampyre Juvinate	A6C440
+baby_sea_kraken	Baby sea kraken	4A72C4
+broodoo_victim	Broodoo victim	BE3C96
+phrin_shade	Phrin Shade	4A72C4
+pyrelord	Pyrelord	4A72C4
+revenant_hobgoblin	Revenant hobgoblin	E8B428
+basilisk	Basilisk	C42A36
+corrupted_unicorn	Corrupted Unicorn	3A9E50
+ice_spider	Ice spider	C42A36
+paladin	Paladin	C42A36
+sea_snake_hatchling	Sea Snake Hatchling	C42A36
+crocodile	Crocodile	4A72C4
+osprey	Osprey	F088AE
+queen_spawn	Queen spawn	F088AE
+shadow_hound	Shadow Hound	3A9E50
+wild_dog	Wild dog	3A9E50
+catablepon	Catablepon	F088AE
+crystalline_scorpion	Crystalline Scorpion	DE7C2C
+golem	Golem	B4623C
+jungle_wolf	Jungle Wolf	BE3C96
+otherworldly_being	Otherworldly being	BE3C96
+bull_shark	Bull shark	4A72C4
+ur_maggot_larvae	Ur-maggot larvae	BCA0EC
+zamorak_wizard	Zamorak wizard	EFE8D8
+black_guard_berserker	Black Guard Berserker	2A9C90
+defiler	Defiler	B4623C
+infernal_mage	Infernal Mage	F088AE
+torcher	Torcher	EFE8D8
+black_jaguar	Black jaguar	2A9C90
+jaguar	Jaguar	BE3C96
+pirate_captain	Pirate captain	BE3C96
+thrower_troll	Thrower Troll	BE3C96
+white_jaguar	White jaguar	38323F
+butterfly_ray	Butterfly ray	BE3C96
+chasm_crawler	Chasm Crawler	BE3C96
+lobstrosity	Lobstrosity	E8B428
+locust_rider	Locust rider	38323F
+spawn_of_sarachnis	Spawn of Sarachnis	EFE8D8
+undead_one	Undead one	BE3C96
+animated_black_armour	Animated Black Armour	3A9E50
+crystalline_wolf	Crystalline Wolf	F088AE
+hero	Hero	B4623C
+mountain_troll	Mountain troll	8A48C8
+brine_rat	Brine rat	E8B428
+chaos_golem	Chaos Golem	BCA0EC
+dagannoth_fledgeling	Dagannoth fledgeling	F088AE
+feral_vampyre	Feral Vampyre	38323F
+jal_akrek_ket	Jal-AkRek-Ket	A6C440
+jal_akrek_mej	Jal-AkRek-Mej	C42A36
+jal_akrek_xil	Jal-AkRek-Xil	DE7C2C
+jungle_horror	Jungle horror	F088AE
+salarin_the_twisted	Salarin the twisted	9CE0EA
+screaming_banshee	Screaming banshee	4A72C4
+berry	Berry	DE7C2C
+ravager	Ravager	C42A36
+troll_spectator	Troll spectator	BE3C96
+twig	Twig	BE3C96
+dire_wolf	Dire Wolf	E8B428
+volatile_baboon	Volatile Baboon	BCA0EC
+big_wolf	Big Wolf	E8B428
+shadow	Shadow	E8B428
+baboon_shaman	Baboon Shaman	A6C440
+frenzied_ice_troll_runt	Frenzied ice troll runt	DE7C2C
+ice_troll_runt	Ice troll runt	DE7C2C
+spinner	Spinner	E8B428
+tzhaar_hur	TzHaar-Hur	E8B428
+lizardman_brute	Lizardman brute	F088AE
+temple_spider	Temple Spider	A6C440
+cyclops	Cyclops	BCA0EC
+emissary_chosen	Emissary Chosen	DE7C2C
+gang_boss	Gang boss	3A9E50
+giant_crypt_rat	Giant crypt rat	BE3C96
+shifter	Shifter	EFE8D8
+spinolyp	Spinolyp	B4623C
+third_age_ranger	Third Age Ranger	C42A36
+baboon	Baboon	BE3C96
+cursed_baboon	Cursed Baboon	B4623C
+frigatebird	Frigatebird	2A9C90
+jelly	Jelly	DE7C2C
+ghast	Ghast	4A72C4
+giant_crypt_spider	Giant crypt spider	DE7C2C
+green_dragon	Green dragon	BE3C96
+tortoise	Tortoise	BE3C96
+cave_horror	Cave horror	8A48C8
+giant_skeleton	Giant skeleton	B4623C
+mammoth	Mammoth	38323F
+riyl_shade	Riyl Shade	3A9E50
+abyssal_walker	Abyssal walker	2A9C90
+huge_spider	Huge spider	EFE8D8
+ogre_chieftain	Ogre chieftain	38323F
+zamorak_ranger	Zamorak ranger	9CE0EA
+frenzied_ice_troll_female	Frenzied ice troll female	DE7C2C
+frenzied_ice_troll_male	Frenzied ice troll male	DE7C2C
+ice_troll_female	Ice troll female	DE7C2C
+ice_troll_male	Ice troll male	DE7C2C
+nylocas_hagios	Nylocas Hagios	C42A36
+nylocas_ischyros	Nylocas Ischyros	DE7C2C
+nylocas_toxobolos	Nylocas Toxobolos	BE3C96
+ogress_shaman	Ogress Shaman	F088AE
+ogress_warrior	Ogress Warrior	4A72C4
+revenant_cyclops	Revenant cyclops	E8B428
+zamorak_mage	Zamorak mage	2A9C90
+baby_black_dragon	Baby black dragon	A6C440
+city_guard	City guard	38323F
+death_wing	Death wing	3A9E50
+enclave_guard	Enclave guard	38323F
+third_age_mage	Third Age Mage	DE7C2C
+third_age_warrior	Third Age Warrior	DE7C2C
+head_guard	Head Guard	2A9C90
+moss_guardian	Moss Guardian	F088AE
+mummy	Mummy	8A48C8
+sergeant	Sergeant	2A9C90
+zamorak_warrior	Zamorak warrior	2A9C90
+ghoul_champion	Ghoul Champion	38323F
+jal_mejrah	Jal-MejRah	3A9E50
+kalphite_soldier	Kalphite Soldier	BCA0EC
+turoth	Turoth	E8B428
+ent	Ent	F088AE
+giant_rockslug	Giant rockslug	C42A36
+monkey_archer	Monkey Archer	A6C440
+parasite	Parasite	3A9E50
+jubster	Jubster	EFE8D8
+reanimated_demon_spawn	Reanimated demon spawn	A6C440
+dagannoth	Dagannoth	DE7C2C
+wolfman	Wolfman	A6C440
+wolfwoman	Wolfwoman	3A9E50
+arcane_scarab	Arcane Scarab	BCA0EC
+cockathrice	Cockathrice	B4623C
+corrupted_scorpion	Corrupted Scorpion	9CE0EA
+soldier_scarab	Soldier Scarab	4A72C4
+spitting_scarab	Spitting Scarab	9CE0EA
+twisted_banshee	Twisted Banshee	2A9C90
+elf_archer	Elf Archer	8A48C8
+hammerhead_shark	Hammerhead shark	EFE8D8
+iorwerth_archer	Iorwerth Archer	8A48C8
+revenant_hellhound	Revenant hellhound	E8B428
+sea_snake_young	Sea Snake Young	DE7C2C
+snakeling	Snakeling	BE3C96
+tok_xil	Tok-Xil	B4623C
+tormented_warrior	Tormented Warrior	4A72C4
+captain_cotus	Captain Cotus	EFE8D8
+kraka	Kraka	BE3C96
+pee_hat	Pee Hat	F088AE
+animated_mithril_armour	Animated Mithril Armour	E8B428
+ranalph_devere	Ranalph Devere	B4623C
+scarabs	Scarabs	2A9C90
+stingray	Stingray	A6C440
+dust_devil	Dust devil	4A72C4
+juvenile_custodian_stalker	Juvenile custodian stalker	3A9E50
+pygmy_kraken	Pygmy kraken	BCA0EC
+scarab_mage	Scarab Mage	A6C440
+scion	Scion	2A9C90
+dark_ankou	Dark Ankou	A6C440
+elite_khazard_guard	Elite Khazard Guard	8A48C8
+gryphon	Gryphon	4A72C4
+mouse	Mouse	EFE8D8
+aberrant_spectre	Aberrant spectre	BE3C96
+araxyte	Araxyte	DE7C2C
+elite_dark_mage	Elite Dark Mage	BE3C96
+elite_dark_ranger	Elite Dark Ranger	BE3C96
+elite_dark_warrior	Elite Dark Warrior	BCA0EC
+ice_wolf	Ice wolf	C42A36
+warped_terrorbird	Warped Terrorbird	F088AE
+armadylean_guard	Armadylean guard	BCA0EC
+corrupted_wolf	Corrupted Wolf	9CE0EA
+flaming_pyrelord	Flaming pyrelord	9CE0EA
+wyrm	Wyrm	3A9E50
+ahrim_the_blighted	Ahrim the Blighted	A6C440
+ancient_wizard	Ancient Wizard	3A9E50
+karil_the_tainted	Karil the Tainted	9CE0EA
+monkey_zombie	Monkey Zombie	8A48C8
+nail_beast	Nail beast	8A48C8
+revenant_demon	Revenant demon	38323F
+scarab_swarm	Scarab Swarm	EFE8D8
+sulphur_nagua	Sulphur Nagua	4A72C4
+wallasalki	Wallasalki	DE7C2C
+tentacle	Tentacle	F088AE
+asyn_shade	Asyn Shade	E8B428
+blue_dagannoth	Blue dagannoth	E8B428
+ice_troll_grunt	Ice troll grunt	DE7C2C
+irvig_senay	Irvig Senay	B4623C
+terror_dog	Terror dog	BE3C96
+brawler	Brawler	38323F
+knight_of_saradomin	Knight of Saradomin	38323F
+earth_warrior_champion	Earth Warrior Champion	2A9C90
+frenzied_ice_troll_grunt	Frenzied ice troll grunt	C42A36
+fremennik_warband_berserker	Fremennik warband berserker	BCA0EC
+frogeel	Frogeel	F088AE
+tzhaar_mej	TzHaar-Mej	9CE0EA
+fremennik_warband_archer	Fremennik warband archer	8A48C8
+fremennik_warband_seer	Fremennik warband seer	C42A36
+frost_nagua	Frost Nagua	E8B428
+stick	Stick	BE3C96
+armoured_zombie	Armoured zombie	BE3C96
+revenant_ork	Revenant ork	E8B428
+undead_druid	Undead Druid	3A9E50
+kurask	Kurask	38323F
+obor	Obor	BCA0EC
+san_tojalon	San Tojalon	8A48C8
+sanguidae	Sanguidae	E8B428
+jogre_champion	Jogre Champion	4A72C4
+king_sand_crab	King Sand Crab	8A48C8
+nylocas_athanatos	Nylocas Athanatos	3A9E50
+ork	Ork	F088AE
+akkha_s_shadow	Akkha's Shadow	B4623C
+double_agent	Double agent	A6C440
+elf_warrior	Elf Warrior	4A72C4
+iorwerth_warrior	Iorwerth Warrior	8A48C8
+saradomin_wizard	Saradomin wizard	E8B428
+yt_hurkot	Yt-HurKot	E8B428
+ancient_zygomite	Ancient Zygomite	38323F
+experiment_no_2	Experiment No.2	4A72C4
+giant_snail	Giant snail	BCA0EC
+swamp_snake	Swamp snake	38323F
+albatross	Albatross	C42A36
+sir_bedivere	Sir Bedivere	8A48C8
+tyras_guard	Tyras guard	B4623C
+blue_dragon	Blue dragon	DE7C2C
+ice_queen	Ice Queen	E8B428
+narwhal	Narwhal	B4623C
+suqah	Suqah	F088AE
+chilled_jelly	Chilled jelly	E8B428
+enormous_tentacle	Enormous Tentacle	4A72C4
+sir_pelleas	Sir Pelleas	8A48C8
+warped_jelly	Warped Jelly	F088AE
+animated_adamant_armour	Animated Adamant Armour	F088AE
+ogre_shaman	Ogre shaman	F088AE
+saradomin_priest	Saradomin priest	DE7C2C
+troll_general	Troll general	BCA0EC
+acidic_araxyte	Acidic Araxyte	C42A36
+mirrorback_araxyte	Mirrorback Araxyte	C42A36
+ruptura_araxyte	Ruptura Araxyte	9CE0EA
+dharok_the_wretched	Dharok the Wretched	A6C440
+guthan_the_infested	Guthan the Infested	A6C440
+nechryael	Nechryael	A6C440
+nylocas_matomenos	Nylocas Matomenos	9CE0EA
+sir_tristram	Sir Tristram	8A48C8
+skeleton_hellhound	Skeleton Hellhound	9CE0EA
+torag_the_corrupted	Torag the Corrupted	A6C440
+verac_the_defiled	Verac the Defiled	EFE8D8
+waterfiend	Waterfiend	DE7C2C
+lava_strykewyrm	Lava Strykewyrm	2A9C90
+ancient_feral_vyre	Ancient feral vyre	B4623C
+emissary_ascended	Emissary Ascended	8A48C8
+mature_custodian_stalker	Mature custodian stalker	EFE8D8
+sir_palomedes	Sir Palomedes	8A48C8
+impaler_deer	Impaler deer	E8B428
+fiyr_shade	Fiyr Shade	3A9E50
+revenant_dark_beast	Revenant dark beast	E8B428
+sir_lucan	Sir Lucan	8A48C8
+ice_troll	Ice troll	E8B428
+spiritual_mage	Spiritual Mage	9CE0EA
+warped_tortoise	Warped Tortoise	38323F
+sir_gawain	Sir Gawain	8A48C8
+spiritual_ranger	Spiritual Ranger	2A9C90
+mutated_bloodveld	Mutated Bloodveld	EFE8D8
+abyssal_demon	Abyssal demon	9CE0EA
+sir_kay	Sir Kay	8A48C8
+stone_guardian	Stone Guardian	C42A36
+bandosian_guard	Bandosian guard	BE3C96
+spiritual_warrior	Spiritual Warrior	2A9C90
+tiger_shark	Tiger shark	A6C440
+revenant_knight	Revenant knight	E8B428
+cave_kraken	Cave kraken	4A72C4
+rock_lobster	Rock lobster	F088AE
+sir_lancelot	Sir Lancelot	8A48C8
+bryophyta	Bryophyta	4A72C4
+earthen_nagua	Earthen Nagua	38323F
+spined_kraken	Spined kraken	A6C440
+elder_chaos_druid	Elder Chaos druid	2A9C90
+skeleton_heavy	Skeleton heavy	BCA0EC
+skeleton_thug	Skeleton thug	38323F
+bronze_dragon	Bronze dragon	F088AE
+confused_barbarian	Confused barbarian	9CE0EA
+lost_barbarian	Lost barbarian	9CE0EA
+maniacal_monkey_archer	Maniacal Monkey Archer	A6C440
+skeleton_brute	Skeleton brute	BE3C96
+skeleton_warlord	Skeleton warlord	BCA0EC
+tar_monster	Tar Monster	B4623C
+manta_ray	Manta ray	E8B428
+tzhaar_xil	TzHaar-Xil	3A9E50
+infernal_pyrelord	Infernal pyrelord	4A72C4
+monstrous_basilisk	Monstrous basilisk	2A9C90
+revenant_dragon	Revenant dragon	E8B428
+undead_binder	Undead binder	DE7C2C
+giant_rock_crab	Giant Rock Crab	B4623C
+animated_rune_armour	Animated Rune Armour	A6C440
+elite_black_knight	Elite Black Knight	E8B428
+strangled	Strangled	8A48C8
+greater_skeleton_hellhound	Greater Skeleton Hellhound	4A72C4
+growler	Growler	F088AE
+spitting_wyvern	Spitting Wyvern	B4623C
+brassican_mage	Brassican Mage	8A48C8
+head	Head	8A48C8
+maniacal_monkey	Maniacal monkey	BCA0EC
+shade	Shade	3A9E50
+skeletal_wyvern	Skeletal Wyvern	E8B428
+urium_shade	Urium Shade	4A72C4
+kalphite_guardian	Kalphite Guardian	BE3C96
+leon_d_cour	Leon d'Cour	DE7C2C
+sergeant_strongstack	Sergeant Strongstack	38323F
+tortured_gorilla	Tortured gorilla	B4623C
+dire_bat	Dire bat	DE7C2C
+elder_custodian_stalker	Elder custodian stalker	3A9E50
+sergeant_grimspike	Sergeant Grimspike	BCA0EC
+sergeant_steelwill	Sergeant Steelwill	BCA0EC
+zakl_n_gritch	Zakl'n Gritch	2A9C90
+wingman_skree	Wingman Skree	8A48C8
+screaming_twisted_banshee	Screaming twisted banshee	E8B428
+aquanite	Aquanite	E8B428
+gorak	Gorak	A6C440
+tstanon_karlak	Tstanon Karlak	2A9C90
+bree	Bree	BCA0EC
+skeleton_hero	Skeleton hero	EFE8D8
+reef_snake	Reef snake	E8B428
+taloned_wyvern	Taloned Wyvern	B4623C
+flockleader_geerin	Flockleader Geerin	4A72C4
+oipuis	Oipuis	A6C440
+ouhai	Ouhai	A6C440
+padulah	Padulah	A6C440
+starlight	Starlight	38323F
+uodai	Uodai	A6C440
+uyoro	Uyoro	A6C440
+lizardman_shaman	Lizardman shaman	8A48C8
+balfrug_kreeyath	Balfrug Kreeyath	A6C440
+vyrewatch_sentinel	Vyrewatch Sentinel	A6C440
+long_tailed_wyvern	Long-tailed Wyvern	DE7C2C
+red_dragon	Red dragon	EFE8D8
+evil_chicken	Evil Chicken	38323F
+flight_kilisa	Flight Kilisa	8A48C8
+gemstone_crab	Gemstone Crab	BCA0EC
+smoke_devil	Smoke devil	E8B428
+blood_reaver	Blood Reaver	EFE8D8
+serpent_shaman	Serpent shaman	9CE0EA
+lesser_demon_champion	Lesser Demon Champion	2A9C90
+malevolent_mage	Malevolent Mage	DE7C2C
+jal_ak	Jal-Ak	A6C440
+runite_golem	Runite Golem	B4623C
+angry_barbarian_spirit	Angry barbarian spirit	B4623C
+berserk_barbarian_spirit	Berserk barbarian spirit	BCA0EC
+enraged_barbarian_spirit	Enraged barbarian spirit	8A48C8
+ferocious_barbarian_spirit	Ferocious barbarian spirit	BE3C96
+strangled_boar	Strangled Boar	E8B428
+monkey_guard	Monkey Guard	A6C440
+judge_of_yama	Judge of Yama	EFE8D8
+deviant_spectre	Deviant spectre	BCA0EC
+crystalline_bear	Crystalline Bear	C42A36
+crystalline_dark_beast	Crystalline Dark Beast	DE7C2C
+crystalline_dragon	Crystalline Dragon	DE7C2C
+great_white_shark	Great white shark	DE7C2C
+black_demon	Black demon	3A9E50
+mutated_terrorbird	Mutated Terrorbird	DE7C2C
+armoured_kraken	Armoured kraken	C42A36
+yt_mejkot	Yt-MejKot	3A9E50
+dark_beast	Dark beast	2A9C90
+strangled_lynx	Strangled Lynx	BCA0EC
+the_mimic	The Mimic	4A72C4
+iron_dragon	Iron dragon	DE7C2C
+drake	Drake	8A48C8
+hydra	Hydra	C42A36
+venator	Venator	B4623C
+strangled_bear	Strangled Bear	F088AE
+greater_nechryael	Greater Nechryael	A6C440
+scurrius	Scurrius	BCA0EC
+chaos_fanatic	Chaos Fanatic	B4623C
+frost_dragon	Frost dragon	DE7C2C
+insatiable_bloodveld	Insatiable Bloodveld	A6C440
+basilisk_knight	Basilisk Knight	8A48C8
+crazy_archaeologist	Crazy archaeologist	38323F
+orca	Orca	C42A36
+cave_abomination	Cave abomination	3A9E50
+vitreous_jelly	Vitreous Jelly	F088AE
+dire_gryphon	Dire gryphon	BCA0EC
+penance_queen	Penance Queen	F088AE
+ancient_wyvern	Ancient Wyvern	B4623C
+veiled_kraken	Veiled kraken	C42A36
+vampyre_kraken	Vampyre kraken	3A9E50
+chaotic_death_spawn	Chaotic death spawn	2A9C90
+scorpia	Scorpia	3A9E50
+amoxliatl	Amoxliatl	DE7C2C
+brutal_green_dragon	Brutal green dragon	F088AE
+dawn	Dawn	F088AE
+giant_mole	Giant Mole	3A9E50
+jaguar_warrior	Jaguar warrior	BCA0EC
+derwen	Derwen	C42A36
+porazdir	Porazdir	3A9E50
+shellbane_gryphon	Shellbane gryphon	4A72C4
+ancient_custodian	Ancient Custodian	EFE8D8
+shockwave_colossus	Shockwave Colossus	A6C440
+jal_imkot	Jal-ImKot	3A9E50
+vitreous_chilled_jelly	Vitreous Chilled Jelly	DE7C2C
+vitreous_warped_jelly	Vitreous Warped Jelly	3A9E50
+spiked_turoth	Spiked Turoth	EFE8D8
+blood_starved_venator	Blood-starved venator	A6C440
+steel_dragon	Steel dragon	C42A36
+mutated_tortoise	Mutated Tortoise	BCA0EC
+dusk	Dusk	B4623C
+magma_strykewyrm	Magma strykewyrm	3A9E50
+jal_mejjak	Jal-MejJak	38323F
+lava_dragon	Lava dragon	9CE0EA
+abhorrent_spectre	Abhorrent spectre	8A48C8
+corrupted_bear	Corrupted Bear	A6C440
+corrupted_dark_beast	Corrupted Dark Beast	2A9C90
+corrupted_dragon	Corrupted Dragon	2A9C90
+shadow_wyrm	Shadow Wyrm	B4623C
+calvar_ion	Calvar'ion	3A9E50
+choke_devil	Choke devil	E8B428
+mad_angel	Mad Angel	F088AE
+brutal_blue_dragon	Brutal blue dragon	A6C440
+demonic_gorilla	Demonic gorilla	B4623C
+deranged_archaeologist	Deranged archaeologist	9CE0EA
+king_black_dragon	King Black Dragon	EFE8D8
+insatiable_mutated_bloodveld	Insatiable mutated Bloodveld	B4623C
+javelin_colossus	Javelin Colossus	38323F
+nuclear_smoke_devil	Nuclear smoke devil	F088AE
+dreadborn_araxyte	Dreadborn Araxyte	9CE0EA
+cruor	Cruor	3A9E50
+fumus	Fumus	E8B428
+glacies	Glacies	B4623C
+umbra	Umbra	B4623C
+brutal_red_dragon	Brutal red dragon	2A9C90
+king_kurask	King kurask	BCA0EC
+nechryarch	Nechryarch	EFE8D8
+thermonuclear_smoke_devil	Thermonuclear smoke devil	BCA0EC
+spindel	Spindel	EFE8D8
+dagannoth_prime	Dagannoth Prime	DE7C2C
+dagannoth_rex	Dagannoth Rex	BE3C96
+dagannoth_supreme	Dagannoth Supreme	B4623C
+mithril_dragon	Mithril dragon	A6C440
+elder_aquanite	Elder aquanite	A6C440
+colossal_hydra	Colossal Hydra	B4623C
+brutal_black_dragon	Brutal black dragon	BE3C96
+cerberus	Cerberus	EFE8D8
+sarachnis	Sarachnis	2A9C90
+artio	Artio	B4623C
+manticore	Manticore	9CE0EA
+skotizo	Skotizo	3A9E50
+blood_moon	Blood Moon	EFE8D8
+blue_moon	Blue Moon	B4623C
+eclipse_moon	Eclipse Moon	38323F
+kalphite_queen	Kalphite Queen	BCA0EC
+repugnant_spectre	Repugnant spectre	EFE8D8
+zalcano	Zalcano	B4623C
+akkha	Akkha	38323F
+adamant_dragon	Adamant dragon	B4623C
+kephri	Kephri	EFE8D8
+greater_abyssal_demon	Greater abyssal demon	3A9E50
+vampyre_snail	Vampyre Snail	EFE8D8
+justiciar_zachariah	Justiciar Zachariah	A6C440
+marble_gargoyle	Marble gargoyle	DE7C2C
+abyssal_sire	Abyssal Sire	EFE8D8
+branda_the_fire_queen	Branda the Fire Queen	F088AE
+eldric_the_ice_king	Eldric the Ice King	C42A36
+basilisk_sentinel	Basilisk Sentinel	C42A36
+ba_ba	Ba-Ba	2A9C90
+ket_zek	Ket-Zek	3A9E50
+jal_xil	Jal-Xil	9CE0EA
+zebak	Zebak	8A48C8
+night_beast	Night beast	8A48C8
+guardian_drake	Guardian Drake	A6C440
+revenant_maledictus	Revenant maledictus	DE7C2C
+nylocas_prinkipas	Nylocas Prinkipas	DE7C2C
+alchemical_hydra	Alchemical Hydra	F088AE
+dagon_hai_elder	Dagon'hai Elder	4A72C4
+dagon_hai_monk	Dagon'hai Monk	E8B428
+tormented_demon	Tormented Demon	EFE8D8
+vet_ion	Vet'ion	A6C440
+venenatis	Venenatis	EFE8D8
+callisto	Callisto	B4623C
+jal_zek	Jal-Zek	3A9E50
+avatar_of_creation	Avatar of Creation	BE3C96
+avatar_of_destruction	Avatar of Destruction	38323F
+elidinis_warden	Elidinis' Warden	9CE0EA
+kree_arra	Kree'arra	BE3C96
+commander_zilyana	Commander Zilyana	DE7C2C
+galvek	Galvek	EFE8D8
+general_graardor	General Graardor	C42A36
+the_smorks	The Smorks	38323F
+the_hueycoatl	The Hueycoatl	A6C440
+k_ril_tsutsaroth	K'ril Tsutsaroth	EFE8D8
+crystalline_hunllef	Crystalline Hunllef	C42A36
+maggot_king	Maggot King	3A9E50
+phantom_muspah	Phantom Muspah	B4623C
+doom_of_mokhaiotl	Doom of Mokhaiotl	EFE8D8
+duke_sucellus	Duke Sucellus	3A9E50
+vardorvis	Vardorvis	E8B428
+corporeal_beast	Corporeal Beast	EFE8D8
+the_whisperer	The Whisperer	B4623C
+the_leviathan	The Leviathan	F088AE
+nylocas_vasilias	Nylocas Vasilias	DE7C2C
+the_nightmare	The Nightmare	38323F
+pestilent_bloat	Pestilent Bloat	C42A36
+bork	Bork	BCA0EC
+dreadnoth_the_jellied	Dreadnoth the Jellied	9CE0EA
+araxxor	Araxxor	9CE0EA
+corrupted_hunllef	Corrupted Hunllef	9CE0EA
+jaltok_jad	JalTok-Jad	3A9E50
+xarth	Xarth	38323F
+the_maiden_of_sugadinti	The Maiden of Sugadinti	9CE0EA
+xarpus	Xarpus	2A9C90
+archive_guardian	Archive Guardian	BCA0EC
+ezekiel	Ezekiel	8A48C8
+sotetseg	Sotetseg	3A9E50
+nex	Nex	9CE0EA
+phosani_s_nightmare	Phosani's Nightmare	DE7C2C
+moia	Moia	DE7C2C
+demonic_brutus	Demonic Brutus	2A9C90
+yama	Yama	4A72C4
+tzkal_zuk	TzKal-Zuk	8A48C8
+sol_heredit	Sol Heredit	4A72C4

@@ -70,6 +70,21 @@ public final class MoveRegistry
 		reg(new Move("blood_bite", "Blood Bite", RuneType.BLOOD, MoveCategory.PHYSICAL, 50, 100, 25, 0, false, true, StatusCondition.NONE, 0, "Vampiric bite; contact move."));
 		reg(new Move("blood_burst", "Blood Burst", RuneType.BLOOD, MoveCategory.MAGIC, 75, 95, 15, 0, false, false, StatusCondition.NONE, 0, "Crimson wave of Blood magic."));
 		reg(new Move("blood_barrage", "Blood Barrage", RuneType.BLOOD, MoveCategory.MAGIC, 95, 90, 8, 0, false, false, StatusCondition.POISON, 20, "Ancient sanguinary torrent."));
+
+		for (String[] row : TsvResource.read("boss_moves.tsv"))
+		{
+			registerBossMove(row);
+		}
+	}
+
+	private static void registerBossMove(String[] row)
+	{
+		boolean physical = "P".equals(row[3]);
+		StatusCondition status = row[8].isEmpty() ? StatusCondition.NONE : StatusCondition.valueOf(row[8]);
+		reg(new Move(getBossMoveId(row[0]), row[1], RuneType.valueOf(row[2]),
+			physical ? MoveCategory.PHYSICAL : MoveCategory.MAGIC,
+			Integer.parseInt(row[4]), Integer.parseInt(row[5]), Integer.parseInt(row[6]),
+			row[7].contains("+") ? 1 : 0, row[7].contains("C"), physical, status, Integer.parseInt(row[9]), row[10]));
 	}
 
 	private static void reg(Move move)
@@ -79,6 +94,14 @@ public final class MoveRegistry
 
 	private MoveRegistry()
 	{
+	}
+
+	/**
+	 * The id of the move that only the given boss can learn.
+	 */
+	public static String getBossMoveId(String speciesId)
+	{
+		return "boss_" + speciesId;
 	}
 
 	public static Move get(String id)

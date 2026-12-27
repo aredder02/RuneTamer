@@ -15,17 +15,33 @@ import java.util.Random;
 
 public final class MonsterFactory
 {
+	private static final int MAX_IV = 15;
+	private static final int MIN_SPECIAL_IV = 10;
+	private static final int MAX_MOVES = 4;
 	private static final Random RNG = new Random();
 
 	private MonsterFactory()
 	{
 	}
 
+	/**
+	 * Rolls a wild encounter. The level is held to the wild maximum unless the monster turns out elite.
+	 */
 	public static MonsterInstance createWild(String speciesId, int level, boolean allowShiny, boolean allowElite, int shinyOdds, int eliteOdds)
 	{
 		boolean shiny = allowShiny && shinyOdds > 0 && RNG.nextInt(shinyOdds) == 0;
 		boolean elite = allowElite && eliteOdds > 0 && RNG.nextInt(eliteOdds) == 0;
-		return create(speciesId, level, shiny, elite);
+		int wildLevel = EncounterLevels.clampWild(level);
+		return create(speciesId, elite ? EncounterLevels.toEliteLevel(wildLevel) : wildLevel, shiny, elite);
+	}
+
+	/**
+	 * Raid bosses always appear at a fixed level and never as elites, so they stay catchable.
+	 */
+	public static MonsterInstance createRaidBoss(String speciesId, int shinyOdds)
+	{
+		boolean shiny = shinyOdds > 0 && RNG.nextInt(shinyOdds) == 0;
+		return create(speciesId, EncounterLevels.RAID_BOSS_LEVEL, shiny, false);
 	}
 
 	public static MonsterInstance create(String speciesId, int level, boolean shiny, boolean elite)
@@ -39,14 +55,9 @@ public final class MonsterFactory
 		int[] ivs = new int[6];
 		for (int i = 0; i < 6; i++)
 		{
-			ivs[i] = RNG.nextInt(16); // 0-15 Potential/IVs
-		}
-		if (elite)
-		{
-			for (int i = 0; i < 6; i++)
-			{
-				ivs[i] = Math.max(ivs[i], 10);
-			}
+			// Shinies roll evenly within the top range, elites are only raised to its minimum
+			int iv = shiny ? MIN_SPECIAL_IV + RNG.nextInt(MAX_IV - MIN_SPECIAL_IV + 1) : RNG.nextInt(MAX_IV + 1);
+			ivs[i] = elite ? Math.max(iv, MIN_SPECIAL_IV) : iv;
 		}
 
 		List<PassiveAbility> abilities = species.getPossibleAbilities();
@@ -73,7 +84,13 @@ public final class MonsterFactory
 		{
 			eligible.add("slash");
 		}
-		int start = Math.max(0, eligible.size() - 4);
+		int start = Math.max(0, eligible.size() - MAX_MOVES);
+		String bossMove = MoveRegistry.getBossMoveId(species.getId());
+		if (eligible.indexOf(bossMove) >= 0 && eligible.indexOf(bossMove) < start)
+		{
+			// Bosses never forget their unique move
+			eligible.set(start, bossMove);
+		}
 		List<MoveSlot> slots = new ArrayList<>();
 		for (int i = start; i < eligible.size(); i++)
 		{
