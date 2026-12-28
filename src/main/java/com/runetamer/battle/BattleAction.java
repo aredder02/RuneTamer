@@ -12,6 +12,7 @@ public class BattleAction
 	private final boolean charging;
 	private boolean hit;
 	private double effectiveness = 1.0;
+	private int hits = 1;
 
 	BattleAction(Move move, boolean byPlayer, boolean charging)
 	{
@@ -54,9 +55,18 @@ public class BattleAction
 		return effectiveness;
 	}
 
-	void setHit(double effectiveness)
+	/**
+	 * How many times the move struck its target.
+	 */
+	public int getHits()
+	{
+		return hits;
+	}
+
+	void setHit(double effectiveness, int hits)
 	{
 		this.hit = true;
 		this.effectiveness = effectiveness;
+		this.hits = hits;
 	}
 }

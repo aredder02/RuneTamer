@@ -7,7 +7,7 @@ import java.util.Map;
 import net.runelite.api.gameval.ItemID;
 
 /**
- * The OSRS items whose pictures belong to the things that battles drop.
+ * The OSRS items whose pictures belong to the items of RuneTamer.
  */
 public final class ItemIcons
 {
@@ -19,6 +19,9 @@ public final class ItemIcons
 		ICONS.put("gilded_shard", ItemID.PRIF_CRYSTAL_SHARD);
 		ICONS.put(ItemRegistry.UNLOCK_SCROLL, ItemID.RAIDS_PRAYERSCROLL);
 
+		ICONS.put("elite_relic", ItemID.HEMENSTER_FISHING_TROPHY);
+		ICONS.put("overload", ItemID.NZONE4DOSEOVERLOADPOTION);
+		ICONS.put("beer_of_wisdom", ItemID.WIZARDS_MIND_BOMB);
 		ICONS.put("sanfew_serum", ItemID.SANFEW_SALVE_4_DOSE);
 		ICONS.putAll(HeldItemRegistry.getIcons());
 	}
@@ -28,11 +31,16 @@ public final class ItemIcons
 	}
 
 	/**
-	 * The OSRS item id for a dropped item, or -1 if there is none.
+	 * The OSRS item id for an item, or -1 if there is none.
 	 */
 	public static int getItemId(String id)
 	{
 		ItemDefinition item = ItemRegistry.get(id);
-		return item != null && item.getTeachesMoveId() != null ? ItemID.CLUELESS_SCROLL : ICONS.getOrDefault(id, -1);
+		if (item != null && item.getTeachesMoveId() != null)
+		{
+			return ItemID.CLUELESS_SCROLL;
+		}
+		Integer icon = ICONS.get(id);
+		return icon != null ? icon : ItemRegistry.getOsrsItemForBagItem(id);
 	}
 }

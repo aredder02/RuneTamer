@@ -293,7 +293,7 @@ class RunsPage
 	{
 		if (gameState.isInBattle())
 		{
-			JOptionPane.showMessageDialog(content, "Finish your battle first.", "RuneTamer", JOptionPane.INFORMATION_MESSAGE);
+			JOptionPane.showMessageDialog(WindowOwner.near(content), "Finish your battle first.", "RuneTamer", JOptionPane.INFORMATION_MESSAGE);
 			return true;
 		}
 		return false;
@@ -305,7 +305,7 @@ class RunsPage
 		{
 			return;
 		}
-		Object name = JOptionPane.showInputDialog(content, "This starts a new save, and your current one stays in the list.\nName of the new save:",
+		Object name = JOptionPane.showInputDialog(WindowOwner.near(content), "This starts a new save, and your current one stays in the list.\nName of the new save:",
 			"New Save", JOptionPane.PLAIN_MESSAGE, null, null, suggestedName);
 		if (name != null)
 		{
@@ -339,7 +339,7 @@ class RunsPage
 
 	private void rename(SaveSlot slot)
 	{
-		Object name = JOptionPane.showInputDialog(content, "New name:", "Rename", JOptionPane.PLAIN_MESSAGE, null, null, slot.getName());
+		Object name = JOptionPane.showInputDialog(WindowOwner.near(content), "New name:", "Rename", JOptionPane.PLAIN_MESSAGE, null, null, slot.getName());
 		if (name != null)
 		{
 			gameState.renameSlot(slot, (String) name);
@@ -348,6 +348,6 @@ class RunsPage
 
 	private boolean confirm(String question, String title)
 	{
-		return JOptionPane.showConfirmDialog(content, question, title, JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE) == JOptionPane.YES_OPTION;
+		return JOptionPane.showConfirmDialog(WindowOwner.near(content), question, title, JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE) == JOptionPane.YES_OPTION;
 	}
 }

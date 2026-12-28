@@ -135,6 +135,6 @@ class LocationsDialog extends JDialog
 		root.add(scroll, BorderLayout.CENTER);
 		setContentPane(root);
 		setSize(620, 480);
-		setLocationRelativeTo(parent);
+		setLocationRelativeTo(WindowOwner.near(parent));
 	}
 }

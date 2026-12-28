@@ -77,7 +77,7 @@ class SpeciesDialog extends JDialog
 		root.add(scroll, BorderLayout.CENTER);
 		setContentPane(root);
 		pack();
-		setLocationRelativeTo(parent);
+		setLocationRelativeTo(WindowOwner.near(parent));
 	}
 
 	private static JTable createMoveTable(MonsterSpecies species)

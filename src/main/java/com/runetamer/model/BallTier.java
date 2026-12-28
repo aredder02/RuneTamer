@@ -87,6 +87,25 @@ public enum BallTier
 		return craftingHint;
 	}
 
+	/**
+	 * How to get this orb, for the bag.
+	 */
+	public String getSourceText()
+	{
+		switch (this)
+		{
+			case SLAYER:
+				return "Dropped by superior Slayer monsters. Slayer masters also trade it for points.";
+			case GILDED:
+				return "A very rare reward for Treasure Trails. Harder clues have better odds.";
+			case THIRD_AGE:
+				return "A very rare drop from bosses, most often from the strongest ones.";
+			default:
+				return "Get " + craftingHint + " in OSRS for one, or buy it in a shop for " + shopPrice + " gp"
+					+ (requiredBadges == 0 ? "." : " with " + requiredBadges + (requiredBadges == 1 ? " crest." : " crests."));
+		}
+	}
+
 	public int getShopPrice()
 	{
 		return shopPrice;

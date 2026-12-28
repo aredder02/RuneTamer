@@ -12,6 +12,7 @@ import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.BooleanSupplier;
@@ -35,6 +36,7 @@ import lombok.RequiredArgsConstructor;
 class UnlockScrollDialog extends JDialog
 {
 	private static final int MIN_QUERY_LENGTH = 3;
+	private static final int MAX_OSRS_RESULTS = 60;
 
 	@RequiredArgsConstructor
 	private static final class Choice
@@ -52,7 +54,7 @@ class UnlockScrollDialog extends JDialog
 	}
 
 	private final GameStateManager gameState;
-	private final OsrsItemSearch itemSearch;
+	private List<OsrsItemSearch.OsrsItem> osrsItems = Collections.emptyList();
 	private final JTextField searchField = new JTextField();
 	private final DefaultListModel<Choice> model = new DefaultListModel<>();
 	private final JList<Choice> list = new JList<>(model);
@@ -62,7 +64,6 @@ class UnlockScrollDialog extends JDialog
 	{
 		super(WindowOwner.of(parent), "Unlock Scroll");
 		this.gameState = gameState;
-		this.itemSearch = itemSearch;
 		setDefaultCloseOperation(DISPOSE_ON_CLOSE);
 
 		searchField.getDocument().addDocumentListener(new DocumentListener()
@@ -86,6 +87,8 @@ class UnlockScrollDialog extends JDialog
 		});
 		list.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
 		list.setBackground(new Color(38, 38, 40));
+		list.setFont(ShopWindow.smoothFont(15f, Font.PLAIN));
+		searchField.setFont(ShopWindow.smoothFont(15f, Font.PLAIN));
 		list.addListSelectionListener(e -> unlockButton.setEnabled(list.getSelectedValue() != null));
 		unlockButton.setEnabled(false);
 		unlockButton.setFocusable(false);
@@ -93,12 +96,12 @@ class UnlockScrollDialog extends JDialog
 
 		JPanel top = new JPanel(new BorderLayout(0, 6));
 		top.setBackground(ShopWindow.BG_DARK);
-		top.add(ShopWindow.lbl("<html><body style='width:270px'>Pick <b>any one item</b> to unlock. You also receive one of it if it is a RuneTamer item. "
-			+ "Type at least " + MIN_QUERY_LENGTH + " letters to find real OSRS items as well.</body></html>", ShopWindow.TEXT_LIGHT, 13f, Font.PLAIN), BorderLayout.NORTH);
+		top.add(ShopWindow.smoothLbl("<html><body style='width:330px'>Pick <b>any one item</b> to unlock. You also receive one of it if it is a RuneTamer item. "
+			+ "Type at least " + MIN_QUERY_LENGTH + " letters to find real OSRS items as well.</body></html>", ShopWindow.TEXT_LIGHT, 14f, Font.PLAIN), BorderLayout.NORTH);
 		top.add(searchField, BorderLayout.SOUTH);
 
 		JScrollPane scroll = new JScrollPane(list, JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED, JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
-		scroll.setPreferredSize(new Dimension(380, 330));
+		scroll.setPreferredSize(new Dimension(470, 380));
 		JPanel root = new JPanel(new BorderLayout(0, 8));
 		root.setBackground(ShopWindow.BG_DARK);
 		root.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
@@ -108,7 +111,12 @@ class UnlockScrollDialog extends JDialog
 		setContentPane(root);
 		search();
 		pack();
-		setLocationRelativeTo(parent);
+		setLocationRelativeTo(WindowOwner.near(parent));
+		itemSearch.listTradeables(items ->
+		{
+			osrsItems = items;
+			search();
+		});
 	}
 
 	private void search()
@@ -118,14 +126,11 @@ class UnlockScrollDialog extends JDialog
 		findOwnItems(query).forEach(model::addElement);
 		if (query.length() >= MIN_QUERY_LENGTH)
 		{
-			itemSearch.search(query, true, results ->
-			{
-				// The player may have typed on by now
-				if (query.equals(searchField.getText().trim().toLowerCase(Locale.ROOT)))
-				{
-					results.forEach(result -> model.addElement(new Choice(result.getName(), "OSRS item", () -> gameState.useUnlockScroll(result.getItemId()))));
-				}
-			});
+			osrsItems.stream()
+				.filter(item -> item.getName().toLowerCase(Locale.ROOT).contains(query))
+				.filter(item -> !ItemLocks.isOsrsItemUnlocked(gameState.getSave(), item.getItemId(), item.getValue()))
+				.limit(MAX_OSRS_RESULTS)
+				.forEach(item -> model.addElement(new Choice(item.getName(), "OSRS item", () -> gameState.useUnlockScroll(item.getItemId()))));
 		}
 	}
 

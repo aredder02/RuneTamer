@@ -8,6 +8,7 @@ import com.runetamer.model.ChallengeRule;
 import com.runetamer.model.MonsterInstance;
 import com.runetamer.model.MonsterSpecies;
 import com.runetamer.model.PlayerSave;
+import com.runetamer.model.TrainerData;
 import com.runetamer.service.SpriteService;
 import java.awt.BasicStroke;
 import java.awt.Color;
@@ -16,6 +17,7 @@ import java.awt.FontMetrics;
 import java.awt.GradientPaint;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
+import java.awt.Shape;
 import java.awt.geom.Path2D;
 import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
@@ -23,6 +25,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.FormatStyle;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import javax.swing.Icon;
 
@@ -188,12 +191,43 @@ class RunCardPainter
 			{"Monsters caught", String.valueOf(save.getTotalCaptures())},
 			{"OSRS kills", String.valueOf(save.getTotalKills())}
 		};
+		List<TrainerData> champions = GymRegistry.getByKind(TrainerData.Kind.ELITE_FOUR);
+		text(g, "Champions", Font.BOLD, 17f, GOLD, STATS_X, 326, 200);
+		rightText(g, champions.stream().filter(save::hasBeaten).count() + " / " + champions.size(), Font.BOLD, 17f, LIGHT, 326);
+		List<TrainerData> revealed = GymRegistry.getRevealed(TrainerData.Kind.ELITE_FOUR, save);
+		int width = STATS_WIDTH / champions.size();
+		for (int i = 0; i < champions.size(); i++)
+		{
+			boolean beaten = save.hasBeaten(champions.get(i));
+			double x = STATS_X + width * (i + 0.5);
+			paintCrown(g, x, 346, beaten);
+			String[] words = champions.get(i).getName().split(" ");
+			String label = revealed.contains(champions.get(i)) ? words[0].equals("Archmage") ? words[1] : words[0] : "???";
+			g.setFont(font.deriveFont(beaten ? Font.BOLD : Font.PLAIN, 13f));
+			g.setColor(beaten ? LIGHT : MUTED);
+			g.drawString(label, (float) x - g.getFontMetrics().stringWidth(label) / 2f, 376);
+		}
+
 		for (int i = 0; i < stats.length; i++)
 		{
-			int y = 332 + i * 25;
+			int y = 404 + i * 23;
 			text(g, stats[i][0], Font.PLAIN, 17f, MUTED, STATS_X, y, 200);
 			rightText(g, stats[i][1], Font.BOLD, 17f, "Deaths".equals(stats[i][0]) && !save.getFallen().isEmpty() ? RED : LIGHT, y);
 		}
+	}
+
+	private static void paintCrown(Graphics2D g, double x, double y, boolean earned)
+	{
+		Path2D crown = new Path2D.Double();
+		crown.moveTo(x - 14, y + 11);
+		crown.lineTo(x - 17, y - 8);
+		crown.lineTo(x - 7, y);
+		crown.lineTo(x, y - 12);
+		crown.lineTo(x + 7, y);
+		crown.lineTo(x + 17, y - 8);
+		crown.lineTo(x + 14, y + 11);
+		crown.closePath();
+		paintMedal(g, crown, x, y, earned);
 	}
 
 	private static void paintCrest(Graphics2D g, double x, double y, boolean earned)
@@ -205,14 +239,19 @@ class RunCardPainter
 		shield.quadTo(x + 9, y + 9, x, y + 14);
 		shield.quadTo(x - 9, y + 9, x - 11, y);
 		shield.closePath();
+		paintMedal(g, shield, x, y, earned);
+	}
+
+	private static void paintMedal(Graphics2D g, Shape shape, double x, double y, boolean earned)
+	{
 		g.setStroke(new BasicStroke(2f));
 		if (earned)
 		{
 			g.setPaint(new GradientPaint((float) x - 11, (float) y - 12, new Color(255, 230, 140), (float) x + 11, (float) y + 14, new Color(190, 125, 25)));
-			g.fill(shield);
+			g.fill(shape);
 		}
 		g.setColor(earned ? new Color(110, 70, 15) : new Color(255, 255, 255, 50));
-		g.draw(shield);
+		g.draw(shape);
 	}
 
 	private void paintStamp(Graphics2D graphics)

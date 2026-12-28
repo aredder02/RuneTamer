@@ -8,7 +8,6 @@ import com.runetamer.data.MoveRegistry;
 import com.runetamer.data.SpeciesRegistry;
 import com.runetamer.model.Evolution;
 import com.runetamer.model.EvolutionEvent;
-import com.runetamer.model.GameSound;
 import com.runetamer.model.ItemDefinition;
 import com.runetamer.model.MonsterInstance;
 import com.runetamer.model.MonsterSpecies;
@@ -31,7 +30,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
-import java.util.function.Consumer;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
@@ -54,19 +52,19 @@ public class MonsterInspectDialog extends JDialog
 	private static final Color TEXT_MUTED = new Color(180, 180, 180);
 
 	private final RuneTamerConfig config;
-	private final Consumer<GameSound> soundPlayer;
+	private final GameAudio audio;
 
 	public MonsterInspectDialog(
 		Component parent,
 		GameStateManager gameState,
 		SpriteService spriteService,
 		RuneTamerConfig config,
-		Consumer<GameSound> soundPlayer,
+		GameAudio audio,
 		int partyIndex)
 	{
 		super(WindowOwner.of(parent));
 		this.config = config;
-		this.soundPlayer = soundPlayer;
+		this.audio = audio;
 		setModal(false);
 		setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
 
@@ -85,7 +83,7 @@ public class MonsterInspectDialog extends JDialog
 
 		setTitle("Inspect — " + mon.getDisplayName(sp));
 		setSize(410, 560);
-		setLocationRelativeTo(parent);
+		setLocationRelativeTo(WindowOwner.near(parent));
 
 		JPanel root = new JPanel(new BorderLayout(8, 8));
 		root.setBackground(BG_DARK);
@@ -394,7 +392,7 @@ public class MonsterInspectDialog extends JDialog
 			return;
 		}
 		dispose();
-		EvolutionDialog.play(getParent(), spriteService, soundPlayer, config.evolutionAnimations(), Collections.singletonList(evolution));
+		EvolutionDialog.play(getParent(), spriteService, audio, config.evolutionAnimations(), Collections.singletonList(evolution));
 	}
 
 	private void changeMove(GameStateManager gameState, MonsterInstance mon)

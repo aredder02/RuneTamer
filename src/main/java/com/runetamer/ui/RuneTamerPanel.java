@@ -14,7 +14,6 @@ import com.runetamer.data.SpeciesRegistry;
 import com.runetamer.model.BallTier;
 import com.runetamer.model.ChallengeRule;
 import com.runetamer.model.EvolutionEvent;
-import com.runetamer.model.GameSound;
 import com.runetamer.model.ItemDefinition;
 import com.runetamer.model.MonsterInstance;
 import com.runetamer.model.MonsterSpecies;
@@ -53,6 +52,7 @@ import java.util.stream.Collectors;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
+import javax.swing.Icon;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
@@ -82,9 +82,11 @@ public class RuneTamerPanel extends PluginPanel
 	private static final Color TEXT_MUTED = new Color(180, 180, 180);
 	private static final Color XP_BLUE = new Color(75, 155, 235);
 	private static final Color LOCK_COLOR = new Color(225, 135, 70);
+	private static final Color BUTTON_DANGER = new Color(135, 45, 45);
 	private static final int TEXT_WIDTH = 145;
 	/** The width of text next to the picture of a monster. */
 	private static final int ICON_TEXT_WIDTH = 110;
+	private static final int LEADER_PICTURE_SIZE = 52;
 	private static final int DEX_PAGE_SIZE = 40;
 	private static final Color NEEDED_DONE = new Color(90, 205, 105);
 	private static final Color NEEDED_MISSING = new Color(225, 150, 70);
@@ -147,6 +149,7 @@ public class RuneTamerPanel extends PluginPanel
 	{
 		RECENT("Recently gotten"),
 		LEVEL("Level"),
+		COUNT("Count"),
 		BOSSES("Bosses first");
 
 		private final String label;
@@ -207,13 +210,14 @@ public class RuneTamerPanel extends PluginPanel
 	private final Consumer<BattleEngine> battleOpener;
 	private final SpriteService spriteService;
 	private final RuneTamerConfig config;
-	private final Consumer<GameSound> soundPlayer;
+	private final GameAudio audio;
 
 	private final JLabel coinLabel = new JLabel();
 	private final JTabbedPane tabs = new JTabbedPane();
 	private final JPanel partyPanel = createScrollContent();
 	private final JTabbedPane battleTabs = new JTabbedPane();
 	private final JComboBox<EncounterSort> encounterSortBox = new JComboBox<>(EncounterSort.values());
+	private final IconTextField wildSearch = new IconTextField();
 	private final JPanel wildPanel = createScrollContent();
 	private final JPanel arenaPanel = createScrollContent();
 	private final JPanel slayerPanel = createScrollContent();
@@ -240,6 +244,7 @@ public class RuneTamerPanel extends PluginPanel
 	private GuideTopic openTopic;
 	private volatile StorageWindow storageWindow;
 	private OsrsItemSearch itemSearch;
+	private ItemPictures pictures = new ItemPictures(null);
 	private ItemUnlocksDialog unlocksDialog;
 	/** Shiny-caught species the player switched back to the normal sprite. */
 	private final Set<String> dexNormalSprites = new HashSet<>();
@@ -251,14 +256,14 @@ public class RuneTamerPanel extends PluginPanel
 		Consumer<BattleEngine> battleOpener,
 		SpriteService spriteService,
 		RuneTamerConfig config,
-		Consumer<GameSound> soundPlayer)
+		GameAudio audio)
 	{
 		super(false);
 		this.gameState = gameState;
 		this.battleOpener = battleOpener;
 		this.spriteService = spriteService;
 		this.config = config;
-		this.soundPlayer = soundPlayer;
+		this.audio = audio;
 		this.runsPage = new RunsPage(runsPanel, gameState, spriteService, this::openItemUnlocks);
 
 		setLayout(new BorderLayout(0, 6));
@@ -314,6 +319,7 @@ public class RuneTamerPanel extends PluginPanel
 	public void setItemSearch(OsrsItemSearch itemSearch)
 	{
 		this.itemSearch = itemSearch;
+		this.pictures = new ItemPictures(itemSearch::getImage);
 	}
 
 	/**
@@ -472,7 +478,7 @@ public class RuneTamerPanel extends PluginPanel
 				card.setRadiant(new Rectangle(8, 6, 32, 34));
 			}
 			card.setToolTipText("Click to inspect " + mon.getDisplayName(sp));
-			makeClickable(card, () -> new MonsterInspectDialog(this, gameState, spriteService, config, soundPlayer, idx).setVisible(true));
+			makeClickable(card, () -> new MonsterInspectDialog(this, gameState, spriteService, config, audio, idx).setVisible(true));
 
 			String leadTag = i == 0 ? " <font color='#ebb941'>(Lead)</font>" : "";
 			JLabel headerRow = boldLabel("<html>" + mon.getDisplayName(sp) + " Lv." + mon.getLevel() + leadTag + "</html>");
@@ -585,8 +591,12 @@ public class RuneTamerPanel extends PluginPanel
 		encounterSortBox.addActionListener(e -> refreshAll());
 		JPanel wildTab = new JPanel(new BorderLayout());
 		wildTab.setBackground(ColorScheme.DARK_GRAY_COLOR);
-		JPanel header = sortRow(encounterSortBox);
+		setUpSearch(wildSearch, this::refreshAll);
+		JPanel header = new JPanel(new BorderLayout(0, 4));
+		header.setBackground(ColorScheme.DARK_GRAY_COLOR);
 		header.setBorder(BorderFactory.createEmptyBorder(6, 2, 2, 2));
+		header.add(wildSearch, BorderLayout.NORTH);
+		header.add(sortRow(encounterSortBox), BorderLayout.CENTER);
 		wildTab.add(header, BorderLayout.NORTH);
 		wildTab.add(wrapScroll(wildPanel), BorderLayout.CENTER);
 
@@ -628,14 +638,17 @@ public class RuneTamerPanel extends PluginPanel
 	{
 		wildPanel.removeAll();
 		MonsterSpecies roamer = save.getRoamingSpeciesId() == null ? null : SpeciesRegistry.get(save.getRoamingSpeciesId());
+		String query = wildSearch.getText().trim().toLowerCase(Locale.ROOT);
 		List<MonsterSpecies> banked = getSortedEncounters(save);
+		boolean noneBanked = banked.isEmpty();
+		banked.removeIf(species -> !matchesSearch(species, query));
 		if (!save.isStarterChosen())
 		{
 			wildPanel.add(mutedLabel("Pick a starter in the Party tab first."));
 		}
 		else
 		{
-			if (roamer != null)
+			if (roamer != null && matchesSearch(roamer, query))
 			{
 				int level = SpeciesRegistry.getCombatLevel(roamer.getId());
 				addEncounterCard(roamer, "Roaming", EncounterLevels.getLowest(level), EncounterLevels.getHighest(level),
@@ -649,13 +662,27 @@ public class RuneTamerPanel extends PluginPanel
 					() -> gameState.startBankedEncounter(species.getId(), config.shinyOdds(), config.eliteOdds()),
 					() -> gameState.discardEncounters(species.getId()));
 			}
-			if (banked.isEmpty())
+			if (noneBanked)
 			{
 				wildPanel.add(mutedLabel("Defeat monsters in OSRS to bank encounters with them."));
+			}
+			else if (wildPanel.getComponentCount() == 0)
+			{
+				wildPanel.add(mutedLabel("No encounter matches your search."));
 			}
 		}
 		wildPanel.revalidate();
 		wildPanel.repaint();
+	}
+
+	/**
+	 * Finds monsters by a part of their name, or by a type.
+	 */
+	private static boolean matchesSearch(MonsterSpecies species, String query)
+	{
+		return species.getName().toLowerCase(Locale.ROOT).contains(query)
+			|| species.getPrimaryType().getDisplayName().equalsIgnoreCase(query)
+			|| species.getSecondaryType() != null && species.getSecondaryType().getDisplayName().equalsIgnoreCase(query);
 	}
 
 	private List<MonsterSpecies> getSortedEncounters(PlayerSave save)
@@ -677,6 +704,10 @@ public class RuneTamerPanel extends PluginPanel
 		if (sort == EncounterSort.LEVEL)
 		{
 			banked.sort(byLevel);
+		}
+		else if (sort == EncounterSort.COUNT)
+		{
+			banked.sort(Comparator.comparingInt((MonsterSpecies species) -> -save.getBankedEncounterCount(species.getId())).thenComparing(byLevel));
 		}
 		else if (sort == EncounterSort.BOSSES)
 		{
@@ -711,10 +742,12 @@ public class RuneTamerPanel extends PluginPanel
 		if (gameState.getSave().hasRule(ChallengeRule.UIM))
 		{
 			JButton throwAway = smallButton("Discard");
+			throwAway.setBackground(BUTTON_DANGER);
+			throwAway.setForeground(Color.WHITE);
 			throwAway.setToolTipText("Throw this encounter away to make room for another one.");
 			throwAway.addActionListener(e ->
 			{
-				if (JOptionPane.showConfirmDialog(this, "Discard your encounter with " + species.getName() + "?", "Discard",
+				if (JOptionPane.showConfirmDialog(WindowOwner.near(this), "Discard your encounter with " + species.getName() + "?", "Discard",
 					JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION)
 				{
 					discard.run();
@@ -770,8 +803,12 @@ public class RuneTamerPanel extends PluginPanel
 		int minutes = gameState.getMinutesUntilReady(leader);
 
 		JPanel card = cardPanel();
-		card.add(boldLabel(String.join(" / ", leader.getNpcNames()) + (beaten ? " ✓" : "")));
+		JLabel name = boldLabel("<html><body style='width:" + ICON_TEXT_WIDTH + "px'>" + String.join(" / ", leader.getNpcNames()) + (beaten ? " ✓" : "") + "</body></html>");
+		name.setIcon(spriteService.getNpcPicture(leader.getName(), LEADER_PICTURE_SIZE, name::setIcon));
+		name.setIconTextGap(8);
+		card.add(name);
 		card.add(mutedLabel(leader.getTitle() + " &bull; Lv.&nbsp;" + formatLevels(leader.getTeam().get(0).getLevel(), leader.getHighestLevel())
+			+ "<br>" + leader.getLocation()
 			+ (requirement.isEmpty() ? "" : "<br>Requires " + requirement)
 			+ (first == null ? "" : "<br>Beat " + first.getName() + " first")
 			+ (leader.getSlayerPoints() == 0 ? "" : "<br>" + leader.getSlayerPoints() * (beaten ? 1 : BattleEngine.FIRST_WIN_POINT_FACTOR) + " points")
@@ -798,12 +835,10 @@ public class RuneTamerPanel extends PluginPanel
 		JPanel balls = bagPages.get(BagPage.BALLS);
 		for (BallTier tier : BallTier.values())
 		{
-			int count = save.getBallCount(tier);
-			if (count > 0)
-			{
-				addBagCard(balls, tier.getDisplayName() + " x" + count, "Catch bonus: " + tier.getEffectText(), null,
-					ItemLocks.isUnlocked(save, tier) ? null : ItemLocks.describeLock(tier.getRequiredBadges()));
-			}
+			// Those the player has none of are listed too, to tell how to get them
+			addBagCard(balls, ItemPictures.ofOrb(tier), tier.getDisplayName(), save.getBallCount(tier), "Catch bonus: " + tier.getEffectText()
+					+ "<br><font color='#96b4d2'>" + tier.getSourceText() + "</font>", null,
+				ItemLocks.isUnlocked(save, tier) ? null : ItemLocks.describeLock(tier.getRequiredBadges()));
 		}
 
 		fillBagPage(save, BagPage.FOOD, ItemDefinition.Category.CONSUMABLE, "Use...", this::openUseMenu);
@@ -861,7 +896,7 @@ public class RuneTamerPanel extends PluginPanel
 				pressed.addActionListener(e -> action.accept(pressed, def));
 				button = pressed;
 			}
-			addBagCard(bagPages.get(page), def.getName() + " x" + count, def.getDescription(), button,
+			addBagCard(bagPages.get(page), pictures.ofItem(def.getId(), this), def.getName(), count, def.getDescription(), button,
 				locked ? ItemLocks.describeLock(def) : null);
 		}
 	}
@@ -884,17 +919,23 @@ public class RuneTamerPanel extends PluginPanel
 	/**
 	 * The lock is the reason why the item can't be used, or null.
 	 */
-	private void addBagCard(JPanel page, String title, String description, JButton button, String lock)
+	private void addBagCard(JPanel page, Icon picture, String title, int count, String description, JButton button, String lock)
 	{
 		JPanel card = cardPanel();
-		JLabel name = boldLabel(title);
+		JLabel name = boldLabel("<html><body style='width:" + ICON_TEXT_WIDTH + "px'>" + title + " x" + count + "</body></html>");
+		name.setIcon(picture);
+		name.setIconTextGap(6);
+		if (count == 0)
+		{
+			name.setForeground(TEXT_MUTED);
+		}
 		card.add(name);
 		card.add(mutedLabel(description));
 		if (lock != null)
 		{
-			name.setIcon(new LockIcon(16));
 			name.setForeground(TEXT_MUTED);
 			JLabel reason = mutedLabel(lock);
+			reason.setIcon(new LockIcon(14));
 			reason.setForeground(LOCK_COLOR);
 			card.add(reason);
 		}
@@ -947,7 +988,7 @@ public class RuneTamerPanel extends PluginPanel
 		// The first one only tells how much XP it was, which the XP bar shows
 		if (messages.size() > 1)
 		{
-			JOptionPane.showMessageDialog(this, String.join("\n", messages), item.getName(), JOptionPane.INFORMATION_MESSAGE);
+			JOptionPane.showMessageDialog(WindowOwner.near(this), String.join("\n", messages), item.getName(), JOptionPane.INFORMATION_MESSAGE);
 		}
 		showEvolution(evolution);
 	}
@@ -959,7 +1000,7 @@ public class RuneTamerPanel extends PluginPanel
 	{
 		if (evolution != null)
 		{
-			EvolutionDialog.play(this, spriteService, soundPlayer, config.evolutionAnimations(), Collections.singletonList(evolution));
+			EvolutionDialog.play(this, spriteService, audio, config.evolutionAnimations(), Collections.singletonList(evolution));
 		}
 	}
 
@@ -989,7 +1030,7 @@ public class RuneTamerPanel extends PluginPanel
 		{
 			if (slot.getMoveId().equals(scroll.getTeachesMoveId()))
 			{
-				JOptionPane.showMessageDialog(this, "That monster already knows this move!", "Already Learned", JOptionPane.INFORMATION_MESSAGE);
+				JOptionPane.showMessageDialog(WindowOwner.near(this), "That monster already knows this move!", "Already Learned", JOptionPane.INFORMATION_MESSAGE);
 				return;
 			}
 		}
@@ -1045,31 +1086,7 @@ public class RuneTamerPanel extends PluginPanel
 		dexViewBox.setFocusable(false);
 		dexViewBox.addActionListener(e -> showDexPage(0));
 		dexViewRow.setBorder(BorderFactory.createEmptyBorder(0, 0, 3, 0));
-		dexSearch.setIcon(IconTextField.Icon.SEARCH);
-		dexSearch.setBackground(ColorScheme.DARKER_GRAY_COLOR);
-		dexSearch.setHoverBackgroundColor(ColorScheme.DARK_GRAY_HOVER_COLOR);
-		dexSearch.setAlignmentX(Component.LEFT_ALIGNMENT);
-		dexSearch.setPreferredSize(new Dimension(0, 26));
-		dexSearch.setMaximumSize(new Dimension(Integer.MAX_VALUE, 26));
-		dexSearch.getDocument().addDocumentListener(new DocumentListener()
-		{
-			@Override
-			public void insertUpdate(DocumentEvent e)
-			{
-				showDexPage(0);
-			}
-
-			@Override
-			public void removeUpdate(DocumentEvent e)
-			{
-				showDexPage(0);
-			}
-
-			@Override
-			public void changedUpdate(DocumentEvent e)
-			{
-			}
-		});
+		setUpSearch(dexSearch, () -> showDexPage(0));
 		dexPrevButton.addActionListener(e -> showDexPage(dexPage - 1));
 		dexNextButton.addActionListener(e -> showDexPage(dexPage + 1));
 		dexPageLabel.setForeground(TEXT_MUTED);
@@ -1096,6 +1113,35 @@ public class RuneTamerPanel extends PluginPanel
 		dexScroll = wrapScroll(dexPanel);
 		tab.add(dexScroll, BorderLayout.CENTER);
 		return tab;
+	}
+
+	private static void setUpSearch(IconTextField field, Runnable listener)
+	{
+		field.setIcon(IconTextField.Icon.SEARCH);
+		field.setBackground(ColorScheme.DARKER_GRAY_COLOR);
+		field.setHoverBackgroundColor(ColorScheme.DARK_GRAY_HOVER_COLOR);
+		field.setAlignmentX(Component.LEFT_ALIGNMENT);
+		field.setPreferredSize(new Dimension(0, 26));
+		field.setMaximumSize(new Dimension(Integer.MAX_VALUE, 26));
+		field.getDocument().addDocumentListener(new DocumentListener()
+		{
+			@Override
+			public void insertUpdate(DocumentEvent e)
+			{
+				listener.run();
+			}
+
+			@Override
+			public void removeUpdate(DocumentEvent e)
+			{
+				listener.run();
+			}
+
+			@Override
+			public void changedUpdate(DocumentEvent e)
+			{
+			}
+		});
 	}
 
 	private static JPanel sortRow(JComboBox<?> box)
@@ -1422,7 +1468,7 @@ public class RuneTamerPanel extends PluginPanel
 		}
 		else if (gameState.isInBattle())
 		{
-			JOptionPane.showMessageDialog(this, "Finish your battle first.", "RuneTamer", JOptionPane.INFORMATION_MESSAGE);
+			JOptionPane.showMessageDialog(WindowOwner.near(this), "Finish your battle first.", "RuneTamer", JOptionPane.INFORMATION_MESSAGE);
 		}
 	}
 

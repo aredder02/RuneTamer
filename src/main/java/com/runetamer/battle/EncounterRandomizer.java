@@ -15,8 +15,8 @@ public final class EncounterRandomizer
 {
 	/** How much higher the level of a boss is than that of other monsters from the same kill. */
 	public static final int BOSS_LEVEL_BONUS = 5;
-	private static final int BOSS_PERCENT = 6;
-	private static final int RAID_BOSS_PERCENT = 2;
+	/** One in this many tokens is for a boss, which can be any of them. */
+	public static final int BOSS_DENOMINATOR = 200;
 	/** Until the first crest there are no bosses, and nobody meets a species that is usually above this level. */
 	private static final int EARLY_LEVEL = 40;
 
@@ -30,10 +30,8 @@ public final class EncounterRandomizer
 		{
 			return pick(rng, id -> !SpeciesRegistry.isBoss(id) && EncounterLevels.fromCombatLevel(SpeciesRegistry.getCombatLevel(id)) <= EARLY_LEVEL);
 		}
-		int roll = rng.nextInt(100);
-		return roll < RAID_BOSS_PERCENT ? pick(rng, SpeciesRegistry::isRaidBoss)
-			: roll < RAID_BOSS_PERCENT + BOSS_PERCENT ? pick(rng, id -> SpeciesRegistry.isBoss(id) && !SpeciesRegistry.isRaidBoss(id))
-			: pick(rng, id -> !SpeciesRegistry.isBoss(id));
+		boolean boss = rng.nextInt(BOSS_DENOMINATOR) == 0;
+		return pick(rng, id -> SpeciesRegistry.isBoss(id) == boss);
 	}
 
 	private static MonsterSpecies pick(Random rng, Predicate<String> filter)

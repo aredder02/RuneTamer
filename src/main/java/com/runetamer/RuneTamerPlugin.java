@@ -21,14 +21,18 @@ import com.runetamer.model.MonsterInstance;
 import com.runetamer.model.MonsterSpecies;
 import com.runetamer.model.PlayerSave;
 import com.runetamer.model.TrainerData;
+import com.runetamer.service.BossMusicPlayer;
 import com.runetamer.service.GameStateManager;
 import com.runetamer.service.SpriteService;
+import com.runetamer.service.StatusWatcher;
 import com.runetamer.ui.AlertOverlay;
 import com.runetamer.ui.AlertStyle;
 import com.runetamer.ui.BallPainter;
 import com.runetamer.ui.BattleWindow;
 import com.runetamer.ui.DebugCommands;
+import com.runetamer.ui.GameAudio;
 import com.runetamer.ui.LockedItemOverlay;
+import com.runetamer.ui.NpcMarkerOverlay;
 import com.runetamer.ui.OsrsItemSearch;
 import com.runetamer.ui.RunOverlay;
 import com.runetamer.ui.RuneTamerPanel;
@@ -40,11 +44,10 @@ import java.awt.Window;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collection;
 import java.util.Collections;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
@@ -52,11 +55,9 @@ import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 import java.util.function.Consumer;
-import java.util.function.Supplier;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 import javax.inject.Inject;
 import javax.swing.JDialog;
 import javax.swing.SwingUtilities;
@@ -84,29 +85,31 @@ import net.runelite.api.events.InteractingChanged;
 import net.runelite.api.events.ItemContainerChanged;
 import net.runelite.api.events.MenuEntryAdded;
 import net.runelite.api.events.MenuOpened;
+import net.runelite.api.events.MenuOptionClicked;
+import net.runelite.api.events.NpcChanged;
 import net.runelite.api.events.NpcDespawned;
+import net.runelite.api.events.NpcSpawned;
 import net.runelite.api.events.WidgetClosed;
 import net.runelite.api.events.WidgetLoaded;
 import net.runelite.api.gameval.InterfaceID;
 import net.runelite.api.gameval.InventoryID;
+import net.runelite.api.widgets.Widget;
+import net.runelite.api.widgets.WidgetUtil;
 import net.runelite.client.Notifier;
 import net.runelite.client.callback.ClientThread;
 import net.runelite.client.config.ConfigManager;
 import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.events.ConfigChanged;
-import net.runelite.client.events.NpcLootReceived;
 import net.runelite.client.events.ServerNpcLoot;
 import net.runelite.client.game.ItemManager;
-import net.runelite.client.game.ItemStack;
 import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
-import net.runelite.client.plugins.loottracker.LootReceived;
 import net.runelite.client.ui.ClientToolbar;
 import net.runelite.client.ui.NavigationButton;
 import net.runelite.client.ui.overlay.OverlayManager;
 import net.runelite.client.util.AsyncBufferedImage;
 import net.runelite.client.util.Text;
-import net.runelite.http.api.loottracker.LootRecordType;
+import net.runelite.http.api.item.ItemPrice;
 
 @Slf4j
 @PluginDescriptor(
@@ -127,7 +130,12 @@ public class RuneTamerPlugin extends Plugin
 	private static final int RAID_BOSS_KILL_TICKS = 500;
 	private static final int STATUS_TICKS = 100;
 	private static final int MAX_PRELOADED_SPRITES = 60;
-	private static final int MAX_SEARCH_RESULTS = 60;
+	/** How many items to look up at once, so that the game doesn't stutter. */
+	private static final int ITEMS_PER_CYCLE = 250;
+	/** What still works with locked OSRS items in the inventory. */
+	private static final Set<String> LOCKED_ITEM_OPTIONS = Set.of("Drop", "Destroy", "Release", "Examine", "Cancel");
+	/** The options next to an open bank that use an item. The others only move it. */
+	private static final Set<String> BANK_USE_OPTIONS = Set.of("Wear", "Wield", "Equip", "Eat", "Drink");
 	/** The settings that change what the sidebar shows. */
 	private static final Set<String> REFRESH_KEYS = Set.of("healAnywhere", "loadWikiSprites", "trainerCooldown", "gymCooldown");
 	private static final Pattern CLUE_COMPLETED_PATTERN =
@@ -167,9 +175,18 @@ public class RuneTamerPlugin extends Plugin
 	private LockedItemOverlay lockedItemOverlay;
 
 	@Inject
+	private NpcMarkerOverlay npcMarkerOverlay;
+
+	@Inject
+	private BossMusicPlayer bossMusicPlayer;
+
+	@Inject
 	private Notifier notifier;
 
 	private final Random rng = new Random();
+	private final OsrsItemSearch itemFinder = new ItemFinder();
+	/** Whether the overlay has the OSRS items it counts, or will get them. */
+	private volatile boolean osrsItemsRequested;
 	private NavigationButton navButton;
 	private RuneTamerPanel panel;
 	/** Only used on the Swing thread, as is the trade window. */
@@ -188,6 +205,22 @@ public class RuneTamerPlugin extends Plugin
 	private final Map<String, Integer> raidBossKillTicks = new HashMap<>();
 	/** Game ticks since status conditions last acted on the party. */
 	private int statusTicks;
+	/** Only used on the Swing thread. */
+	private final StatusWatcher statusWatcher = new StatusWatcher();
+	private final GameAudio audio = new GameAudio()
+	{
+		@Override
+		public void play(GameSound sound)
+		{
+			playSound(sound);
+		}
+
+		@Override
+		public void setMusicCut(boolean cut)
+		{
+			bossMusicPlayer.setCut(cut);
+		}
+	};
 	private final Runnable saveListener = this::updateOverlays;
 	private final Runnable leaveListener = this::closeSaveWindows;
 
@@ -206,9 +239,9 @@ public class RuneTamerPlugin extends Plugin
 				this::openBattle,
 				spriteService,
 				config,
-				this::playSound
+				audio
 			);
-			panel.setItemSearch(new ItemFinder());
+			panel.setItemSearch(itemFinder);
 			navButton = NavigationButton.builder()
 				.tooltip("RuneTamer")
 				.icon(buildIcon())
@@ -221,6 +254,15 @@ public class RuneTamerPlugin extends Plugin
 		overlayManager.add(alertOverlay);
 		overlayManager.add(runOverlay);
 		overlayManager.add(lockedItemOverlay);
+		overlayManager.add(npcMarkerOverlay);
+		clientThread.invoke(() ->
+		{
+			// Those that spawned before the plugin was turned on
+			if (client.getGameState() == GameState.LOGGED_IN)
+			{
+				client.getTopLevelWorldView().npcs().forEach(npcMarkerOverlay::add);
+			}
+		});
 
 		log.debug("RuneTamer started!");
 	}
@@ -229,6 +271,16 @@ public class RuneTamerPlugin extends Plugin
 	{
 		runOverlay.update();
 		lockedItemOverlay.update();
+		if (!osrsItemsRequested && config.runOverlay() && gameState.getSave().hasRule(ChallengeRule.ITEM_DROP))
+		{
+			osrsItemsRequested = true;
+			itemFinder.listTradeables(items ->
+			{
+				// The prices may not have arrived yet, and it tries again with the next change then
+				osrsItemsRequested = !items.isEmpty();
+				runOverlay.setOsrsItems(items);
+			});
+		}
 	}
 
 	/**
@@ -262,44 +314,58 @@ public class RuneTamerPlugin extends Plugin
 	 */
 	private final class ItemFinder implements OsrsItemSearch
 	{
-		@Override
-		public void search(String query, boolean lockedOnly, Consumer<List<Result>> listener)
-		{
-			find(() -> itemManager.search(query).stream()
-				.map(item -> describe(item.getId()))
-				.filter(item -> item.isLocked() || !lockedOnly)
-				.limit(MAX_SEARCH_RESULTS), listener);
-		}
+		/** Every tradeable item, once it was looked up. Only used on the client thread. */
+		private List<OsrsItem> tradeables = Collections.emptyList();
 
 		@Override
-		public void listUnlocked(Consumer<List<Result>> listener)
+		public void listTradeables(Consumer<List<OsrsItem>> listener)
 		{
-			find(() -> new ArrayList<>(gameState.getSave().getUnlockedOsrsItems()).stream()
-				.filter(id -> itemManager.getItemComposition(id).isTradeable())
-				.map(this::describe)
-				.filter(item -> item.getFreeCrests() > 0)
-				.sorted(Comparator.comparing(Result::getName)), listener);
+			clientThread.invoke(() ->
+			{
+				if (client.getGameState().getState() < GameState.LOGIN_SCREEN.getState())
+				{
+					// The game has not loaded its items yet
+					return false;
+				}
+				if (!tradeables.isEmpty())
+				{
+					deliver(tradeables, listener);
+					return true;
+				}
+				Iterator<ItemPrice> left = itemManager.search("").iterator();
+				List<OsrsItem> found = new ArrayList<>();
+				clientThread.invokeLater(() ->
+				{
+					for (int i = 0; i < ITEMS_PER_CYCLE && left.hasNext(); i++)
+					{
+						ItemComposition item = itemManager.getItemComposition(left.next().getId());
+						if (item.isTradeable())
+						{
+							found.add(new OsrsItem(item.getId(), item.getMembersName(), item.getPrice()));
+						}
+					}
+					if (left.hasNext())
+					{
+						// Goes on in the next cycle
+						return false;
+					}
+					tradeables = found;
+					deliver(found, listener);
+					return true;
+				});
+				return true;
+			});
+		}
+
+		private void deliver(List<OsrsItem> items, Consumer<List<OsrsItem>> listener)
+		{
+			SwingUtilities.invokeLater(() -> listener.accept(items));
 		}
 
 		@Override
 		public AsyncBufferedImage getImage(int itemId)
 		{
 			return itemManager.getImage(itemId);
-		}
-
-		private Result describe(int itemId)
-		{
-			ItemComposition item = itemManager.getItemComposition(itemId);
-			return new Result(itemId, item.getMembersName(), lockedItemOverlay.isLocked(gameState.getSave(), itemId), ItemLocks.getFreeCrests(item.getPrice()));
-		}
-
-		private void find(Supplier<Stream<Result>> finder, Consumer<List<Result>> listener)
-		{
-			clientThread.invoke(() ->
-			{
-				List<Result> results = finder.get().collect(Collectors.toList());
-				SwingUtilities.invokeLater(() -> listener.accept(results));
-			});
 		}
 	}
 
@@ -313,7 +379,8 @@ public class RuneTamerPlugin extends Plugin
 		{
 			Window owner = SwingUtilities.getWindowAncestor(client.getCanvas());
 			battleWindow = new BattleWindow(owner, gameState, spriteService,
-				(itemId, quantity) -> itemManager.getImage(itemId, quantity, quantity > 1), config, this::playSound, this::announceStored, this::announceEliteLoot);
+				(itemId, quantity) -> itemManager.getImage(itemId, quantity, quantity > 1), config, audio, this::announceStored, this::announceEliteLoot,
+				bossMusicPlayer::setEnemy);
 		}
 		battleWindow.openBattle(engine);
 		if (engine.isWildElite())
@@ -359,6 +426,9 @@ public class RuneTamerPlugin extends Plugin
 		overlayManager.remove(alertOverlay);
 		overlayManager.remove(runOverlay);
 		overlayManager.remove(lockedItemOverlay);
+		overlayManager.remove(npcMarkerOverlay);
+		clientThread.invoke(npcMarkerOverlay::clear);
+		clientThread.invoke(bossMusicPlayer::restoreVolume);
 		alertOverlay.hide();
 		SwingUtilities.invokeLater(this::closeWindows);
 		lastInteractedNpc = null;
@@ -376,6 +446,8 @@ public class RuneTamerPlugin extends Plugin
 			gameState.setAtBank(false);
 			gameState.setLocation(null);
 			clearKillTracking();
+			npcMarkerOverlay.clear();
+			bossMusicPlayer.reset();
 		}
 	}
 
@@ -422,6 +494,10 @@ public class RuneTamerPlugin extends Plugin
 	@Subscribe
 	public void onConfigChanged(ConfigChanged event)
 	{
+		if ("runetamer".equals(event.getGroup()))
+		{
+			npcMarkerOverlay.update();
+		}
 		if ("runetamer".equals(event.getGroup()) && REFRESH_KEYS.contains(event.getKey()))
 		{
 			preloadSprites(Collections.emptyList());
@@ -463,7 +539,7 @@ public class RuneTamerPlugin extends Plugin
 	private void playSound(GameSound sound)
 	{
 		int volume = SoundEffectVolume.HIGH * config.soundVolume() / 100;
-		if (volume <= 0 || !isSoundOn(sound.getKind()))
+		if (volume <= 0 || sound.isBlacklisted() || !isSoundOn(sound.getKind()))
 		{
 			return;
 		}
@@ -680,19 +756,27 @@ public class RuneTamerPlugin extends Plugin
 			gameState.setLocation(WorldPoint.fromLocalInstance(client, client.getLocalPlayer().getLocalLocation()));
 		}
 		closeDistantStorage();
-		if (++statusTicks >= STATUS_TICKS)
+		bossMusicPlayer.update();
+		boolean minutePassed = ++statusTicks >= STATUS_TICKS;
+		if (minutePassed)
 		{
 			statusTicks = 0;
-			SwingUtilities.invokeLater(this::passMinute);
 		}
+		SwingUtilities.invokeLater(() -> updateStatus(minutePassed));
 	}
 
 	/**
-	 * Lets status conditions act on the party, unless it is in battle. Must be called on the Swing thread.
+	 * Lets status conditions act on the party after each minute, and tells which it got or lost. They wait while the party is in
+	 * battle. Must be called on the Swing thread.
 	 */
-	private void passMinute()
+	private void updateStatus(boolean minutePassed)
 	{
-		List<String> messages = gameState.passMinute();
+		if (gameState.isInBattle())
+		{
+			return;
+		}
+		List<String> messages = minutePassed ? gameState.passMinute() : new ArrayList<>();
+		messages.addAll(statusWatcher.update(gameState.getSave()));
 		if (config.chatNotifications() && config.statusChat() && !messages.isEmpty())
 		{
 			clientThread.invoke(() -> messages.forEach(this::sendMessage));
@@ -771,7 +855,7 @@ public class RuneTamerPlugin extends Plugin
 							sendMessage("You need to be closer to " + npcName + " to trade.");
 							return;
 						}
-						SwingUtilities.invokeLater(() -> openTrade(new ShopWindow(client.getCanvas(), gameState, npcName, shop)));
+						SwingUtilities.invokeLater(() -> openTrade(new ShopWindow(client.getCanvas(), gameState, npcName, shop, itemFinder)));
 					});
 			}
 		}
@@ -876,7 +960,58 @@ public class RuneTamerPlugin extends Plugin
 			sendMessage("You need to be closer to " + master.getName() + " to spend your points.");
 			return;
 		}
-		SwingUtilities.invokeLater(() -> openTrade(new SlayerRewardsWindow(client.getCanvas(), gameState)));
+		SwingUtilities.invokeLater(() -> openTrade(new SlayerRewardsWindow(client.getCanvas(), gameState, itemFinder)));
+	}
+
+	/**
+	 * Keeps the player from using locked items in saves with the Item Drop rule. They can still be dropped, banked, sold or taken off.
+	 */
+	@Subscribe
+	public void onMenuOptionClicked(MenuOptionClicked event)
+	{
+		PlayerSave save = gameState.getSave();
+		if (!config.blockLockedItems() || !save.hasRule(ChallengeRule.ITEM_DROP) || !save.isStarterChosen())
+		{
+			return;
+		}
+		int itemId = getUsedItem(event);
+		if (itemId > 0 && lockedItemOverlay.isLocked(save, itemId))
+		{
+			event.consume();
+			ItemComposition item = itemManager.getItemComposition(itemManager.canonicalize(itemId));
+			sendMessage(item.getMembersName() + " can't be used yet. " + ItemLocks.describeLock(ItemLocks.getStep(item.getId(), item.getPrice())) + ".");
+		}
+	}
+
+	/**
+	 * The item that a click would use, or -1 if it uses none.
+	 */
+	static int getUsedItem(MenuOptionClicked event)
+	{
+		Widget widget = event.getWidget();
+		MenuAction action = event.getMenuAction();
+		if (widget == null || action == MenuAction.EXAMINE_ITEM
+			|| action != MenuAction.CC_OP && action != MenuAction.CC_OP_LOW_PRIORITY && action != MenuAction.WIDGET_TARGET && action != MenuAction.WIDGET_TARGET_ON_WIDGET)
+		{
+			return -1;
+		}
+		String option = Text.removeTags(event.getMenuOption());
+		switch (WidgetUtil.componentToInterface(widget.getId()))
+		{
+			case InterfaceID.INVENTORY:
+			case InterfaceID.EQUIPMENT_SIDE:
+				return LOCKED_ITEM_OPTIONS.contains(option) ? -1 : widget.getItemId();
+			case InterfaceID.BANKSIDE:
+				return BANK_USE_OPTIONS.contains(option) ? widget.getItemId() : -1;
+			case InterfaceID.WORNITEMS:
+			{
+				// Each slot is a widget with its item in the second child
+				Widget item = widget.getChild(1);
+				return item == null || "Remove".equals(option) || "Examine".equals(option) ? -1 : item.getItemId();
+			}
+			default:
+				return -1;
+		}
 	}
 
 	@Subscribe
@@ -899,8 +1034,21 @@ public class RuneTamerPlugin extends Plugin
 	}
 
 	@Subscribe
+	public void onNpcSpawned(NpcSpawned event)
+	{
+		npcMarkerOverlay.add(event.getNpc());
+	}
+
+	@Subscribe
+	public void onNpcChanged(NpcChanged event)
+	{
+		npcMarkerOverlay.add(event.getNpc());
+	}
+
+	@Subscribe
 	public void onNpcDespawned(NpcDespawned event)
 	{
+		npcMarkerOverlay.remove(event.getNpc());
 		damagedNpcs.remove(event.getNpc());
 		creditedNpcs.remove(event.getNpc());
 	}
@@ -1117,7 +1265,10 @@ public class RuneTamerPlugin extends Plugin
 	private void showBanner(AlertStyle style, MonsterSpecies species, boolean radiant, String title, String text)
 	{
 		alertOverlay.show(style, species, radiant, title, text);
-		playSound(style.getSound());
+		if (style.getSound() != null)
+		{
+			playSound(style.getSound());
+		}
 	}
 
 	/**
@@ -1144,10 +1295,10 @@ public class RuneTamerPlugin extends Plugin
 		}
 		String[] words = event.getArguments();
 		String first = words.length == 0 ? "" : words[0].toLowerCase(Locale.ROOT);
-		if ("kill".equals(first) || "alert".equals(first))
+		if ("kill".equals(first) || "alert".equals(first) || "sound".equals(first))
 		{
 			String rest = String.join(" ", Arrays.copyOfRange(words, 1, words.length));
-			sendMessage("kill".equals(first) ? simulateKill(rest) : simulateAlert(rest));
+			sendMessage("kill".equals(first) ? simulateKill(rest) : "alert".equals(first) ? simulateAlert(rest) : testSound(rest));
 			return;
 		}
 		SwingUtilities.invokeLater(() ->
@@ -1179,6 +1330,21 @@ public class RuneTamerPlugin extends Plugin
 		raidBossKillTicks.remove(species.getId());
 		creditKill(species, combatLevel);
 		return "Simulated a kill of " + species.getName() + " (level " + combatLevel + ").";
+	}
+
+	private String testSound(String id)
+	{
+		if (!id.matches("\\d{1,5}"))
+		{
+			return "Add the number of a sound, such as ::rt sound 2655.";
+		}
+		GameSound sound = GameSound.forTest(Integer.parseInt(id));
+		if (sound.isBlacklisted())
+		{
+			return "Sound " + id + " is on the blacklist and never plays.";
+		}
+		playSound(sound);
+		return "Played sound " + id + ".";
 	}
 
 	private String simulateAlert(String kind)
@@ -1223,50 +1389,8 @@ public class RuneTamerPlugin extends Plugin
 	}
 
 	@Subscribe
-	public void onNpcLootReceived(NpcLootReceived event)
-	{
-		unlockDrops(event.getItems());
-	}
-
-	/**
-	 * The chests of raids and other events, which only the loot tracker of RuneLite knows about.
-	 */
-	@Subscribe
-	public void onLootReceived(LootReceived event)
-	{
-		if (event.getType() == LootRecordType.EVENT)
-		{
-			unlockDrops(event.getItems());
-		}
-	}
-
-	/**
-	 * Unlocks dropped items in saves with the Item Drop rule, and tells the player about those that were locked.
-	 */
-	private void unlockDrops(Collection<ItemStack> drops)
-	{
-		PlayerSave save = gameState.getSave();
-		if (!save.hasRule(ChallengeRule.ITEM_DROP) || !save.isStarterChosen())
-		{
-			return;
-		}
-		Set<Integer> ids = new LinkedHashSet<>();
-		drops.forEach(drop -> ids.add(itemManager.canonicalize(drop.getId())));
-		List<String> names = ids.stream()
-			.filter(id -> lockedItemOverlay.isLocked(save, id))
-			.map(id -> itemManager.getItemComposition(id).getMembersName())
-			.collect(Collectors.toList());
-		gameState.unlockDrops(ids);
-		if (!names.isEmpty() && config.chatNotifications() && config.unlockChat())
-		{
-			sendMessage("Unlocked <col=70d670>" + String.join(", ", names) + "</col>!");
-		}
-	}
-
-	@Subscribe
 	public void onServerNpcLoot(ServerNpcLoot event)
 	{
-		unlockDrops(event.getItems());
 		NPCComposition npc = event.getComposition();
 		String npcName = Text.removeTags(npc.getName());
 

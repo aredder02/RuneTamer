@@ -19,7 +19,6 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
 import java.util.List;
-import java.util.function.Consumer;
 import javax.swing.ImageIcon;
 import javax.swing.JDialog;
 import javax.swing.JPanel;
@@ -47,21 +46,21 @@ class EvolutionDialog extends JDialog
 	private static final int MORPH_END = 4000;
 	private static final int REVEAL_END = 4900;
 	private static final int CLOSE_AT = 9000;
-	private static final int MORPH_SWAPS = GameSound.EVOLUTION_NOTES.size();
-	private static final int SPARKLE_SOUND_AT = 5100;
+	private static final int MORPH_SWAPS = 9;
+	/** How long the rising notes take. They start over until the new form appears. */
+	private static final int SCALE_MS = 1400;
 	private static final int SPARKLES = 14;
 
 	private final SpriteService spriteService;
-	private final Consumer<GameSound> soundPlayer;
+	private final GameAudio audio;
 	private final EvolutionEvent evolution;
 	private final boolean animated;
 	private final Timer timer = new Timer(FRAME_MS, e -> step());
 	private long startedAt = System.nanoTime();
 	private int notesPlayed;
 	private boolean revealed;
-	private boolean sparkled;
 
-	private EvolutionDialog(Component parent, SpriteService spriteService, Consumer<GameSound> soundPlayer, boolean animated, EvolutionEvent evolution)
+	private EvolutionDialog(Component parent, SpriteService spriteService, GameAudio audio, boolean animated, EvolutionEvent evolution)
 	{
 		super(WindowOwner.of(parent));
 		this.animated = animated;
@@ -69,7 +68,7 @@ class EvolutionDialog extends JDialog
 		{
 			skipTo(REVEAL_END);
 		}
-		this.soundPlayer = soundPlayer;
+		this.audio = audio;
 		this.spriteService = spriteService;
 		this.evolution = evolution;
 		setTitle("Evolution");
@@ -104,7 +103,7 @@ class EvolutionDialog extends JDialog
 		});
 		setContentPane(canvas);
 		pack();
-		setLocationRelativeTo(parent);
+		setLocationRelativeTo(WindowOwner.near(parent));
 	}
 
 	private void skipTo(int ms)
@@ -114,14 +113,15 @@ class EvolutionDialog extends JDialog
 
 	/**
 	 * Plays the evolutions one after another, or only shows the new forms if they are not animated.
+	 * The music of the game is silent meanwhile.
 	 */
-	static void play(Component parent, SpriteService spriteService, Consumer<GameSound> soundPlayer, boolean animated, List<EvolutionEvent> evolutions)
+	static void play(Component parent, SpriteService spriteService, GameAudio audio, boolean animated, List<EvolutionEvent> evolutions)
 	{
 		if (evolutions.isEmpty())
 		{
 			return;
 		}
-		EvolutionDialog dialog = new EvolutionDialog(parent, spriteService, soundPlayer, animated, evolutions.get(0))
+		EvolutionDialog dialog = new EvolutionDialog(parent, spriteService, audio, animated, evolutions.get(0))
 		{
 			private boolean closed;
 
@@ -132,15 +132,13 @@ class EvolutionDialog extends JDialog
 				if (!closed)
 				{
 					closed = true;
-					play(parent, spriteService, soundPlayer, animated, evolutions.subList(1, evolutions.size()));
+					audio.setMusicCut(false);
+					play(parent, spriteService, audio, animated, evolutions.subList(1, evolutions.size()));
 				}
 			}
 		};
+		audio.setMusicCut(true);
 		dialog.setVisible(true);
-		if (animated)
-		{
-			soundPlayer.accept(GameSound.EVOLUTION_START);
-		}
 		dialog.timer.start();
 	}
 
@@ -161,19 +159,14 @@ class EvolutionDialog extends JDialog
 		if (elapsedMs() >= MORPH_END && !revealed)
 		{
 			revealed = true;
-			soundPlayer.accept(GameSound.EVOLUTION_END);
-		}
-		if (elapsedMs() >= SPARKLE_SOUND_AT && !sparkled)
-		{
-			sparkled = true;
-			soundPlayer.accept(GameSound.EVOLUTION_SPARKLE);
+			audio.play(GameSound.EVOLUTION_END);
 		}
 		playNotes();
 		repaint();
 	}
 
 	/**
-	 * Plays a higher note every time the monster changes its shape.
+	 * Plays a scale of rising notes that gets faster and faster, again and again while the monster changes its shape.
 	 */
 	private void playNotes()
 	{
@@ -182,11 +175,14 @@ class EvolutionDialog extends JDialog
 		{
 			return;
 		}
-		int swaps = (int) getSwaps((ms - WHITEN_END) / (double) (MORPH_END - WHITEN_END));
-		if (swaps >= notesPlayed && notesPlayed < MORPH_SWAPS)
+		int scales = (ms - WHITEN_END) / SCALE_MS;
+		double progress = (ms - WHITEN_END) % SCALE_MS / (double) SCALE_MS;
+		int notes = GameSound.EVOLUTION_NOTES.size();
+		int note = (int) (progress * progress * notes);
+		if (scales * notes + note >= notesPlayed)
 		{
-			soundPlayer.accept(GameSound.EVOLUTION_NOTES.get(swaps));
-			notesPlayed = swaps + 1;
+			audio.play(GameSound.EVOLUTION_NOTES.get(note));
+			notesPlayed = scales * notes + note + 1;
 		}
 	}
 

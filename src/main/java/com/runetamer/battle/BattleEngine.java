@@ -24,7 +24,6 @@ import com.runetamer.model.MoveSlot;
 import com.runetamer.model.MoveTrait;
 import com.runetamer.model.PassiveAbility;
 import com.runetamer.model.PlayerSave;
-import com.runetamer.model.RuneType;
 import com.runetamer.model.StatChange;
 import com.runetamer.model.StatType;
 import com.runetamer.model.StatusCondition;
@@ -99,6 +98,8 @@ public class BattleEngine
 	private int leaderHealsLeft;
 	private MonsterInstance playerMon;
 	private Outcome outcome = Outcome.ONGOING;
+	/** The coins for the monsters of a tamer that were beaten so far. They are paid after the battle. */
+	private int purse;
 	private final List<BattleLogEntry> log = new ArrayList<>();
 	private final List<Loot> loot = new ArrayList<>();
 	private BallThrow lastThrow;
@@ -690,6 +691,11 @@ public class BattleEngine
 		return HeldItemRules.has(mon, effect) && usedEffects.computeIfAbsent(effect, e -> new HashSet<>()).add(mon);
 	}
 
+	private boolean hasUsed(MonsterInstance mon, HeldEffect effect)
+	{
+		return usedEffects.getOrDefault(effect, Collections.emptySet()).contains(mon);
+	}
+
 	private void useEmergencyItem(MonsterInstance mon)
 	{
 		if (mon == null || mon.isFainted())
@@ -788,16 +794,6 @@ public class BattleEngine
 		if (hasField(mon, FieldEffect.TOXIC_SPORES))
 		{
 			inflictStatus(mon, StatusCondition.POISON);
-		}
-		if (useOnce(mon, HeldEffect.ENTRY_ATTACK))
-		{
-			logItem(mon);
-			changeStat(mon, getBestAttack(mon), 1, false);
-		}
-		if (useOnce(mon, HeldEffect.ENTRY_SPEED))
-		{
-			logItem(mon);
-			changeStat(mon, StatType.SPEED, 1, false);
 		}
 		if (hasField(mon, FieldEffect.CALTROPS))
 		{
@@ -1099,7 +1095,7 @@ public class BattleEngine
 			int hpLeft = Math.max(1, Math.min(defender.getCurrentHp() - 1, defender.getMaxHp(defSpecies) / 10));
 			damage = defender.getCurrentHp() - hpLeft;
 		}
-		lastAction.setHit(typeMult);
+		lastAction.setHit(typeMult, hits);
 		int hpBefore = defender.getCurrentHp();
 		defender.setCurrentHp(Math.max(0, hpBefore - damage));
 		hitThisTurn.add(defender);
@@ -1193,7 +1189,7 @@ public class BattleEngine
 		if (typeMult > 1.0 && !defender.isFainted() && useOnce(defender, HeldEffect.VENGEFUL))
 		{
 			logItem(defender);
-			changeStat(defender, getBestAttack(defender), 2, false);
+			addLog(Kind.STATUS, getName(defender) + " is out for revenge!");
 		}
 
 		// Secondary effects of the move
@@ -1226,6 +1222,7 @@ public class BattleEngine
 		return (((2.0 * attacker.getLevel() / 5.0 + 2.0) * power * (attack / Math.max(1.0, defence))) / 50.0 + 2.0)
 			* (AbilityRules.isOwnType(move, atkSpecies) ? 1.5 : 1.0) * effectiveness
 			* HeldItemRules.getAttackMultiplier(attacker, atkSpecies, move, defender, effectiveness, repeats.getOrDefault(attacker, 0))
+			* (hasUsed(attacker, HeldEffect.VENGEFUL) ? HeldItemRules.getBonus(attacker, HeldEffect.VENGEFUL) : 1.0)
 			* HeldItemRules.getDefenceMultiplier(defender, defSpecies, move, effectiveness)
 			* AbilityRules.getAttackMultiplier(attacker, atkSpecies, move, defender, defSpecies)
 			* AbilityRules.getDefenceMultiplier(defender, defSpecies, move, effectiveness)
@@ -1631,7 +1628,7 @@ public class BattleEngine
 		boolean firstWin = !save.hasBeaten(trainer);
 		save.setTrainerDefeatTime(trainer.getId(), System.currentTimeMillis());
 
-		int coins = trainer.isLeader() && !firstWin ? (int) (trainer.getCoinReward() * REMATCH_COIN_SHARE) : trainer.getCoinReward();
+		int coins = purse + (trainer.isLeader() && !firstWin ? (int) (trainer.getCoinReward() * REMATCH_COIN_SHARE) : trainer.getCoinReward());
 		addLog(Kind.REWARD, "Defeated " + trainer.getName() + "!" + (coins > 0 ? " Earned " + coins + " coins." : ""));
 		dropCoins(coins);
 
@@ -1659,10 +1656,15 @@ public class BattleEngine
 		{
 			save.getSlayerMastersDefeated().add(trainer.getId());
 		}
+		if (firstWin && !trainer.isSlayerMaster() && trainer.isLeader() && save.hasRule(ChallengeRule.ITEM_DROP))
+		{
+			addLog(Kind.REWARD, "More items are unlocked now.");
+		}
 		if (trainer.getFirstWinItemId() != null && save.getClaimedRewards().add(trainer.getId()))
 		{
 			ItemDefinition item = ItemRegistry.get(trainer.getFirstWinItemId());
 			dropItem(item);
+			ItemLocks.unlock(save, item);
 			addLog(Kind.REWARD, trainer.getName() + " gave you a special reward: " + item.getName() + "!");
 		}
 	}
@@ -1685,7 +1687,6 @@ public class BattleEngine
 	private void dropItem(ItemDefinition item)
 	{
 		save.addItem(item.getId(), 1);
-		ItemLocks.unlock(save, item);
 		loot.add(new Loot(item.getId(), item.getName(), 1));
 	}
 
@@ -1754,8 +1755,15 @@ public class BattleEngine
 				* Math.max(0.0, Math.min(1.0, (double) (enemy.getLevel() - MIN_COIN_LEVEL) / (FULL_COIN_LEVEL - MIN_COIN_LEVEL)));
 			int coins = (int) Math.ceil((enemySpecies.getCoinDropMin() + rng.nextInt(coinSpan)) * coinShare
 				* (enemy.isElite() ? ELITE_COIN_FACTOR : 1.0) * (playerMon == null ? 1.0 : HeldItemRules.getBonus(playerMon, HeldEffect.COIN_GAIN)));
-			dropCoins(coins);
-			addLog(Kind.REWARD, "Found " + coins + " coins.");
+			if (trainerBattle)
+			{
+				purse += coins;
+			}
+			else
+			{
+				dropCoins(coins);
+				addLog(Kind.REWARD, "Found " + coins + " coins.");
+			}
 		}
 
 		// Exclusive Elite drops

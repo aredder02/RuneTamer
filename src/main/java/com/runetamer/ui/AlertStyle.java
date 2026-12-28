@@ -16,11 +16,12 @@ public enum AlertStyle
 	ELITE(new Color(235, 45, 50), new Color(255, 165, 160), GameSound.ELITE_ALERT),
 	RADIANT(new Color(255, 125, 215), new Color(255, 235, 170), GameSound.RADIANT_ALERT),
 	ROAMER(new Color(85, 190, 255), new Color(200, 235, 255), GameSound.ROAMER_ALERT),
-	STORAGE(new Color(100, 210, 110), new Color(205, 250, 205), GameSound.STORAGE_ALERT);
+	STORAGE(new Color(100, 210, 110), new Color(205, 250, 205), null);
 
 	private final Color color;
 	/** The color while the banner blinks. */
 	private final Color brightColor;
+	/** Null if the alert is silent. */
 	private final GameSound sound;
 
 	/**

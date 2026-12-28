@@ -1,5 +1,6 @@
 package com.runetamer.ui;
 
+import com.runetamer.data.ItemLocks;
 import com.runetamer.data.SlayerRewards;
 import com.runetamer.model.PlayerSave;
 import com.runetamer.service.GameStateManager;
@@ -10,6 +11,7 @@ import java.awt.Font;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
+import javax.swing.Icon;
 import javax.swing.JButton;
 import javax.swing.JDialog;
 import javax.swing.JLabel;
@@ -24,15 +26,20 @@ public class SlayerRewardsWindow extends JDialog
 	private final GameStateManager gameState;
 	private final JLabel pointsLabel = ShopWindow.lbl("", ShopWindow.TEXT_LIGHT, 12f, Font.BOLD);
 	private final JPanel listPanel = new JPanel();
+	private final ItemPictures pictures;
 
-	public SlayerRewardsWindow(Component parent, GameStateManager gameState)
+	/**
+	 * The item search may be null, and there are no pictures of items then.
+	 */
+	public SlayerRewardsWindow(Component parent, GameStateManager gameState, OsrsItemSearch itemSearch)
 	{
 		super(WindowOwner.of(parent));
 		this.gameState = gameState;
+		this.pictures = new ItemPictures(itemSearch == null ? null : itemSearch::getImage);
 		setTitle("Slayer Rewards");
 		setDefaultCloseOperation(DISPOSE_ON_CLOSE);
-		setSize(420, 480);
-		setLocationRelativeTo(parent);
+		setSize(530, 520);
+		setLocationRelativeTo(WindowOwner.near(parent));
 
 		JPanel header = new JPanel(new BorderLayout(0, 4));
 		header.setBackground(ShopWindow.BG_DARK);
@@ -63,10 +70,18 @@ public class SlayerRewardsWindow extends JDialog
 		{
 			int owned = reward.getBall() != null ? save.getBallCount(reward.getBall()) : save.getItemCount(reward.getItem().getId());
 			JPanel card = ShopWindow.card();
-			card.add(ShopWindow.info(reward.getName() + " (Owned: " + owned + ")", reward.getDescription()), BorderLayout.CENTER);
+			Icon picture = reward.getBall() != null ? ItemPictures.ofOrb(reward.getBall()) : pictures.ofItem(reward.getItem().getId(), this);
+			boolean unlocked = reward.getItem() == null || ItemLocks.isUnlocked(save, reward.getItem());
+			card.add(ShopWindow.info(picture, reward.getName() + " (Owned: " + owned + ")", reward.getDescription()), BorderLayout.CENTER);
 			JButton button = new JButton(reward.getCost() + " points");
+			if (!unlocked)
+			{
+				button.setIcon(new LockIcon(14));
+				button.setDisabledIcon(button.getIcon());
+				button.setToolTipText(ItemLocks.describeLock(reward.getItem()));
+			}
 			button.setFocusable(false);
-			button.setEnabled(save.getSlayerPoints() >= reward.getCost());
+			button.setEnabled(unlocked && save.getSlayerPoints() >= reward.getCost());
 			button.addActionListener(e ->
 			{
 				gameState.buySlayerReward(reward);

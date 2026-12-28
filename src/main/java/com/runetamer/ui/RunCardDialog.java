@@ -102,7 +102,7 @@ class RunCardDialog extends JDialog
 		setContentPane(root);
 		pack();
 		setResizable(false);
-		setLocationRelativeTo(parent);
+		setLocationRelativeTo(WindowOwner.near(parent));
 	}
 
 	private void copy(BufferedImage image)

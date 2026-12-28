@@ -13,15 +13,16 @@ import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.Font;
+import java.awt.GridLayout;
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import javax.swing.BorderFactory;
-import javax.swing.DefaultListModel;
 import javax.swing.Icon;
-import javax.swing.ImageIcon;
 import javax.swing.JComboBox;
 import javax.swing.JDialog;
 import javax.swing.JLabel;
@@ -29,31 +30,30 @@ import javax.swing.JList;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTabbedPane;
-import javax.swing.JTextField;
 import javax.swing.ListCellRenderer;
 import javax.swing.SwingUtilities;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
-import lombok.Value;
-import net.runelite.client.util.AsyncBufferedImage;
+import lombok.RequiredArgsConstructor;
+import net.runelite.client.ui.components.IconTextField;
 
 /**
- * Shows which items are locked and unlocked in a save with the Item Drop rule. Follows the save while it is open.
+ * Shows which items are locked and unlocked in a save with the Item Drop rule, and what unlocks them. Follows the save while it is open.
  */
 class ItemUnlocksDialog extends JDialog
 {
-	private static final int MIN_QUERY_LENGTH = 3;
 	private static final Color UNLOCKED = new Color(90, 205, 105);
-	private static final Color LOCKED = new Color(225, 150, 70);
+	private static final Color LOCKED = new Color(235, 160, 80);
 	private static final Color BG_LIST = new Color(38, 38, 40);
-	private static final Color BG_STRIPE = new Color(44, 44, 48);
-	private static final Icon LOCK = new LockIcon(14);
+	private static final Color BG_STRIPE = new Color(46, 46, 50);
+	private static final Icon LOCK = new LockIcon(16);
+	private static final int ROW_HEIGHT = 38;
 
 	private enum Filter
 	{
-		ALL("All items"),
-		LOCKED("Locked"),
-		UNLOCKED("Unlocked");
+		ALL("Locked and unlocked"),
+		LOCKED("Only locked"),
+		UNLOCKED("Only unlocked");
 
 		private final String text;
 
@@ -69,15 +69,24 @@ class ItemUnlocksDialog extends JDialog
 		}
 	}
 
-	@Value
-	private static class Row
+	@RequiredArgsConstructor
+	private static final class Row
 	{
-		String name;
-		boolean locked;
-		/** What unlocks the item, or how it was unlocked. */
-		String status;
-		/** The OSRS item to show a picture of, or -1. */
-		int itemId;
+		private final String name;
+		/** The step that unlocks the item, see {@link ItemLocks}. */
+		private final int step;
+		private final boolean unlocked;
+		/** Finds the picture once the row is on screen. */
+		private final Function<Component, Icon> picture;
+
+		private String describe(PlayerSave save)
+		{
+			if (!unlocked)
+			{
+				return (step <= GymRegistry.getBadgeCount() ? "Needs " : "Beat ") + ItemLocks.describeStep(step);
+			}
+			return step == 0 ? "Unlocked from the start" : "Unlocked";
+		}
 	}
 
 	/**
@@ -85,14 +94,16 @@ class ItemUnlocksDialog extends JDialog
 	 */
 	private final class RowRenderer extends JPanel implements ListCellRenderer<Row>
 	{
-		private final JLabel nameLabel = ShopWindow.lbl("", ShopWindow.TEXT_LIGHT, 14f, Font.PLAIN);
-		private final JLabel statusLabel = ShopWindow.lbl("", ShopWindow.TEXT_MUTED, 13f, Font.PLAIN);
+		private final JLabel pictureLabel = new JLabel("", JLabel.CENTER);
+		private final JLabel nameLabel = ShopWindow.smoothLbl("", ShopWindow.TEXT_LIGHT, 16f, Font.PLAIN);
+		private final JLabel statusLabel = ShopWindow.smoothLbl("", ShopWindow.TEXT_MUTED, 14f, Font.PLAIN);
 
 		private RowRenderer()
 		{
-			super(new BorderLayout(8, 0));
-			setBorder(BorderFactory.createEmptyBorder(3, 8, 3, 8));
-			nameLabel.setIconTextGap(8);
+			super(new BorderLayout(10, 0));
+			setBorder(BorderFactory.createEmptyBorder(2, 8, 2, 10));
+			pictureLabel.setPreferredSize(new Dimension(38, 32));
+			add(pictureLabel, BorderLayout.WEST);
 			add(nameLabel, BorderLayout.CENTER);
 			add(statusLabel, BorderLayout.EAST);
 		}
@@ -101,65 +112,147 @@ class ItemUnlocksDialog extends JDialog
 		public Component getListCellRendererComponent(JList<? extends Row> list, Row row, int index, boolean selected, boolean focused)
 		{
 			setBackground(index % 2 == 0 ? BG_LIST : BG_STRIPE);
-			nameLabel.setText(row.getName());
-			nameLabel.setForeground(row.isLocked() ? ShopWindow.TEXT_MUTED : ShopWindow.TEXT_LIGHT);
-			nameLabel.setIcon(row.getItemId() < 0 ? null : getImage(row.getItemId(), list));
-			statusLabel.setText(row.getStatus());
-			statusLabel.setIcon(row.isLocked() ? LOCK : null);
-			statusLabel.setForeground(row.isLocked() ? LOCKED : UNLOCKED);
+			pictureLabel.setIcon(row.picture.apply(list));
+			nameLabel.setText(row.name);
+			nameLabel.setForeground(row.unlocked ? ShopWindow.TEXT_LIGHT : ShopWindow.TEXT_MUTED);
+			statusLabel.setText(row.describe(save));
+			statusLabel.setIcon(row.unlocked ? null : LOCK);
+			statusLabel.setForeground(row.unlocked ? UNLOCKED : LOCKED);
 			return this;
 		}
 	}
 
+	/**
+	 * A list of items with a search and filters. Items that unlock first come first.
+	 */
+	private final class Page extends JPanel
+	{
+		private final IconTextField search = new IconTextField();
+		private final JComboBox<Filter> filterBox = new JComboBox<>(Filter.values());
+		private final JComboBox<String> stepBox = new JComboBox<>();
+		private final JLabel info = ShopWindow.smoothLbl("", ShopWindow.TEXT_LIGHT, 14f, Font.PLAIN);
+		private final JLabel summary = ShopWindow.smoothLbl("", ShopWindow.ACCENT_GOLD, 15f, Font.BOLD);
+		private final JList<Row> list = new JList<>();
+		private List<Row> rows = Collections.emptyList();
+
+		private Page()
+		{
+			super(new BorderLayout(0, 8));
+			setBackground(ShopWindow.BG_DARK);
+			setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+
+			search.setIcon(IconTextField.Icon.SEARCH);
+			search.setBackground(BG_STRIPE);
+			search.setPreferredSize(new Dimension(0, 32));
+			search.getDocument().addDocumentListener(new DocumentListener()
+			{
+				@Override
+				public void insertUpdate(DocumentEvent e)
+				{
+					showRows();
+				}
+
+				@Override
+				public void removeUpdate(DocumentEvent e)
+				{
+					showRows();
+				}
+
+				@Override
+				public void changedUpdate(DocumentEvent e)
+				{
+				}
+			});
+			stepBox.addItem("Any unlock");
+			stepBox.addItem("From the start");
+			for (int step = 1; step <= ItemLocks.LAST_STEP; step++)
+			{
+				stepBox.addItem(ItemLocks.describeStep(step));
+			}
+			JPanel boxes = new JPanel(new GridLayout(1, 2, 8, 0));
+			boxes.setBackground(ShopWindow.BG_DARK);
+			for (JComboBox<?> box : List.of(filterBox, stepBox))
+			{
+				box.setFont(ShopWindow.smoothFont(14f, Font.PLAIN));
+				box.setFocusable(false);
+				box.addActionListener(e -> showRows());
+				boxes.add(box);
+			}
+			JPanel controls = new JPanel(new BorderLayout(0, 8));
+			controls.setBackground(ShopWindow.BG_DARK);
+			controls.add(search, BorderLayout.NORTH);
+			controls.add(boxes, BorderLayout.CENTER);
+			controls.add(summary, BorderLayout.SOUTH);
+			JPanel top = new JPanel(new BorderLayout(0, 8));
+			top.setBackground(ShopWindow.BG_DARK);
+			top.add(info, BorderLayout.NORTH);
+			top.add(controls, BorderLayout.CENTER);
+
+			list.setBackground(BG_LIST);
+			list.setFocusable(false);
+			list.setCellRenderer(new RowRenderer());
+			// Measuring thousands of rows would take long
+			list.setFixedCellHeight(ROW_HEIGHT);
+			list.setFixedCellWidth(100);
+			JScrollPane scroll = new JScrollPane(list, JScrollPane.VERTICAL_SCROLLBAR_ALWAYS, JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+			scroll.setPreferredSize(new Dimension(620, 440));
+			add(top, BorderLayout.NORTH);
+			add(scroll, BorderLayout.CENTER);
+		}
+
+		private void setRows(List<Row> all)
+		{
+			rows = all;
+			rows.sort(Comparator.comparingInt((Row row) -> row.step).thenComparing(row -> row.name));
+			showRows();
+		}
+
+		private void showRows()
+		{
+			String query = search.getText().trim().toLowerCase(Locale.ROOT);
+			Filter filter = (Filter) filterBox.getSelectedItem();
+			int step = stepBox.getSelectedIndex() - 1;
+			List<Row> shown = rows.stream()
+				.filter(row -> filter == Filter.ALL || row.unlocked == (filter == Filter.UNLOCKED))
+				.filter(row -> step < 0 || row.step == step)
+				.filter(row -> row.name.toLowerCase(Locale.ROOT).contains(query))
+				.collect(Collectors.toList());
+			list.setListData(shown.toArray(new Row[0]));
+			summary.setText("Unlocked: " + rows.stream().filter(row -> row.unlocked).count() + " of " + rows.size() + "      Shown: " + shown.size());
+		}
+	}
+
 	private final GameStateManager gameState;
-	private final OsrsItemSearch itemSearch;
 	private final PlayerSave save;
+	private final ItemPictures pictures;
 	private final Runnable saveListener = () -> SwingUtilities.invokeLater(this::followSave);
-	private final Map<Integer, Icon> images = new HashMap<>();
-
-	private final JTextField ownSearch = new JTextField();
-	private final JComboBox<Filter> ownFilter = new JComboBox<>(Filter.values());
-	private final JLabel ownSummary = ShopWindow.lbl("", ShopWindow.ACCENT_GOLD, 14f, Font.BOLD);
-	private final DefaultListModel<Row> ownRows = new DefaultListModel<>();
-
-	private final JTextField osrsSearch = new JTextField();
-	private final JLabel freeLabel = ShopWindow.lbl("", ShopWindow.TEXT_LIGHT, 13f, Font.PLAIN);
-	private final JLabel osrsSummary = ShopWindow.lbl("", ShopWindow.ACCENT_GOLD, 14f, Font.BOLD);
-	private final DefaultListModel<Row> osrsRows = new DefaultListModel<>();
-	/** Answers to older requests are ignored. */
-	private int osrsRequest;
+	private final Page ownPage = new Page();
+	private final Page osrsPage = new Page();
+	private List<OsrsItemSearch.OsrsItem> osrsItems = Collections.emptyList();
 	private String shownState;
 
 	ItemUnlocksDialog(Component parent, GameStateManager gameState, OsrsItemSearch itemSearch)
 	{
 		super(WindowOwner.of(parent), "Item Unlocks");
 		this.gameState = gameState;
-		this.itemSearch = itemSearch;
 		this.save = gameState.getSave();
+		this.pictures = new ItemPictures(itemSearch::getImage);
 		setDefaultCloseOperation(DISPOSE_ON_CLOSE);
 
-		onChange(ownSearch, this::refreshOwn);
-		onChange(osrsSearch, this::refreshOsrs);
-		ownFilter.setFocusable(false);
-		ownFilter.addActionListener(e -> refreshOwn());
-
-		JPanel ownControls = createPanel();
-		ownControls.add(ownSummary, BorderLayout.NORTH);
-		ownControls.add(ownSearch, BorderLayout.CENTER);
-		ownControls.add(ownFilter, BorderLayout.EAST);
-		JPanel osrsControls = createPanel();
-		osrsControls.add(freeLabel, BorderLayout.NORTH);
-		osrsControls.add(osrsSearch, BorderLayout.CENTER);
-		osrsControls.add(osrsSummary, BorderLayout.SOUTH);
-
 		JTabbedPane tabs = new JTabbedPane();
-		tabs.addTab("RuneTamer items", createPage(ownControls, ownRows));
-		tabs.addTab("OSRS items", createPage(osrsControls, osrsRows));
+		tabs.setFont(ShopWindow.smoothFont(14f, Font.BOLD));
+		tabs.addTab("RuneTamer items", ownPage);
+		tabs.addTab("OSRS items", osrsPage);
 		setContentPane(tabs);
 		followSave();
 		pack();
-		setLocationRelativeTo(parent);
+		setLocationRelativeTo(WindowOwner.near(parent));
 		gameState.addListener(saveListener);
+		itemSearch.listTradeables(items ->
+		{
+			osrsItems = items;
+			refreshOsrs();
+		});
 	}
 
 	@Override
@@ -167,61 +260,6 @@ class ItemUnlocksDialog extends JDialog
 	{
 		gameState.removeListener(saveListener);
 		super.dispose();
-	}
-
-	private static JPanel createPanel()
-	{
-		JPanel panel = new JPanel(new BorderLayout(6, 6));
-		panel.setBackground(ShopWindow.BG_DARK);
-		return panel;
-	}
-
-	private JPanel createPage(JPanel controls, DefaultListModel<Row> rows)
-	{
-		JList<Row> list = new JList<>(rows);
-		list.setBackground(BG_LIST);
-		list.setFocusable(false);
-		list.setCellRenderer(new RowRenderer());
-		JScrollPane scroll = new JScrollPane(list, JScrollPane.VERTICAL_SCROLLBAR_ALWAYS, JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
-		scroll.setPreferredSize(new Dimension(460, 400));
-		JPanel page = createPanel();
-		page.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
-		page.add(controls, BorderLayout.NORTH);
-		page.add(scroll, BorderLayout.CENTER);
-		return page;
-	}
-
-	private static void onChange(JTextField field, Runnable listener)
-	{
-		field.getDocument().addDocumentListener(new DocumentListener()
-		{
-			@Override
-			public void insertUpdate(DocumentEvent e)
-			{
-				listener.run();
-			}
-
-			@Override
-			public void removeUpdate(DocumentEvent e)
-			{
-				listener.run();
-			}
-
-			@Override
-			public void changedUpdate(DocumentEvent e)
-			{
-			}
-		});
-	}
-
-	private Icon getImage(int itemId, JList<?> list)
-	{
-		return images.computeIfAbsent(itemId, id ->
-		{
-			AsyncBufferedImage image = itemSearch.getImage(id);
-			image.onLoaded(list::repaint);
-			return new ImageIcon(image);
-		});
 	}
 
 	/**
@@ -234,7 +272,8 @@ class ItemUnlocksDialog extends JDialog
 			dispose();
 			return;
 		}
-		String state = save.getBadges().size() + " " + save.getUnlockedItems().size() + " " + save.getUnlockedOsrsItems().size();
+		String state = save.getBadges().size() + " " + save.getEliteFourDefeated().size() + " " + save.getUnlockedItems().size()
+			+ " " + save.getUnlockedOsrsItems().size();
 		if (!state.equals(shownState))
 		{
 			shownState = state;
@@ -243,89 +282,51 @@ class ItemUnlocksDialog extends JDialog
 		}
 	}
 
-	private static String getQuery(JTextField field)
+	private static String wrap(String text)
 	{
-		return field.getText().trim().toLowerCase(Locale.ROOT);
+		return "<html><body style='width:440px'>" + text + "</body></html>";
 	}
 
 	private void refreshOwn()
 	{
-		List<Row> all = new ArrayList<>();
+		List<Row> rows = new ArrayList<>();
 		for (BallTier orb : BallTier.values())
 		{
-			all.add(createOwnRow(orb.getDisplayName(), ItemLocks.isUnlocked(save, orb), ItemLocks.describeLock(orb.getRequiredBadges())));
+			rows.add(new Row(orb.getDisplayName(), orb.getRequiredBadges(), ItemLocks.isUnlocked(save, orb), user -> ItemPictures.ofOrb(orb)));
 		}
 		for (ItemDefinition item : ItemRegistry.all())
 		{
-			all.add(createOwnRow(item.getName(), ItemLocks.isUnlocked(save, item), ItemLocks.describeLock(item)));
+			rows.add(new Row(item.getName(), ItemLocks.getStep(item), ItemLocks.isUnlocked(save, item), user -> pictures.ofItem(item.getId(), user)));
 		}
-		ownSummary.setText("Unlocked: " + all.stream().filter(row -> !row.isLocked()).count() + " / " + all.size());
-
-		String query = getQuery(ownSearch);
-		Filter filter = (Filter) ownFilter.getSelectedItem();
-		ownRows.clear();
-		all.stream()
-			.filter(row -> filter == Filter.ALL || row.isLocked() == (filter == Filter.LOCKED))
-			.filter(row -> row.getName().toLowerCase(Locale.ROOT).contains(query))
-			.forEach(ownRows::addElement);
+		ownPage.info.setText(wrap("The items of your RuneTamer bag. Each one unlocks with a number of crests, and the best ones with the Grandmasters."));
+		ownPage.setRows(rows);
 	}
 
-	private static Row createOwnRow(String name, boolean unlocked, String lock)
+	private void refreshOsrs()
 	{
-		return new Row(name, !unlocked, unlocked ? "Unlocked" : lock, -1);
+		List<Row> rows = new ArrayList<>();
+		for (OsrsItemSearch.OsrsItem item : osrsItems)
+		{
+			rows.add(new Row(item.getName(), ItemLocks.getStep(item.getItemId(), item.getValue()),
+				ItemLocks.isOsrsItemUnlocked(save, item.getItemId(), item.getValue()), user -> pictures.ofOsrsItem(item.getItemId(), user)));
+		}
+		osrsPage.info.setText(wrap(osrsItems.isEmpty() ? "Looking up all items..."
+			: "Every tradeable item. Items of a higher store value need more crests, and endgame items need Grandmasters. " + describeNext(rows)));
+		osrsPage.setRows(rows);
 	}
 
 	/**
-	 * Shows what matches the search, or everything that was unlocked while there is none.
+	 * What the next step gives the player.
 	 */
-	private void refreshOsrs()
+	private String describeNext(List<Row> rows)
 	{
 		int crests = save.getBadges().size();
-		freeLabel.setText("<html><body style='width:330px'>" + describeFreeItems(crests)
-			+ " Others unlock when a monster drops them.<br>Type at least " + MIN_QUERY_LENGTH + " letters to look up any tradeable item.</body></html>");
-		int request = ++osrsRequest;
-		String query = getQuery(osrsSearch);
-		if (query.length() >= MIN_QUERY_LENGTH)
+		int next = (crests < GymRegistry.getBadgeCount() ? crests : crests + save.getEliteFourDefeated().size()) + 1;
+		if (next > ItemLocks.LAST_STEP)
 		{
-			itemSearch.search(query, false, results -> showOsrs(request, "Found: ", results));
+			return "You have unlocked all of them.";
 		}
-		else
-		{
-			itemSearch.listUnlocked(results -> showOsrs(request, "Unlocked by drops and scrolls: ", results));
-		}
-	}
-
-	private static String describeFreeItems(int crests)
-	{
-		if (crests >= GymRegistry.getBadgeCount())
-		{
-			return "You have every crest, so all items are free to use.";
-		}
-		int next = ItemLocks.getFreeValue(crests + 1);
-		return String.format(Locale.ENGLISH, "Items with a store value of up to <b>%,d</b> are free to use. Your next crest %s.", ItemLocks.getFreeValue(crests),
-			next == Integer.MAX_VALUE ? "frees all items" : String.format(Locale.ENGLISH, "raises that to <b>%,d</b>", next));
-	}
-
-	private void showOsrs(int request, String title, List<OsrsItemSearch.Result> results)
-	{
-		if (request != osrsRequest)
-		{
-			return;
-		}
-		osrsSummary.setText(title + results.size());
-		osrsRows.clear();
-		for (OsrsItemSearch.Result result : results)
-		{
-			osrsRows.addElement(new Row(result.getName(), result.isLocked(), describe(result), result.getItemId()));
-		}
-	}
-
-	private String describe(OsrsItemSearch.Result result)
-	{
-		if (result.isLocked())
-		{
-			return "Needs a drop or " + result.getFreeCrests() + (result.getFreeCrests() == 1 ? " crest" : " crests");
-		}
-		return save.getUnlockedOsrsItems().contains(result.getItemId()) ? "Unlocked" : "Free to use";
+		return "<b>" + (next <= GymRegistry.getBadgeCount() ? "Your next crest" : ItemLocks.describeStep(next)) + " unlocks "
+			+ rows.stream().filter(row -> row.step == next && !row.unlocked).count() + " more.</b>";
 	}
 }

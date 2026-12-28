@@ -25,6 +25,7 @@ import java.time.format.FormatStyle;
 import java.util.List;
 import javax.swing.BorderFactory;
 import javax.swing.Icon;
+import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JDialog;
 import javax.swing.JLabel;
@@ -39,15 +40,28 @@ import net.runelite.client.util.ImageUtil;
 class MemorialDialog extends JDialog
 {
 	private static final int COLUMNS = 4;
+	/** More graves than this are spread over pages, so that a long list opens at once. */
+	private static final int PAGE_SIZE = 24;
 	private static final int SPRITE_SIZE = 64;
 	private static final Color NIGHT = new Color(16, 18, 30);
 	private static final Color GROUND = new Color(24, 34, 30);
 	private static final Color GOLD = new Color(235, 185, 65);
 	private static final DateTimeFormatter DATE = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM);
 
+	private final SpriteService spriteService;
+	private final List<FallenMonster> fallen;
+	private final JPanel graves;
+	private final JScrollPane scroll;
+	private final JLabel pageLabel = new JLabel("", SwingConstants.CENTER);
+	private final JButton newer = new JButton("< Newer");
+	private final JButton older = new JButton("Older >");
+	private int page;
+
 	MemorialDialog(Component parent, SpriteService spriteService, String saveName, List<FallenMonster> fallen)
 	{
 		super(WindowOwner.of(parent), "Memorial - " + saveName);
+		this.spriteService = spriteService;
+		this.fallen = fallen;
 		setDefaultCloseOperation(DISPOSE_ON_CLOSE);
 
 		JLabel title = new JLabel(fallen.isEmpty() ? "Nobody has fallen yet." : "In memory of " + fallen.size() + (fallen.size() == 1 ? " fallen friend" : " fallen friends"),
@@ -56,7 +70,7 @@ class MemorialDialog extends JDialog
 		title.setFont(title.getFont().deriveFont(Font.BOLD, 22f));
 		title.setBorder(BorderFactory.createEmptyBorder(12, 0, 10, 0));
 
-		JPanel graves = new JPanel(new GridLayout(0, COLUMNS, 6, 6))
+		graves = new JPanel(new GridLayout(0, COLUMNS, 6, 6))
 		{
 			@Override
 			protected void paintComponent(Graphics g)
@@ -67,16 +81,11 @@ class MemorialDialog extends JDialog
 			}
 		};
 		graves.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
-		// The latest loss comes first
-		for (int i = fallen.size() - 1; i >= 0; i--)
-		{
-			graves.add(new Grave(spriteService, fallen.get(i)));
-		}
 
 		JPanel top = new JPanel(new BorderLayout());
 		top.setBackground(GROUND);
 		top.add(graves, BorderLayout.NORTH);
-		JScrollPane scroll = new JScrollPane(top, JScrollPane.VERTICAL_SCROLLBAR_ALWAYS, JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+		scroll = new JScrollPane(top, JScrollPane.VERTICAL_SCROLLBAR_ALWAYS, JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
 		scroll.setBorder(BorderFactory.createEmptyBorder());
 		scroll.getViewport().setBackground(GROUND);
 		scroll.getVerticalScrollBar().setUnitIncrement(24);
@@ -86,9 +95,52 @@ class MemorialDialog extends JDialog
 		root.setBackground(NIGHT);
 		root.add(title, BorderLayout.NORTH);
 		root.add(scroll, BorderLayout.CENTER);
+		if (fallen.size() > PAGE_SIZE)
+		{
+			root.add(createPageRow(), BorderLayout.SOUTH);
+		}
 		setContentPane(root);
+		showPage(0);
 		pack();
-		setLocationRelativeTo(parent);
+		setLocationRelativeTo(WindowOwner.near(parent));
+	}
+
+	private JPanel createPageRow()
+	{
+		pageLabel.setForeground(GOLD);
+		pageLabel.setFont(pageLabel.getFont().deriveFont(Font.BOLD, 14f));
+		newer.setFocusable(false);
+		newer.addActionListener(e -> showPage(page - 1));
+		older.setFocusable(false);
+		older.addActionListener(e -> showPage(page + 1));
+		JPanel row = new JPanel(new BorderLayout());
+		row.setBackground(NIGHT);
+		row.setBorder(BorderFactory.createEmptyBorder(8, 10, 8, 10));
+		row.add(newer, BorderLayout.WEST);
+		row.add(pageLabel, BorderLayout.CENTER);
+		row.add(older, BorderLayout.EAST);
+		return row;
+	}
+
+	/**
+	 * Shows a page of graves. The latest loss comes first.
+	 */
+	private void showPage(int newPage)
+	{
+		page = newPage;
+		int pages = Math.max(1, (fallen.size() + PAGE_SIZE - 1) / PAGE_SIZE);
+		int latest = fallen.size() - 1 - page * PAGE_SIZE;
+		graves.removeAll();
+		for (int i = latest; i >= 0 && i > latest - PAGE_SIZE; i--)
+		{
+			graves.add(new Grave(spriteService, fallen.get(i)));
+		}
+		pageLabel.setText("Page " + (page + 1) + " of " + pages);
+		newer.setEnabled(page > 0);
+		older.setEnabled(page < pages - 1);
+		graves.revalidate();
+		graves.repaint();
+		scroll.getVerticalScrollBar().setValue(0);
 	}
 
 	/**

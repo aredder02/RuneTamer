@@ -4,7 +4,7 @@ import com.runetamer.RuneTamerConfig;
 import com.runetamer.battle.Leveling;
 import com.runetamer.data.ArenaTrials;
 import com.runetamer.data.GymRegistry;
-import com.runetamer.data.SpeciesRegistry;
+import com.runetamer.data.ItemLocks;
 import com.runetamer.model.ChallengeRule;
 import com.runetamer.model.PlayerSave;
 import com.runetamer.model.TrainerData;
@@ -23,18 +23,20 @@ import net.runelite.client.ui.overlay.components.LineComponent;
 import net.runelite.client.ui.overlay.components.TitleComponent;
 
 /**
- * A small box over the game with the progress of a challenge, for viewers who join in the middle of it.
+ * A small box over the game with the progress of a save and what its challenge rules make important, also for viewers who join late.
  */
 public class RunOverlay extends OverlayPanel
 {
 	private static final Color GOLD = new Color(235, 185, 65);
 	private static final Color RED = new Color(240, 90, 80);
-	private static final int WIDTH = 165;
+	private static final int WIDTH = 200;
 
 	private final GameStateManager gameState;
 	private final RuneTamerConfig config;
 	/** What the box shows. It only changes with the save. */
 	private volatile List<LayoutableRenderableEntity> lines = Collections.emptyList();
+	/** Every tradeable OSRS item, or none while they are not known. */
+	private volatile List<OsrsItemSearch.OsrsItem> osrsItems = Collections.emptyList();
 
 	@Inject
 	private RunOverlay(GameStateManager gameState, RuneTamerConfig config)
@@ -44,13 +46,19 @@ public class RunOverlay extends OverlayPanel
 		setPosition(OverlayPosition.TOP_LEFT);
 	}
 
+	public void setOsrsItems(List<OsrsItemSearch.OsrsItem> items)
+	{
+		osrsItems = items;
+		update();
+	}
+
 	/**
 	 * Must be called whenever the save changes.
 	 */
 	public void update()
 	{
 		PlayerSave save = gameState.getSave();
-		if (save.getRules().isEmpty() || !save.isStarterChosen())
+		if (!save.isStarterChosen())
 		{
 			lines = Collections.emptyList();
 			return;
@@ -61,29 +69,49 @@ public class RunOverlay extends OverlayPanel
 		{
 			updated.add(TitleComponent.builder().text("RUN OVER").color(RED).build());
 		}
+		// First what the player works on now, and then the totals
+		TrainerData next = getNextLeader(save);
+		if (next != null)
+		{
+			addLine(updated, "Next battle", next.getName(), GOLD);
+			int required = ArenaTrials.getRequired(save, next).size();
+			if (required > 0)
+			{
+				int done = required - ArenaTrials.getMissing(save, next).size();
+				addLine(updated, "Evolutions for it", done + "/" + required, done == required ? Color.GREEN : Color.WHITE);
+			}
+		}
 		addLine(updated, "Crests", save.getBadges().size() + "/" + GymRegistry.getBadgeCount(), Color.WHITE);
+		addLine(updated, "Champions", save.getEliteFourDefeated().size() + "/" + GymRegistry.getByKind(TrainerData.Kind.ELITE_FOUR).size(), Color.WHITE);
+		if (save.hasRule(ChallengeRule.PERMADEATH) || !save.getFallen().isEmpty())
+		{
+			addLine(updated, "Monsters lost", String.valueOf(save.getFallen().size()), save.getFallen().isEmpty() ? Color.WHITE : RED);
+		}
+		if (save.hasRule(ChallengeRule.ITEM_DROP))
+		{
+			addLine(updated, "Bag items unlocked", ItemLocks.countUnlocked(save) + "/" + ItemLocks.countAll(), Color.WHITE);
+			List<OsrsItemSearch.OsrsItem> items = osrsItems;
+			if (!items.isEmpty())
+			{
+				addLine(updated, "OSRS items unlocked", items.stream()
+					.filter(item -> ItemLocks.isOsrsItemUnlocked(save, item.getItemId(), item.getValue())).count() + "/" + items.size(), Color.WHITE);
+			}
+		}
 		if (save.hasRule(ChallengeRule.LEVEL_CAP))
 		{
 			addLine(updated, "Level cap", String.valueOf(Leveling.getCap(save)), Color.WHITE);
 		}
-		TrainerData next = GymRegistry.getNextArena(save);
-		if (next != null && save.hasRule(ChallengeRule.YAMA))
-		{
-			int required = ArenaTrials.getRequired(save, next).size();
-			int missing = ArenaTrials.getMissing(save, next).size();
-			addLine(updated, "Evolutions", required - missing + "/" + required, missing == 0 ? Color.GREEN : Color.WHITE);
-		}
-		if (save.hasRule(ChallengeRule.PERMADEATH))
-		{
-			addLine(updated, "Deaths", String.valueOf(save.getFallen().size()), save.getFallen().isEmpty() ? Color.WHITE : RED);
-		}
-		addLine(updated, "Radiants", String.valueOf(save.getRuneDexShiny().size()), Color.WHITE);
-		addLine(updated, "Runepedia", save.getRuneDexCaught().size() + "/" + SpeciesRegistry.all().size(), Color.WHITE);
-		if (next != null)
-		{
-			addLine(updated, "Next", next.getName(), GOLD);
-		}
 		lines = updated;
+	}
+
+	/**
+	 * The arena leader, Grandmaster or champion that the player has to beat next, or null if none is left.
+	 */
+	private static TrainerData getNextLeader(PlayerSave save)
+	{
+		TrainerData arena = GymRegistry.getNextArena(save);
+		return arena != null ? arena : GymRegistry.getByKind(TrainerData.Kind.ELITE_FOUR).stream()
+			.filter(leader -> !save.hasBeaten(leader)).findFirst().orElse(null);
 	}
 
 	private static void addLine(List<LayoutableRenderableEntity> lines, String left, String right, Color color)

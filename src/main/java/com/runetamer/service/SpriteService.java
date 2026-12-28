@@ -49,6 +49,8 @@ public class SpriteService
 	/** How many pages the wiki allows in one request. */
 	private static final int LOOKUP_SIZE = 50;
 	private static final long RETRY_MILLIS = 30_000;
+	/** Sets the names of NPCs apart from the ids of species. */
+	private static final String NPC_PREFIX = "npc:";
 
 	private final OkHttpClient httpClient;
 	private final Gson gson;
@@ -57,7 +59,7 @@ public class SpriteService
 	private final Map<String, ImageIcon> cache = new ConcurrentHashMap<>();
 	private final Map<String, BufferedImage> rawCache = new ConcurrentHashMap<>();
 
-	/** Guards everything below, which are all by species id. */
+	/** Guards everything below, which are all by the id of a species or the name of an NPC. */
 	private final Object lock = new Object();
 	/** Where the pictures are. An empty text means that the wiki has none. */
 	private final Map<String, String> pictureUrls = new HashMap<>();
@@ -102,9 +104,32 @@ public class SpriteService
 			return icon;
 		}
 
-		request(species, onLoaded == null ? null : () -> onLoaded.accept(getSprite(species, size, shiny, null)));
+		request(species.getId(), onLoaded == null ? null : () -> onLoaded.accept(getSprite(species, size, shiny, null)));
 
 		return buildFallbackBadge(species, size, shiny);
+	}
+
+	/**
+	 * The picture of an NPC, or null while it is not there. The listener is called on the Swing thread once it is.
+	 */
+	public ImageIcon getNpcPicture(String npcName, int size, Consumer<ImageIcon> onLoaded)
+	{
+		String id = NPC_PREFIX + npcName;
+		BufferedImage raw = rawCache.get(id);
+		if (raw == null)
+		{
+			request(id, () -> onLoaded.accept(getNpcPicture(npcName, size, onLoaded)));
+			return null;
+		}
+		return cache.computeIfAbsent(cacheKey(id, size, false), key -> scale(raw, size));
+	}
+
+	/**
+	 * The wiki page with the picture. For NPCs this is the picture itself, as their pages can show another one during holidays.
+	 */
+	private static String getWikiTitle(String id)
+	{
+		return id.startsWith(NPC_PREFIX) ? "File:" + id.substring(NPC_PREFIX.length()) + ".png" : SpeciesRegistry.getWikiTitle(SpeciesRegistry.get(id));
 	}
 
 	private String cacheKey(String speciesId, int size, boolean shiny)
@@ -117,19 +142,18 @@ public class SpriteService
 	 */
 	public void preload(Collection<MonsterSpecies> species)
 	{
-		species.forEach(s -> request(s, null));
+		species.forEach(s -> request(s.getId(), null));
 	}
 
 	/**
 	 * Loads a picture unless it is there or on its way. The listener may be null, and is called on the Swing thread.
 	 */
-	private void request(MonsterSpecies species, Runnable onLoaded)
+	private void request(String id, Runnable onLoaded)
 	{
 		if (!config.loadWikiSprites())
 		{
 			return;
 		}
-		String id = species.getId();
 		String url;
 		synchronized (lock)
 		{
@@ -209,7 +233,7 @@ public class SpriteService
 	{
 		HttpUrl url = WIKI_API.newBuilder()
 			.addQueryParameter("titles", ids.stream()
-				.map(id -> SpeciesRegistry.getWikiTitle(SpeciesRegistry.get(id)))
+				.map(SpriteService::getWikiTitle)
 				.distinct()
 				.collect(Collectors.joining("|")))
 			.build();
@@ -258,7 +282,7 @@ public class SpriteService
 		Map<String, String> found = new HashMap<>();
 		for (String id : ids)
 		{
-			String title = SpeciesRegistry.getWikiTitle(SpeciesRegistry.get(id));
+			String title = getWikiTitle(id);
 			title = normalized.getOrDefault(title, title);
 			title = redirects.getOrDefault(title, title);
 			found.put(id, urls.getOrDefault(title, ""));
@@ -358,7 +382,11 @@ public class SpriteService
 
 	private ImageIcon buildIcon(MonsterSpecies species, BufferedImage raw, int maxSize, boolean shiny)
 	{
-		BufferedImage src = shiny ? ShinyRecolor.recolor(raw, ShinyRegistry.getColor(species.getId())) : raw;
+		return scale(shiny ? ShinyRecolor.recolor(raw, ShinyRegistry.getColor(species.getId())) : raw, maxSize);
+	}
+
+	private static ImageIcon scale(BufferedImage src, int maxSize)
+	{
 		int w = src.getWidth();
 		int h = src.getHeight();
 		double scale = Math.min((double) maxSize / w, (double) maxSize / h);

@@ -6,29 +6,23 @@ import lombok.Value;
 import net.runelite.client.util.AsyncBufferedImage;
 
 /**
- * Finds real OSRS items, and whether the Item Drop rule locks them in the current save. The listeners are called on the Swing thread.
+ * Knows the real OSRS items.
  */
 public interface OsrsItemSearch
 {
 	@Value
-	class Result
+	class OsrsItem
 	{
 		int itemId;
 		String name;
-		boolean locked;
-		/** With how many crests the item is free to use without a drop. */
-		int freeCrests;
+		/** The store value, which decides when the Item Drop rule unlocks the item. */
+		int value;
 	}
 
 	/**
-	 * Looks for tradeable items by a part of their name.
+	 * Lists every tradeable item. This can take a moment, and the listener is called on the Swing thread.
 	 */
-	void search(String query, boolean lockedOnly, Consumer<List<Result>> listener);
-
-	/**
-	 * Lists the items that a drop or a scroll unlocked, by name. Leaves out those that were never locked.
-	 */
-	void listUnlocked(Consumer<List<Result>> listener);
+	void listTradeables(Consumer<List<OsrsItem>> listener);
 
 	AsyncBufferedImage getImage(int itemId);
 }

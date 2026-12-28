@@ -46,7 +46,7 @@ final class ChoiceDialog
 		{
 			choices[i] = new Choice(i, texts.get(i));
 		}
-		Object chosen = JOptionPane.showInputDialog(parent, question, title, JOptionPane.PLAIN_MESSAGE, null, choices, choices[0]);
+		Object chosen = JOptionPane.showInputDialog(WindowOwner.near(parent), question, title, JOptionPane.PLAIN_MESSAGE, null, choices, choices[0]);
 		return chosen == null ? -1 : ((Choice) chosen).index;
 	}
 }

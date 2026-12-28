@@ -8,6 +8,7 @@ import com.runetamer.data.BossFrameRegistry;
 import com.runetamer.data.DeathSounds;
 import com.runetamer.data.ItemLocks;
 import com.runetamer.data.ItemRegistry;
+import com.runetamer.data.MoveEffects;
 import com.runetamer.data.MoveRegistry;
 import com.runetamer.data.SpeciesRegistry;
 import com.runetamer.model.BallTier;
@@ -83,6 +84,8 @@ public class BattleWindow extends JDialog
 	private static final int SPRITE_SIZE = 96;
 	/** How long the animation of a move takes, compared to the delay between two turns. */
 	private static final double ANIMATION_LENGTH = 1.1;
+	/** How much longer the animation takes for every hit after the first. */
+	private static final double EXTRA_HIT_LENGTH = 0.3;
 	/** The same for a move that is not animated. */
 	private static final double PLAIN_LENGTH = 0.4;
 	/** How long it takes to see whether a catch worked if the orb is not animated. */
@@ -111,9 +114,10 @@ public class BattleWindow extends JDialog
 	private final SpriteService spriteService;
 	private final ItemImages itemImages;
 	private final RuneTamerConfig config;
-	private final Consumer<GameSound> soundPlayer;
+	private final GameAudio audio;
 	private final Consumer<MonsterInstance> storedListener;
 	private final BiConsumer<MonsterInstance, List<Loot>> eliteLootListener;
+	private final Consumer<String> musicPlayer;
 	private final BattleAnimation animation = new BattleAnimation();
 	private BattleEngine engine;
 	private Point dragOffset;
@@ -221,7 +225,7 @@ public class BattleWindow extends JDialog
 
 	/**
 	 * The window stays above its owner, but not above other programs. The last listeners are told about caught monsters
-	 * that went to the storage, and what wild elites dropped.
+	 * that went to the storage, what wild elites dropped, and which species needs its music, or null if there is no battle.
 	 */
 	public BattleWindow(
 		Window owner,
@@ -229,18 +233,20 @@ public class BattleWindow extends JDialog
 		SpriteService spriteService,
 		ItemImages itemImages,
 		RuneTamerConfig config,
-		Consumer<GameSound> soundPlayer,
+		GameAudio audio,
 		Consumer<MonsterInstance> storedListener,
-		BiConsumer<MonsterInstance, List<Loot>> eliteLootListener)
+		BiConsumer<MonsterInstance, List<Loot>> eliteLootListener,
+		Consumer<String> musicPlayer)
 	{
 		super(owner, "RuneTamer Battle");
 		this.gameState = gameState;
 		this.spriteService = spriteService;
 		this.itemImages = itemImages;
 		this.config = config;
-		this.soundPlayer = soundPlayer;
+		this.audio = audio;
 		this.storedListener = storedListener;
 		this.eliteLootListener = eliteLootListener;
+		this.musicPlayer = musicPlayer;
 		setUndecorated(true);
 		// Only the button at the bottom closes it, so that nobody gets out of a battle without fleeing
 		setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
@@ -285,6 +291,7 @@ public class BattleWindow extends JDialog
 			gameState.getSave().setBattleSoundMuted(!gameState.getSave().isBattleSoundMuted());
 			gameState.save();
 			updateSoundButtonLabel();
+			updateMusic();
 		});
 		rightControls.add(soundBtn);
 
@@ -347,6 +354,12 @@ public class BattleWindow extends JDialog
 		soundBtn.setText(gameState.getSave().isBattleSoundMuted() ? "Sound: Off" : "Sound: On");
 	}
 
+	private void updateMusic()
+	{
+		boolean playing = engine != null && engine.getOutcome() == BattleEngine.Outcome.ONGOING && !gameState.getSave().isBattleSoundMuted();
+		musicPlayer.accept(playing ? engine.getEnemyMon().getSpeciesId() : null);
+	}
+
 	private void updateSpeedButtonLabel()
 	{
 		double speed = gameState.getSave().getBattleSpeed();
@@ -363,7 +376,7 @@ public class BattleWindow extends JDialog
 	{
 		if (!gameState.getSave().isBattleSoundMuted())
 		{
-			soundPlayer.accept(sound);
+			audio.play(sound);
 		}
 	}
 
@@ -423,6 +436,7 @@ public class BattleWindow extends JDialog
 				bounceTimer.stop();
 			}
 			stopAnimations();
+			musicPlayer.accept(null);
 			gameState.setInBattle(false);
 			if (turnInProgress)
 			{
@@ -447,6 +461,7 @@ public class BattleWindow extends JDialog
 			bounceTimer.stop();
 		}
 		stopAnimations();
+		musicPlayer.accept(null);
 		gameState.setInBattle(false);
 		super.dispose();
 	}
@@ -743,13 +758,27 @@ public class BattleWindow extends JDialog
 	private void attack(BattleAction action, Point from, Point to, Runnable onEnd)
 	{
 		Move move = action.getMove();
-		play(action.isCharging() ? GameSound.RAISE_STATS : GameSound.forMove(move));
+		// A move that hits more than once is shown that many times, each time faster
+		int hits = action.getHits();
+		double duration = getTurnDelayMs() * (1.0 + (hits - 1) * EXTRA_HIT_LENGTH);
 		BattleAnimation.Clip clip = config.moveAnimations()
-			? new BattleAnimation.Clip(getTurnDelayMs() * ANIMATION_LENGTH, (g, time) -> AttackPainter.paint(g, move, action.isCharging(), from, to, time))
-			: new BattleAnimation.Clip(getTurnDelayMs() * PLAIN_LENGTH, null);
-		if (action.isHit())
+			? new BattleAnimation.Clip(duration * ANIMATION_LENGTH, (g, time) ->
+			{
+				int hit = Math.min(hits - 1, (int) (time * hits));
+				AttackPainter.paint(g, move, action.isCharging(), from, to, time * hits - hit);
+			})
+			: new BattleAnimation.Clip(duration * PLAIN_LENGTH, null);
+		play(action.isCharging() ? GameSound.RAISE_STATS : MoveEffects.getStartSound(move));
+		for (int i = 0; i < hits; i++)
 		{
-			clip.at(AttackPainter.IMPACT, () -> play(GameSound.forHit(move, action.getEffectiveness())));
+			if (i > 0)
+			{
+				clip.at((double) i / hits, () -> play(MoveEffects.getStartSound(move)));
+			}
+			if (action.isHit())
+			{
+				clip.at((i + AttackPainter.IMPACT) / hits, () -> play(MoveEffects.getHitSound(move, action.getEffectiveness())));
+			}
 		}
 		animation.play(clip.at(1.0, onEnd));
 	}
@@ -876,7 +905,7 @@ public class BattleWindow extends JDialog
 	{
 		if (engine != null)
 		{
-			EvolutionDialog.play(this, spriteService, soundPlayer, config.evolutionAnimations(), engine.takeEvolutions());
+			EvolutionDialog.play(this, spriteService, audio, config.evolutionAnimations(), engine.takeEvolutions());
 		}
 	}
 
@@ -935,6 +964,7 @@ public class BattleWindow extends JDialog
 		boolean ongoing = engine.getOutcome() == BattleEngine.Outcome.ONGOING;
 		boolean canAct = ongoing && !turnInProgress;
 		gameState.setInBattle(ongoing);
+		updateMusic();
 
 		movesGrid.removeAll();
 		if (player != null)

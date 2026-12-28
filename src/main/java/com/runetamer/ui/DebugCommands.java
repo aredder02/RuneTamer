@@ -41,6 +41,7 @@ public class DebugCommands
 		"roamer [monster] - let a Wilderness boss or another monster roam",
 		"battle (monster) [level] [elite] [radiant] - start a wild battle",
 		"challenge (tamer) - battle a tamer or leader from anywhere",
+		"arena, slayer or champion [number|name] - battle an arena leader, Slayer master or Grandmaster. Without a number it is the next one",
 		"add (monster) [level] [radiant] - add a monster to your party or storage",
 		"xp (amount), level (level), hp (amount), status (condition) - change your lead monster",
 		"coins (amount), points (amount) - get coins or Slayer points",
@@ -48,7 +49,8 @@ public class DebugCommands
 		"crests (number), grandmasters (number) - set how many leaders you have beaten",
 		"heal - heal the party and refill your free heals",
 		"rested - let all tamers battle again at once",
-		"alert (token|elite|radiant|roamer|storage) - show an alert");
+		"alert (token|elite|radiant|roamer|storage) - show an alert",
+		"sound (number) - play a sound of the game");
 
 	/** The words of a command, with the numbers at the end and the words elite and radiant taken out. */
 	private static final class Arguments
@@ -122,6 +124,12 @@ public class DebugCommands
 				return startWildBattle(args);
 			case "challenge":
 				return startTrainerBattle(args);
+			case "arena":
+				return startLeaderBattle(TrainerData.Kind.CITY_GYM, args);
+			case "slayer":
+				return startLeaderBattle(TrainerData.Kind.SLAYER_GYM, args);
+			case "champion":
+				return startLeaderBattle(TrainerData.Kind.ELITE_FOUR, args);
 			case "add":
 				return addMonster(args);
 			case "xp":
@@ -269,9 +277,34 @@ public class DebugCommands
 	private String startTrainerBattle(Arguments args)
 	{
 		TrainerData trainer = NpcTrainerRegistry.matchNpc(args.name);
-		if (trainer == null || getBattleObstacle() != null)
+		return trainer == null ? unknown("tamer", args.name) : startTrainerBattle(trainer);
+	}
+
+	/**
+	 * Battles a leader by its place in the order, by its name, or the first one that is not beaten yet.
+	 */
+	private String startLeaderBattle(TrainerData.Kind kind, Arguments args)
+	{
+		List<TrainerData> leaders = GymRegistry.getByKind(kind);
+		if (!args.name.isEmpty())
 		{
-			return trainer == null ? unknown("tamer", args.name) : getBattleObstacle();
+			String wanted = simplify(args.name);
+			return leaders.stream().filter(leader -> simplify(leader.getNpcNames() + leader.getTitle()).contains(wanted)).findFirst()
+				.map(this::startTrainerBattle).orElseGet(() -> unknown("leader", args.name));
+		}
+		if (args.numbers.isEmpty())
+		{
+			return startTrainerBattle(leaders.stream().filter(leader -> !gameState.getSave().hasBeaten(leader)).findFirst().orElse(leaders.get(0)));
+		}
+		int number = args.getNumber(0, 1);
+		return number < 1 || number > leaders.size() ? "Choose a number from 1 to " + leaders.size() + "." : startTrainerBattle(leaders.get(number - 1));
+	}
+
+	private String startTrainerBattle(TrainerData trainer)
+	{
+		if (getBattleObstacle() != null)
+		{
+			return getBattleObstacle();
 		}
 		battleOpener.accept(new BattleEngine(gameState.getSave(), trainer, TrainerTeamBuilder.build(trainer)));
 		return "Started a battle with " + trainer.getName() + ".";

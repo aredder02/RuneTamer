@@ -280,6 +280,14 @@ public final class ItemRegistry
 		return ORE_TO_BALL.get(osrsItemId);
 	}
 
+	/**
+	 * The OSRS item that gives a bag item, or -1 if none does.
+	 */
+	static int getOsrsItemForBagItem(String itemId)
+	{
+		return OSRS_ITEM_TO_BAG_ITEM.entrySet().stream().filter(entry -> entry.getValue().equals(itemId)).map(Map.Entry::getKey).findFirst().orElse(-1);
+	}
+
 	public static String getBagItemForOsrsItem(int osrsItemId)
 	{
 		return OSRS_ITEM_TO_BAG_ITEM.get(osrsItemId);

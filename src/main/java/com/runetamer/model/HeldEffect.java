@@ -53,11 +53,8 @@ public enum HeldEffect
 	BREAK_HIT("Its hits have a %d%% chance to lower the foe's Defence and Magic Def."),
 	SLOW_HIT("Its hits have a %d%% chance to lower the foe's Speed."),
 
-	/** Raises the better attacking stat once per battle. */
-	ENTRY_ATTACK("Raises its best attacking stat the first time it enters a battle."),
-	ENTRY_SPEED("Raises its Speed the first time it enters a battle."),
-	/** Raises the better attacking stat by 2 stages once per battle. */
-	VENGEFUL("The first strong hit it takes in a battle sharply raises its best attacking stat."),
+	/** Raises the damage dealt for the rest of the battle once its holder took a strong hit. */
+	VENGEFUL("Deals %d%% more damage for the rest of a battle once it takes a strong hit."),
 	/** Charged moves are unleashed right away once per battle. */
 	QUICK_CHARGE("Unleashes its first charged move of a battle at once."),
 	FIELD_DURATION("Its field effects last %d turns longer."),

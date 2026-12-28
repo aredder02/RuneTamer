@@ -33,11 +33,9 @@ import com.runetamer.model.TrainerData;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
@@ -435,7 +433,7 @@ public class GameStateManager
 	}
 
 	/**
-	 * Lets the status conditions of the party act for a minute, unless it is in battle. Returns a text for each that wore off.
+	 * Lets the status conditions of the party act for a minute, unless it is in battle. Returns a text for each that hurt.
 	 */
 	public List<String> passMinute()
 	{
@@ -453,10 +451,14 @@ public class GameStateManager
 				continue;
 			}
 			changed = true;
-			StatusCondition ended = mon.passMinute(species);
-			if (ended != StatusCondition.NONE)
+			StatusCondition status = mon.getStatus();
+			int hpBefore = mon.getCurrentHp();
+			mon.passMinute(species);
+			int lost = hpBefore - mon.getCurrentHp();
+			if (lost > 0)
 			{
-				messages.add(mon.getDisplayName(species) + " is no longer " + ended.getDisplayName().toLowerCase(Locale.ROOT) + ".");
+				messages.add(mon.getDisplayName(species) + " lost " + lost + " HP to " + (status == StatusCondition.POISON ? "poison" : "its burn")
+					+ " (" + mon.getCurrentHp() + "/" + mon.getMaxHp(species) + " left).");
 			}
 		}
 		if (changed)
@@ -825,11 +827,11 @@ public class GameStateManager
 	}
 
 	/**
-	 * Trades Slayer points for a reward. Returns false if the player has too few.
+	 * Trades Slayer points for a reward. Returns false if the player has too few, or if the item is locked.
 	 */
 	public boolean buySlayerReward(SlayerRewards.Reward reward)
 	{
-		if (save.getSlayerPoints() < reward.getCost())
+		if (save.getSlayerPoints() < reward.getCost() || reward.getItem() != null && !ItemLocks.isUnlocked(save, reward.getItem()))
 		{
 			return false;
 		}
@@ -841,7 +843,6 @@ public class GameStateManager
 		else
 		{
 			save.addItem(reward.getItem().getId(), 1);
-			ItemLocks.unlock(save, reward.getItem());
 		}
 		save();
 		notifyListeners();
@@ -990,27 +991,6 @@ public class GameStateManager
 		save();
 		notifyListeners();
 		return true;
-	}
-
-	/**
-	 * Unlocks the OSRS items that a monster dropped. Returns those that were not dropped before.
-	 */
-	public List<Integer> unlockDrops(Collection<Integer> itemIds)
-	{
-		List<Integer> unlocked = new ArrayList<>();
-		for (int itemId : itemIds)
-		{
-			if (save.isStarterChosen() && ItemLocks.unlockOsrsItem(save, itemId))
-			{
-				unlocked.add(itemId);
-			}
-		}
-		if (!unlocked.isEmpty())
-		{
-			save();
-			notifyListeners();
-		}
-		return unlocked;
 	}
 
 	/**

@@ -217,7 +217,7 @@ public final class TrainerTeamBuilder
 
 	private static String pickGrandmasterItem(MonsterSpecies species, int index, boolean last, boolean physical)
 	{
-		String[] items = {"justiciar_chestguard", "imbued_heart", "blood_fury", physical ? "berserker_ring" : "seers_ring", "holy_book"};
+		String[] items = {"justiciar_chestguard", physical ? "amulet_of_torture" : "imbued_heart", "blood_fury", physical ? "berserker_ring" : "seers_ring", "holy_book"};
 		return last ? HeldItemRegistry.getTypeItem(species.getPrimaryType()).getId() : items[index % items.length];
 	}
 }

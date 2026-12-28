@@ -35,7 +35,7 @@ public class TrainerData
 	String id;
 	String name;
 	String title;
-	/** Where to find townsfolk, or null. */
+	/** Where to find the trainer. */
 	String location;
 	/** The badge of a city gym, or null. */
 	String badgeName;

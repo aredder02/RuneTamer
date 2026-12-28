@@ -102,7 +102,7 @@ public class StorageWindow extends JDialog
 		gameState.addListener(stateListener);
 		rebuild();
 		pack();
-		setLocationRelativeTo(parent);
+		setLocationRelativeTo(WindowOwner.near(parent));
 	}
 
 	@Override

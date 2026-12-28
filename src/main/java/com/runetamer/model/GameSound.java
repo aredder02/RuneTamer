@@ -2,6 +2,7 @@ package com.runetamer.model;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Set;
 import net.runelite.api.gameval.SoundEffectID;
 
 /**
@@ -22,6 +23,9 @@ public final class GameSound
 		ALERTS
 	}
 
+	/** Sounds that players found annoying. They are never played, whatever asks for them. */
+	private static final Set<Integer> BLACKLIST = Set.of(SoundEffectID.BANK_BELL);
+
 	private static final GameSound WEAK_HIT = new GameSound(Kind.MOVES, "WEAK_HIT", SoundEffectID.WOOD_SWORD_CRUSH);
 	private static final GameSound HIT = new GameSound(Kind.MOVES, "HIT", SoundEffectID.UNARMED_PUNCH);
 	private static final GameSound STRONG_HIT = new GameSound(Kind.MOVES, "STRONG_HIT", SoundEffectID.GRANITE_MAUL);
@@ -33,22 +37,20 @@ public final class GameSound
 	public static final GameSound BALL_CLOSE = new GameSound(Kind.ORBS, "BALL_CLOSE", SoundEffectID.HUNTING_BOXTRAP);
 	public static final GameSound BALL_SHAKE = new GameSound(Kind.ORBS, "BALL_SHAKE", SoundEffectID.HUNTING_LAYBOXTRAP);
 	public static final GameSound BROKE_FREE = new GameSound(Kind.ORBS, "BROKE_FREE", SoundEffectID.HUNTING_SMOKEPUFF_ESCAPE);
-	public static final GameSound CAUGHT = new GameSound(Kind.ORBS, "CAUGHT", SoundEffectID.FANFARE);
+	public static final GameSound CAUGHT = new GameSound(Kind.ORBS, "CAUGHT", SoundEffectID.FOUND_GEM);
 	public static final GameSound FLEE = new GameSound(Kind.MOVES, "FLEE", SoundEffectID.RUNONSPOT);
 	public static final GameSound LOOT = new GameSound(Kind.REWARDS, "LOOT", SoundEffectID.COINS_JINGLE_1);
-	public static final GameSound LEVEL_UP = new GameSound(Kind.REWARDS, "LEVEL_UP", SoundEffectID.TRAILBLAZER_UNLOCK_TWUNKLES);
+	/** The fireworks of a new skill level. The tune that goes with them is music, which can't be played as a sound. */
+	public static final GameSound LEVEL_UP = new GameSound(Kind.REWARDS, "LEVEL_UP", SoundEffectID.FIREWORK);
 
 	/** The banners over the game. */
-	public static final GameSound TOKEN_ALERT = new GameSound(Kind.ALERTS, "TOKEN_ALERT", SoundEffectID.TRAILBLAZER_UNLOCK_POWER);
+	public static final GameSound TOKEN_ALERT = new GameSound(Kind.ALERTS, "TOKEN_ALERT", SoundEffectID.DRAGON_ATTACK);
 	public static final GameSound ELITE_ALERT = new GameSound(Kind.ALERTS, "ELITE_ALERT", SoundEffectID.GODWARS_GONG);
-	public static final GameSound RADIANT_ALERT = new GameSound(Kind.ALERTS, "RADIANT_ALERT", SoundEffectID.TRAILBLAZER_UNLOCK_MAP);
+	public static final GameSound RADIANT_ALERT = new GameSound(Kind.ALERTS, "RADIANT_ALERT", SoundEffectID.PRAYER_RECHARGE);
 	public static final GameSound FALLEN_ALERT = new GameSound(Kind.ALERTS, "FALLEN_ALERT", SoundEffectID.BELL_PEAL);
 	public static final GameSound ROAMER_ALERT = new GameSound(Kind.ALERTS, "ROAMER_ALERT", SoundEffectID.HOWL1);
-	public static final GameSound STORAGE_ALERT = new GameSound(Kind.ALERTS, "STORAGE_ALERT", SoundEffectID.BANK_BELL);
 
-	public static final GameSound EVOLUTION_START = new GameSound(Kind.EVOLUTION, "EVOLUTION_START", SoundEffectID.SPIRIT_TRANSFORM_START);
 	public static final GameSound EVOLUTION_END = new GameSound(Kind.EVOLUTION, "EVOLUTION_END", SoundEffectID.FANFARE);
-	public static final GameSound EVOLUTION_SPARKLE = new GameSound(Kind.EVOLUTION, "EVOLUTION_SPARKLE", SoundEffectID.TRAILBLAZER_UNLOCK_TWUNKLES);
 	/** A rising scale for while a monster changes its shape. */
 	public static final List<GameSound> EVOLUTION_NOTES = Arrays.asList(
 		new GameSound(Kind.EVOLUTION, "NOTE_1", SoundEffectID.CHARMFLUTE_LOW_C),
@@ -91,6 +93,14 @@ public final class GameSound
 		}
 		return new GameSound(Kind.MOVES, "MOVE_" + move.getType(),
 			move.getCategory() == MoveCategory.PHYSICAL ? getSwingSound(move.getType()) : getCastSound(move.getType()));
+	}
+
+	/**
+	 * The sound of a move that doesn't sound like others of its type.
+	 */
+	public static GameSound forMove(Move move, int soundId)
+	{
+		return new GameSound(Kind.MOVES, "MOVE_" + move.getId(), soundId);
 	}
 
 	private static int getSwingSound(RuneType type)
@@ -162,6 +172,16 @@ public final class GameSound
 			: effectiveness < 1.0 ? WEAK_HIT : HIT;
 	}
 
+	/**
+	 * The sound of a move that hits and has a sound of its own for that. Hits that are strong or weak still sound like others.
+	 */
+	public static GameSound forHit(Move move, double effectiveness, int soundId)
+	{
+		return effectiveness > 1.0 || effectiveness < 1.0 && move.getCategory() == MoveCategory.PHYSICAL
+			? forHit(move, effectiveness)
+			: new GameSound(Kind.MOVES, "HIT_" + move.getId(), soundId);
+	}
+
 	private static int getMagicHitSound(RuneType type)
 	{
 		switch (type)
@@ -187,6 +207,19 @@ public final class GameSound
 			default:
 				return SoundEffectID.MAGIC_DART_HIT;
 		}
+	}
+
+	/**
+	 * A sound to try out with the debug commands.
+	 */
+	public static GameSound forTest(int soundId)
+	{
+		return new GameSound(Kind.ALERTS, "TEST", soundId);
+	}
+
+	public boolean isBlacklisted()
+	{
+		return BLACKLIST.contains(soundId);
 	}
 
 	public int getSoundId()

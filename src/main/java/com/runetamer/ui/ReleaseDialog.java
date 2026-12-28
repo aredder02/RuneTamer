@@ -28,7 +28,7 @@ final class ReleaseDialog
 	private static boolean confirm(Component parent, MonsterInstance mon)
 	{
 		String[] options = {"Release forever", "Keep"};
-		return JOptionPane.showOptionDialog(parent, "Release " + describe(mon) + "?\nIt is gone forever, and you can't undo this."
+		return JOptionPane.showOptionDialog(WindowOwner.near(parent), "Release " + describe(mon) + "?\nIt is gone forever, and you can't undo this."
 				+ (mon.getHeldItemId() == null ? "" : "\nIts held item returns to your bag."),
 			"Release", JOptionPane.DEFAULT_OPTION, JOptionPane.WARNING_MESSAGE, null, options, options[1]) == 0;
 	}

@@ -48,7 +48,7 @@ class TrialDialog extends JDialog
 			sprite.setPreferredSize(new Dimension(40, 40));
 			sprite.setIcon(spriteService.getSprite(species, 36, false, sprite::setIcon));
 			card.add(sprite, BorderLayout.WEST);
-			card.add(ShopWindow.info(species.getName(), describeOrigin(species)), BorderLayout.CENTER);
+			card.add(ShopWindow.info(null, species.getName(), describeOrigin(species)), BorderLayout.CENTER);
 			card.add(ShopWindow.lbl(registered ? "✓ Registered" : "Missing", registered ? DONE : ShopWindow.TEXT_MUTED, 13f, Font.BOLD), BorderLayout.EAST);
 			list.add(card);
 			list.add(Box.createVerticalStrut(4));
@@ -70,7 +70,7 @@ class TrialDialog extends JDialog
 		root.add(scroll, BorderLayout.CENTER);
 		setContentPane(root);
 		pack();
-		setLocationRelativeTo(parent);
+		setLocationRelativeTo(WindowOwner.near(parent));
 	}
 
 	private static String describeOrigin(MonsterSpecies species)

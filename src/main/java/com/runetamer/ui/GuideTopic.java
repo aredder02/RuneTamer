@@ -15,13 +15,12 @@ enum GuideTopic
 			+ "<br><br>" + GuideText.challengeRules()
 			+ "<br><br>The <b>Run Card</b> is a picture of your run to share, and a small box over the game shows your progress. The plugin settings can hide it."),
 	ITEM_DROP("The Item Drop rule",
-		"Shop items and orbs unlock with the crests that shops ask for. Items that no shop sells stay locked until a monster drops them. "
-			+ "A drop also unlocks an item early."
-			+ "<br><br>Tradeable OSRS items show a lock in your inventory, equipment and bank until a monster drops one. "
-			+ "Cheap ones, up to a store value of 150, are free from the start, and every crest raises that limit. "
-			+ "This is only a reminder: RuneTamer can't stop you from using them."
-			+ "<br><br>Open <b>Item Unlocks</b> on the Saves & Challenges page to see what is locked, and to look up any item."
-			+ "<br><br>Every wild elite you defeat drops an <b>Unlock Scroll</b>. Use it from your bag to unlock any one item, from RuneTamer or OSRS."),
+		"Every crest unlocks more items, and the endgame items unlock with the Grandmasters and their champion. Getting an item as a drop does not unlock it."
+			+ "<br><br>This covers the items and orbs of RuneTamer and every tradeable OSRS item. Cheap OSRS items, up to a store value of 150, are free from the start. "
+			+ "The others show a lock, and RuneTamer ignores your clicks that would equip, eat or use them. You can still drop, bank, sell or take them off. "
+			+ "The plugin settings can turn that off."
+			+ "<br><br>Open <b>Item Unlocks</b> on the Saves & Challenges page for a list of all items and what unlocks them."
+			+ "<br><br>Every wild elite you defeat drops an <b>Unlock Scroll</b>. Use it from your bag to unlock any one item early, from RuneTamer or OSRS."),
 	CATCHING("Catching and catch rate",
 		"The catch rate shows how easy a species is to catch: goblins have 220, raid bosses about 15. "
 			+ "Your chance is roughly the catch rate times the orb's bonus, out of 255."
@@ -61,7 +60,7 @@ enum GuideTopic
 			+ "<br><br>Click the slot to put the item in your bag or to pick another one from it."
 			+ "<br><br><b>Choosing one:</b> point at an item to read what it does. Some simply make moves stronger, others fit a plan: "
 			+ "robes for one type, masks that poison or burn with every hit, armour that survives a lethal blow, "
-			+ "or weapons that hit much harder but lock the holder into one move."),
+			+ "or weapons that hit harder but lock the holder into one move."),
 	STATS("Talent and training",
 		"<b>Talent</b> (0-31) is what a monster is born with. It differs per stat and never changes, so catch several to find a good one. "
 			+ "Radiant monsters and elites have at least 20 in every stat."
@@ -127,7 +126,7 @@ enum GuideTopic
 			+ "to make a random Wilderness boss roam, instead of giving a token. It waits in the Battle tab until you fight it, and only one roams at a time."),
 	TRAINERS("Tamers around the world",
 		"Many ordinary people battle too. Stand next to one, right-click and choose Challenge. "
-			+ "They pay coins, more the first time, and rest for 10 minutes after you beat them. The plugin settings can change how long they rest, or turn these tamers off."
+			+ "They pay coins after the battle, and rest for 10 minutes after you beat them. The plugin settings can change how long they rest, or turn these tamers off."
 			+ "<br><br>" + GuideText.townsfolk()
 			+ "<br><br>Others with one of these names as a word in their own battle as well, such as any Guard or Wizard."),
 	GYMS("Arenas and Grandmasters",
@@ -146,7 +145,9 @@ enum GuideTopic
 			+ "<br><br>Right-click any of them and choose RuneTamer Rewards to trade points for Slayer Orbs, Sanfew Serums, Gilded Shards, held items and the Beer of Wisdom. "
 			+ "That gives a party monster 25% of the XP between its level and the next. Drink it outside of battle, from the Food page of the bag."),
 	PLACES("Shops, healing and storage",
-		"Right-click a shopkeeper and choose the RuneTamer shop option to trade."
+		"Colored pins mark the people who do something in RuneTamer: yellow for shopkeepers, green for healers, blue for tamers, orange for arena leaders, "
+			+ "red for Slayer masters and purple for the Grandmasters and their champion. The plugin settings can hide each kind."
+			+ "<br><br>Right-click a shopkeeper and choose the RuneTamer shop option to trade."
 			+ "<br><br>Right-click an altar, priest, monk or nurse and choose RuneTamer Heal. "
 			+ "Any altar you can pray at works. "
 			+ "You can hold 3 free heals, and every 10 kills in OSRS earn one back. "

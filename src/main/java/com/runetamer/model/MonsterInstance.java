@@ -355,26 +355,24 @@ public class MonsterInstance
 
 	/**
 	 * Lets a minute outside of battle pass. Poison and burns hurt, but never knock the monster out, and all conditions
-	 * except poison wear off. Returns the condition that wore off, or NONE.
+	 * except poison wear off.
 	 */
-	public StatusCondition passMinute(MonsterSpecies species)
+	public void passMinute(MonsterSpecies species)
 	{
 		StatusCondition current = getStatus();
 		if (current == StatusCondition.NONE || isFainted())
 		{
-			return StatusCondition.NONE;
+			return;
 		}
 		if (current.isDamaging())
 		{
 			currentHp = Math.max(1, currentHp - Math.max(1, getMaxHp(species) / OUT_OF_BATTLE_DAMAGE_DIVISOR));
 		}
 		statusMinutes++;
-		if (current.getMinutes() == 0 || statusMinutes < current.getMinutes())
+		if (current.getMinutes() > 0 && statusMinutes >= current.getMinutes())
 		{
-			return StatusCondition.NONE;
+			setStatus(StatusCondition.NONE);
 		}
-		setStatus(StatusCondition.NONE);
-		return current;
 	}
 
 	public List<MoveSlot> getMoves()
