@@ -10,6 +10,7 @@ import com.runetamer.data.ItemRegistry;
 import com.runetamer.data.NpcTrainerRegistry;
 import com.runetamer.data.SpeciesRegistry;
 import com.runetamer.model.BallTier;
+import com.runetamer.model.ChallengeRule;
 import com.runetamer.model.EvolutionEvent;
 import com.runetamer.model.ItemDefinition;
 import com.runetamer.model.MonsterInstance;
@@ -47,7 +48,7 @@ public class DebugCommands
 		"crests (number), grandmasters (number) - set how many leaders you have beaten",
 		"heal - heal the party and refill your free heals",
 		"rested - let all tamers battle again at once",
-		"alert (token|elite|roamer|storage) - show an alert");
+		"alert (token|elite|radiant|roamer|storage) - show an alert");
 
 	/** The words of a command, with the numbers at the end and the words elite and radiant taken out. */
 	private static final class Arguments
@@ -291,6 +292,10 @@ public class DebugCommands
 		PlayerSave save = gameState.getSave();
 		int level = clampLevel(args.getNumber(0, 50));
 		boolean partyFull = save.getParty().size() >= PARTY_SIZE;
+		if (partyFull && save.hasRule(ChallengeRule.UIM))
+		{
+			return "Your party is full, and you have no storage in UIM Mode.";
+		}
 		(partyFull ? save.getStorage() : save.getParty()).add(MonsterFactory.create(species.getId(), level, args.radiant, false));
 		save.recordCaught(species.getId(), args.radiant);
 		return species.getName() + " Lv." + level + (partyFull ? " is in your storage." : " joined your party.");
@@ -301,6 +306,10 @@ public class DebugCommands
 		if (gameState.isInBattle())
 		{
 			return "Finish your battle first.";
+		}
+		if (gameState.getSave().getParty().isEmpty())
+		{
+			return "Your party is empty.";
 		}
 		MonsterInstance lead = gameState.getSave().getParty().get(0);
 		MonsterSpecies species = SpeciesRegistry.get(lead.getSpeciesId());

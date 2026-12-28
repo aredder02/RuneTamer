@@ -13,9 +13,11 @@ import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.GridLayout;
+import java.awt.Rectangle;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.util.List;
+import java.util.function.BooleanSupplier;
 import java.util.function.IntConsumer;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -46,6 +48,7 @@ public class StorageWindow extends JDialog
 
 	private final GameStateManager gameState;
 	private final SpriteService spriteService;
+	private final BooleanSupplier animated;
 	private final JPanel partyGrid = new JPanel(new GridLayout(1, PARTY_SIZE, GAP, GAP));
 	private final JPanel storageGrid = new JPanel(new GridLayout(ROWS, COLUMNS, GAP, GAP));
 	private final JLabel partyLabel = headerLabel(SwingConstants.LEFT);
@@ -57,11 +60,12 @@ public class StorageWindow extends JDialog
 	private final Runnable stateListener = () -> SwingUtilities.invokeLater(this::rebuild);
 	private int page;
 
-	public StorageWindow(Component parent, GameStateManager gameState, SpriteService spriteService)
+	public StorageWindow(Component parent, GameStateManager gameState, SpriteService spriteService, BooleanSupplier animated)
 	{
 		super(WindowOwner.of(parent));
 		this.gameState = gameState;
 		this.spriteService = spriteService;
+		this.animated = animated;
 
 		setTitle("RuneTamer Storage Box");
 		setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
@@ -181,10 +185,15 @@ public class StorageWindow extends JDialog
 
 	private JPanel monsterSlot(MonsterInstance mon, MonsterSpecies species, int index, String hint, IntConsumer onClick)
 	{
-		JPanel slot = emptySlot();
+		MonsterCard slot = new MonsterCard(new BorderLayout(), animated);
+		slot.setPreferredSize(SLOT_SIZE);
 		slot.setBackground(BG_CARD);
+		if (mon.isShiny())
+		{
+			slot.setRadiant(new Rectangle(24, 18, 46, 42));
+		}
 		slot.setBorder(BorderFactory.createCompoundBorder(
-			BorderFactory.createLineBorder(mon.isShiny() ? ACCENT_GOLD : BORDER),
+			BorderFactory.createLineBorder(BORDER),
 			BorderFactory.createEmptyBorder(3, 3, 3, 3)
 		));
 		slot.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));

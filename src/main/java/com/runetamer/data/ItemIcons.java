@@ -17,6 +17,7 @@ public final class ItemIcons
 	{
 		ICONS.put(Loot.COINS, ItemID.COINS);
 		ICONS.put("gilded_shard", ItemID.PRIF_CRYSTAL_SHARD);
+		ICONS.put(ItemRegistry.UNLOCK_SCROLL, ItemID.RAIDS_PRAYERSCROLL);
 
 		ICONS.put("sanfew_serum", ItemID.SANFEW_SALVE_4_DOSE);
 		ICONS.putAll(HeldItemRegistry.getIcons());

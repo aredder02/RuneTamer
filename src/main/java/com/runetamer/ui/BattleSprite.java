@@ -6,6 +6,7 @@ import java.awt.AlphaComposite;
 import java.awt.Color;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
+import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 import java.util.Objects;
@@ -29,6 +30,7 @@ class BattleSprite extends JLabel
 	private double shrink;
 	private boolean fainted;
 	private BallTier ball;
+	private boolean radiant;
 	/** The color of the line around the sprite, or null. */
 	private Color outlineColor;
 	private BufferedImage outline;
@@ -40,6 +42,18 @@ class BattleSprite extends JLabel
 		{
 			outlineColor = color;
 			outline = null;
+			repaint();
+		}
+	}
+
+	/**
+	 * Surrounds the monster with light and twinkling stars. They only move when the sprite is painted again.
+	 */
+	void setRadiant(boolean radiant)
+	{
+		if (this.radiant != radiant)
+		{
+			this.radiant = radiant;
 			repaint();
 		}
 	}
@@ -100,6 +114,11 @@ class BattleSprite extends JLabel
 				g.translate(-centerX, -centerY);
 			}
 			Icon icon = getIcon();
+			boolean shining = radiant && !fainted;
+			if (shining)
+			{
+				Radiance.paintGlow(g, centerX, centerY, getHeight() * 0.52, Radiance.now());
+			}
 			if (icon != null)
 			{
 				// The border makes the sprite bounce
@@ -117,6 +136,10 @@ class BattleSprite extends JLabel
 					g.drawImage(outline, x - SpriteOutline.WIDTH, y - SpriteOutline.WIDTH, null);
 				}
 				icon.paintIcon(this, g, x, y);
+			}
+			if (shining)
+			{
+				Radiance.paintSparkles(g, new Rectangle(6, 6, getWidth() - 12, getHeight() - 12), Radiance.now(), 8, 11);
 			}
 		}
 		g.dispose();

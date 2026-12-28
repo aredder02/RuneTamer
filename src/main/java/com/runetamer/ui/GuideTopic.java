@@ -9,6 +9,19 @@ enum GuideTopic
 		"Kill a monster in OSRS to bank an encounter with it, then fight it from the Battle tab. "
 			+ "Bosses only bank one in 1 out of 5 kills. "
 			+ "Its level follows its OSRS combat level, up to 85, and the Battle tab shows which levels it can have. Raid bosses are always level 90."),
+	SAVES("Saves and challenges",
+		"The Saves & Challenges page of the More tab holds all your saves. Starting a challenge makes a new save with its rules, and you can switch between saves whenever you are not in a battle. "
+			+ "Pick a ready-made challenge, or put your own together under Advanced / Custom Rules."
+			+ "<br><br>" + GuideText.challengeRules()
+			+ "<br><br>The <b>Run Card</b> is a picture of your run to share, and a small box over the game shows your progress. The plugin settings can hide it."),
+	ITEM_DROP("The Item Drop rule",
+		"Shop items and orbs unlock with the crests that shops ask for. Items that no shop sells stay locked until a monster drops them. "
+			+ "A drop also unlocks an item early."
+			+ "<br><br>Tradeable OSRS items show a lock in your inventory, equipment and bank until a monster drops one. "
+			+ "Cheap ones, up to a store value of 150, are free from the start, and every crest raises that limit. "
+			+ "This is only a reminder: RuneTamer can't stop you from using them."
+			+ "<br><br>Open <b>Item Unlocks</b> on the Saves & Challenges page to see what is locked, and to look up any item."
+			+ "<br><br>Every wild elite you defeat drops an <b>Unlock Scroll</b>. Use it from your bag to unlock any one item, from RuneTamer or OSRS."),
 	CATCHING("Catching and catch rate",
 		"The catch rate shows how easy a species is to catch: goblins have 220, raid bosses about 15. "
 			+ "Your chance is roughly the catch rate times the orb's bonus, out of 255."
@@ -56,7 +69,7 @@ enum GuideTopic
 			+ "Which stat depends on the enemy: click it in the Runepedia to see what it trains. "
 			+ "At level 100 every point of Training is worth one stat point."
 			+ "<br><br>A <b>temperament</b> raises one stat by 10% and lowers another."
-			+ "<br><br>Click a monster in the Party tab to see its own."),
+			+ "<br><br>Click a monster in the Party tab to see its own. There you can also release it, which is forever."),
 	BATTLES("Battles",
 		"The faster monster goes first."
 			+ "<br><br>Physical moves use Attack against Defence, magic moves use Magic Attack against Magic Defence."
@@ -105,7 +118,7 @@ enum GuideTopic
 			+ "The monster's info shows a hint for each, and a shard that does nothing is not used up."
 			+ "<br><br>Some monsters have several hidden evolutions. Use the shard before the monster evolves by levelling up, or choose Stop Evolving to keep it in its form."),
 	RARE("Radiant monsters and elites",
-		"Any wild monster can be <b>radiant</b>, with its own colour and more Talent."
+		"Any wild monster can be <b>radiant</b>, with its own colour, a shimmering frame and more Talent. An alert tells you when you meet one."
 			+ "<br><br><b>Elites</b> have a red frame. They are about 65% stronger than others of their kind and can't be caught, so bring several monsters or one of a much higher level. They always drop a Gilded Shard, more coins and often a held item or a Sanfew Serum."),
 	ROAMING("Bosses and roamers",
 		"Every boss has a 1/5 chance to bank an encounter with itself when you defeat it."

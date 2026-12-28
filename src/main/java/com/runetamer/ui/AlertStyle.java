@@ -14,6 +14,7 @@ public enum AlertStyle
 {
 	BOSS_TOKEN(new Color(255, 160, 40), new Color(255, 220, 160), GameSound.TOKEN_ALERT),
 	ELITE(new Color(235, 45, 50), new Color(255, 165, 160), GameSound.ELITE_ALERT),
+	RADIANT(new Color(255, 125, 215), new Color(255, 235, 170), GameSound.RADIANT_ALERT),
 	ROAMER(new Color(85, 190, 255), new Color(200, 235, 255), GameSound.ROAMER_ALERT),
 	STORAGE(new Color(100, 210, 110), new Color(205, 250, 205), GameSound.STORAGE_ALERT);
 

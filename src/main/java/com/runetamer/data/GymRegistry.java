@@ -14,8 +14,6 @@ import java.util.Map;
 
 public final class GymRegistry
 {
-	/** How far the level cap lies above the strongest monster of the next gym. */
-	private static final int LEVEL_CAP_MARGIN = 2;
 	private static final Map<String, TrainerData> TRAINERS = new LinkedHashMap<>();
 
 	static
@@ -220,18 +218,20 @@ public final class GymRegistry
 	}
 
 	/**
-	 * The highest level that monsters can train to with the level cap on: just above the next gym that is not beaten yet.
+	 * The highest level that monsters can train to with the level cap on: that of the next gym that is not beaten yet.
 	 */
-	public static int getLevelCap(Collection<String> badges)
+	public static int getLevelCap(PlayerSave save)
 	{
-		for (TrainerData gym : getByKind(Kind.CITY_GYM))
-		{
-			if (!badges.contains(gym.getBadgeName()))
-			{
-				return Math.min(MonsterInstance.MAX_LEVEL, gym.getHighestLevel() + LEVEL_CAP_MARGIN);
-			}
-		}
-		return MonsterInstance.MAX_LEVEL;
+		TrainerData next = getNextArena(save);
+		return next == null ? MonsterInstance.MAX_LEVEL : next.getHighestLevel();
+	}
+
+	/**
+	 * The first arena whose leader the player has not beaten yet, or null.
+	 */
+	public static TrainerData getNextArena(PlayerSave save)
+	{
+		return getByKind(Kind.CITY_GYM).stream().filter(gym -> !save.hasBeaten(gym)).findFirst().orElse(null);
 	}
 
 	/**

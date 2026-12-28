@@ -1,5 +1,6 @@
 package com.runetamer.ui;
 
+import com.runetamer.data.ItemLocks;
 import com.runetamer.data.ItemRegistry;
 import com.runetamer.data.ShopRegistry.ShopStock;
 import com.runetamer.model.BallTier;
@@ -217,7 +218,7 @@ public class ShopWindow extends JDialog
 				card.add(info(tier.getDisplayName() + " (Owned: " + save.getBallCount(tier) + ")",
 					tier.getBonusMultiplier() + "x catch rate"), BorderLayout.CENTER);
 
-				JButton buy = buyButton(save, tier.getShopPrice(), tier.getRequiredBadges());
+				JButton buy = buyButton(save, tier.getShopPrice(), ItemLocks.getRequiredCrests(save, tier));
 				buy.addActionListener(e ->
 				{
 					gameState.buyBall(tier, amount);
@@ -244,7 +245,7 @@ public class ShopWindow extends JDialog
 				JPanel card = card();
 				card.add(info(def.getName() + " (Owned: " + save.getItemCount(itemId) + ")", def.getDescription()), BorderLayout.CENTER);
 
-				JButton buy = buyButton(save, def.getShopPrice(), def.getRequiredBadges());
+				JButton buy = buyButton(save, def.getShopPrice(), ItemLocks.getRequiredCrests(save, def));
 				buy.addActionListener(e ->
 				{
 					gameState.buyShopItem(itemId, amount);
@@ -266,6 +267,11 @@ public class ShopWindow extends JDialog
 		JButton buy = new JButton(unlocked
 			? (amount == 1 ? "Buy " : "Buy " + amount + " for ") + price * amount + " gp"
 			: "Needs " + requiredBadges + (requiredBadges == 1 ? " crest" : " crests"));
+		if (!unlocked)
+		{
+			buy.setDisabledIcon(new LockIcon(14));
+			buy.setIcon(buy.getDisabledIcon());
+		}
 		buy.setFocusable(false);
 		buy.setEnabled(unlocked && save.getCoins() >= price * amount);
 		return buy;

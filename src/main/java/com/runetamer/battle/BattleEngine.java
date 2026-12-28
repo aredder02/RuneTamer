@@ -2,13 +2,16 @@ package com.runetamer.battle;
 
 import com.runetamer.battle.BattleLogEntry.Kind;
 import com.runetamer.data.HeldItemRegistry;
+import com.runetamer.data.ItemLocks;
 import com.runetamer.data.ItemRegistry;
 import com.runetamer.data.MoveRegistry;
 import com.runetamer.data.SpeciesRegistry;
 import com.runetamer.model.BallTier;
+import com.runetamer.model.ChallengeRule;
 import com.runetamer.model.Combo;
 import com.runetamer.model.ComboCondition;
 import com.runetamer.model.EvolutionEvent;
+import com.runetamer.model.FallenMonster;
 import com.runetamer.model.FieldEffect;
 import com.runetamer.model.HeldEffect;
 import com.runetamer.model.ItemDefinition;
@@ -103,6 +106,8 @@ public class BattleEngine
 	private boolean enemyHitFlash;
 	private BattleAction lastAction;
 	private final List<EvolutionEvent> evolutions = new ArrayList<>();
+	/** The monsters that were lost to permadeath since the window last asked. */
+	private final List<FallenMonster> fallen = new ArrayList<>();
 	/** The caught monster that went to the storage because the party was full, or null. */
 	private MonsterInstance stored;
 	/** The effects of held items that work once per battle, with the monsters that used them up. */
@@ -336,6 +341,8 @@ public class BattleEngine
 		useEmergencyItem(getEnemyMon());
 		boolean enemyFainted = checkEnemyFainted();
 		boolean playerFainted = outcome == Outcome.ONGOING && checkPlayerFainted();
+		// It is lost even if it won the battle with its last blow
+		buryFallen();
 		return enemyFainted || playerFainted;
 	}
 
@@ -457,6 +464,11 @@ public class BattleEngine
 			addLog(Kind.FAILED, "Elite monsters are too powerful to be caught!");
 			return false;
 		}
+		if (!ItemLocks.isUnlocked(save, ball))
+		{
+			addLog(Kind.FAILED, ball.getDisplayName() + "s are locked. " + ItemLocks.describeLock(ball.getRequiredBadges()) + ".");
+			return false;
+		}
 		if (!save.consumeBall(ball))
 		{
 			addLog(Kind.FAILED, "You don't have any " + ball.getDisplayName() + "s left!");
@@ -492,6 +504,11 @@ public class BattleEngine
 				save.getParty().add(enemy);
 				addLog(Kind.CAUGHT, "Success! " + enemy.getDisplayName(enemySpecies) + " joined your party!");
 			}
+			else if (save.hasRule(ChallengeRule.UIM))
+			{
+				save.setWaitingMonster(enemy);
+				addLog(Kind.CAUGHT, "Success! But your party is full, and you have no storage. Choose who to release.");
+			}
 			else
 			{
 				save.getStorage().add(enemy);
@@ -499,6 +516,10 @@ public class BattleEngine
 				addLog(Kind.CAUGHT, "Success! Your party is full, so " + enemy.getDisplayName(enemySpecies) + " was sent to storage!");
 			}
 			grantVictoryRewards(enemy, enemySpecies, true);
+			if (Leveling.applyCap(save, enemy))
+			{
+				addLog(enemy.getDisplayName(enemySpecies) + " was brought down to the level cap, Lv." + enemy.getLevel() + ".");
+			}
 			return false;
 		}
 		else
@@ -536,7 +557,7 @@ public class BattleEngine
 	 */
 	public boolean canUseItem(ItemDefinition item)
 	{
-		return playerMon != null && !playerMon.isFainted() && item.getXpPercent() == 0 && (ItemUse.hasEffect(item, playerMon, getPlayerSpecies())
+		return playerMon != null && !playerMon.isFainted() && item.getXpPercent() == 0 && ItemLocks.isUnlocked(save, item) && (ItemUse.hasEffect(item, playerMon, getPlayerSpecies())
 			|| item.getBoosts().stream().anyMatch(boost -> getStage(playerMon, boost.getStat()) < StatChange.MAX_STAGE));
 	}
 
@@ -648,7 +669,7 @@ public class BattleEngine
 	 */
 	private int getFleeOdds()
 	{
-		if (playerMon == null || playerMon.isFainted())
+		if (playerMon == null || playerMon.isFainted() || save.hasRule(ChallengeRule.RANDOMIZER))
 		{
 			return FLEE_ROLL;
 		}
@@ -1624,6 +1645,10 @@ public class BattleEngine
 		{
 			save.getBadges().add(trainer.getBadgeName());
 			addLog(Kind.REWARD, "You earned the " + trainer.getCrestTitle() + "!");
+			if (save.hasRule(ChallengeRule.LEVEL_CAP))
+			{
+				addLog(Kind.REWARD, "The level cap is now Lv." + Leveling.getCap(save) + ".");
+			}
 		}
 		else if (firstWin && trainer.isEliteFour())
 		{
@@ -1660,6 +1685,7 @@ public class BattleEngine
 	private void dropItem(ItemDefinition item)
 	{
 		save.addItem(item.getId(), 1);
+		ItemLocks.unlock(save, item);
 		loot.add(new Loot(item.getId(), item.getName(), 1));
 	}
 
@@ -1670,18 +1696,52 @@ public class BattleEngine
 			return false;
 		}
 		addLog(Kind.FAINT, playerMon.getDisplayName(getPlayerSpecies()) + " was knocked out!");
+		buryFallen();
 
 		MonsterInstance next = findFirstAlivePlayerMon();
 		if (next == null || next.isFainted())
 		{
 			outcome = Outcome.DEFEAT;
-			addLog(Kind.FAINT, "All your monsters are knocked out! Heal them at an altar, priest or nurse to try again.");
+			addLog(Kind.FAINT, !save.hasRule(ChallengeRule.PERMADEATH) ? "All your monsters are knocked out! Heal them at an altar, priest or nurse to try again."
+				: save.isRunOver() ? "All your monsters have fallen. Your run is over."
+				: "Your whole party has fallen. The monsters in your storage are all you have left.");
 			return true;
 		}
 		playerMon = next;
 		addLog("You called on " + playerMon.getDisplayName(getPlayerSpecies()) + "!");
 		enterBattle(playerMon, getEnemyMon());
 		return true;
+	}
+
+	/**
+	 * With permadeath, takes knocked out party members away for good. Their held items go back to the bag.
+	 */
+	private void buryFallen()
+	{
+		if (!save.hasRule(ChallengeRule.PERMADEATH))
+		{
+			return;
+		}
+		for (MonsterInstance mon : new ArrayList<>(save.getParty()))
+		{
+			if (!mon.isFainted())
+			{
+				continue;
+			}
+			save.getParty().remove(mon);
+			if (mon.getHeldItemId() != null)
+			{
+				save.addItem(mon.getHeldItemId(), 1);
+				mon.setHeldItemId(null);
+			}
+			MonsterInstance enemy = getEnemyMon();
+			FallenMonster lost = new FallenMonster(mon.getSpeciesId(), getName(mon), mon.getLevel(), mon.isShiny(),
+				enemy.getDisplayName(getEnemySpecies()) + " Lv." + enemy.getLevel(), trainerBattle ? trainer.getName() : null,
+				save.getBadges().size(), System.currentTimeMillis());
+			save.getFallen().add(lost);
+			fallen.add(lost);
+			addLog(Kind.FAINT, lost.getName() + " has fallen and is gone forever.");
+		}
 	}
 
 	private void grantVictoryRewards(MonsterInstance enemy, MonsterSpecies enemySpecies, boolean captured)
@@ -1703,6 +1763,10 @@ public class BattleEngine
 		{
 			dropItem(ItemRegistry.get("gilded_shard"));
 			addLog(Kind.REWARD, "Elite drop! Obtained 1 Gilded Shard!");
+			if (!trainerBattle && save.hasRule(ChallengeRule.ITEM_DROP))
+			{
+				dropEliteItem(ItemRegistry.get(ItemRegistry.UNLOCK_SCROLL));
+			}
 			// Trainers can be fought again and again, so only wild elites drop held items and serums
 			if (!trainerBattle && rng.nextDouble() < ELITE_HELD_ITEM_CHANCE)
 			{
@@ -1892,6 +1956,16 @@ public class BattleEngine
 	}
 
 	/**
+	 * The monsters that were lost for good since the last call.
+	 */
+	public List<FallenMonster> takeFallen()
+	{
+		List<FallenMonster> taken = new ArrayList<>(fallen);
+		fallen.clear();
+		return taken;
+	}
+
+	/**
 	 * What was dropped since the last call.
 	 */
 	public List<Loot> takeLoot()
@@ -1937,6 +2011,14 @@ public class BattleEngine
 	public boolean isEnemyHitFlash()
 	{
 		return enemyHitFlash;
+	}
+
+	/**
+	 * Whether this is an encounter with a radiant monster, and not one that belongs to a tamer.
+	 */
+	public boolean isWildRadiant()
+	{
+		return !trainerBattle && getEnemyMon() != null && getEnemyMon().isShiny();
 	}
 
 	/**

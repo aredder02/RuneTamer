@@ -9,7 +9,7 @@
 * **Banked Encounters:** Defeating a monster in regular OSRS combat grants **1 banked encounter** for that monster, letting you safely fight and catch creatures whenever you're ready without risking your character in-game. Encounter levels scale with the NPC's combat level, up to Lv. 85 (Lv. 100 for Elites). The Battle tab shows the possible levels, and sorts encounters by level, by when you got them or with bosses first.
 * **900+ Monsters:** Covers the OSRS monsters that can be fought outside of a one-time quest fight. Monster data comes from the [OSRS Wiki](https://oldschool.runescape.wiki) (CC BY-NC-SA 3.0).
 * **Bosses:** Every boss has a **1/5 chance** per kill to bank an encounter, announced by a banner, a sound and a notification. Raid bosses, including those before the final fight, are always encountered at Lv. 90.
-* **Radiant Monsters:** Every species has its own radiant colour, listed in `shinies.tsv`. They also have more Talent (20-31 per stat instead of 0-31).
+* **Radiant Monsters:** Every species has its own radiant colour, listed in `shinies.tsv`. They also have more Talent (20-31 per stat instead of 0-31), sparkle in battle, have a shimmering frame everywhere, and are announced by a banner, a ribbon and a sound.
 * **Storage Box:** Keep monsters beyond your party of 6 in a paged grid. Open it from the sidebar while banking, or right-click a bank booth, bank chest or banker and pick **RuneTamer Storage** from within 3 tiles. It closes when you walk away.
 * **Tamers:** About 140 kinds of townsfolk, with teams from Lv. 5 to Lv. 90, battle you when you stand next to them. They rest for 10 minutes after losing (`trainers.tsv`). The **Tamer Cooldown** and **Arena Cooldown** settings change how long, and Slayer masters never rest.
 * **Healers:** Right-click an altar, priest, monk or nurse and pick **RuneTamer Heal** to restore your party. You can hold 3 free heals and earn one back with every 10 OSRS kills. Without one, healing costs coins, scaled by your highest level party member. Cities without an altar have another local who heals. You need to be within 3 tiles. The **Heal Anywhere** setting turns the sidebar heal button back on.
@@ -23,7 +23,7 @@
 * **Battle Effects:** Every type has its own animation for physical and magic moves, moves, hits and deaths have fitting OSRS sounds, thrown orbs and drops are animated, and each boss has its own decorated card (`boss_frames.tsv`).
 * **10-Type Rune System:** Strategic type matchups based on OSRS Runes (**Normal, Air, Water, Earth, Fire, Nature, Mind, Chaos, Death, Blood**).
 * **Skilling-Based Crafting & Shop:** Gather logs, ores, and monster drops to craft tiered catching orbs and consumables, or right-click a shopkeeper and pick the RuneTamer shop option. What a shop sells depends on the kind of shop, and better stock unlocks as you earn arena crests. You need to be within 3 tiles. Buy 1, 5, 10 or 50 at once. Every shop also buys anything in your bag.
-* **Nicknames:** Click a monster in the Party tab and choose Rename.
+* **Nicknames & Releasing:** Click a monster in the Party tab to rename it, or to release it forever.
 * **Moves:** There are over 400 moves. Each species has its own moveset, spread over its levels and shaped by its family, and every boss has a unique move. Click a monster in the Runepedia to see its move table, stats and evolutions. Click one in your party to change its moves.
 * **Held Items:** Give a monster one of about 150 items that work in battle. Some are sold in shops. The strongest only drop from wild Elites (50% chance), including items that boost one type and only drop from Elites of that type. Drag the held item of a party member onto another monster in the Party tab to hand it over, or click it for more options.
 * **Elite Encounters, Radiant Monsters & Runepedia:** Hunt rare Radiant variants, take on Elite Encounters, about 65% stronger than usual, for exclusive items, and complete your **Runepedia**.
@@ -33,7 +33,16 @@
 * **Alerts, Sounds & Animations:** Every kind of chat message, banner, notification, sound and animation has its own setting, and all sounds share one volume. By default you are told when a caught monster goes to storage because your party is full.
 * **Debug Commands:** Turn on **Debug Commands** in the settings and type `::rt help` in the chat. The commands give tokens, XP, coins, orbs, items and crests, and start battles from anywhere. They change your real save.
 * **Guide:** The **More** tab explains catch rates, talent, training, types, abilities, items and everything else. It also has a searchable list of where every shopkeeper and healer is.
-* **Challenge Mode Locks:** Built-in ruleset toggles designed for Ironman-style, region-locked, or chunk-locked content creator runs.
+* **Save Slots:** Keep several saves next to each other and switch between them from the **More** tab. Starting a challenge always makes a new save.
+* **Challenge Modes:** Pick a preset, or combine rules under **Advanced / Custom Rules**:
+  * **Permadeath:** Knocked out monsters are gone forever, and are listed in the Memorial.
+  * **Level Caps:** Monsters stop gaining XP at the highest level of the next arena until you earn its crest.
+  * **Item Drop:** Items unlock with crests, when a monster drops them, or with an Unlock Scroll, which every wild Elite drops. Tradeable OSRS items above a store value that rises with your crests show a lock until a monster drops them. The plugin only marks them and can't stop you from using them. The **Item Unlocks** window lists what is locked and unlocked, and looks up any tradeable item.
+  * **UIM:** No storage box, and only one encounter token at a time, which you can discard.
+  * **Yama's Arena:** A leader only battles you once your Runepedia has every evolution that can be completed by the level of that arena. The Runepedia then only shows what the next arena asks for, and which monsters to catch for it.
+  * **Randomizer:** Kills give tokens for random monsters at the level of what you killed. Bosses only appear after the first crest, and fleeing always works.
+* **Challenge Presets:** The Hardcore Run, Chaos Mode, The Ultimate UIM, Yama's Trial and Extreme Yama's Trial.
+* **Run Card & Run Overlay:** Copy or save a picture of your run with its rules, team, crests, deaths and Runepedia. A small overlay shows the progress of a challenge over the game.
 
 ---
 

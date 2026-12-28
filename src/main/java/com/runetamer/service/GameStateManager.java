@@ -4,17 +4,21 @@ import com.google.gson.Gson;
 import com.runetamer.RuneTamerConfig;
 import com.runetamer.battle.BattleEngine;
 import com.runetamer.battle.EncounterLevels;
+import com.runetamer.battle.EncounterRandomizer;
 import com.runetamer.battle.ItemUse;
 import com.runetamer.battle.Leveling;
 import com.runetamer.battle.MonsterFactory;
 import com.runetamer.battle.TrainerTeamBuilder;
+import com.runetamer.data.ArenaTrials;
 import com.runetamer.data.EvolutionRegistry;
 import com.runetamer.data.GymRegistry;
+import com.runetamer.data.ItemLocks;
 import com.runetamer.data.ItemRegistry;
 import com.runetamer.data.MoveRegistry;
 import com.runetamer.data.SlayerRewards;
 import com.runetamer.data.SpeciesRegistry;
 import com.runetamer.model.BallTier;
+import com.runetamer.model.ChallengeRule;
 import com.runetamer.model.Evolution;
 import com.runetamer.model.EvolutionEvent;
 import com.runetamer.model.ItemDefinition;
@@ -23,17 +27,20 @@ import com.runetamer.model.MonsterSpecies;
 import com.runetamer.model.Move;
 import com.runetamer.model.MoveSlot;
 import com.runetamer.model.PlayerSave;
+import com.runetamer.model.SaveSlot;
 import com.runetamer.model.StatusCondition;
 import com.runetamer.model.TrainerData;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Random;
+import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 import java.util.regex.Pattern;
@@ -49,19 +56,21 @@ import net.runelite.client.config.ConfigManager;
 @Singleton
 public class GameStateManager
 {
-	private static final String CONFIG_GROUP = "runetamer";
-	private static final String SAVE_KEY = "playerSaveJson";
 	public static final int MAX_NAME_LENGTH = 16;
+	public static final int MAX_SLOT_NAME_LENGTH = 28;
 	/** Names are shown in HTML labels, so only plain text is allowed in them. */
 	private static final Pattern UNSAFE_NAME_CHARACTERS = Pattern.compile("[^\\p{L}\\p{N} '._!?-]");
 
-	private final ConfigManager configManager;
-	private final Gson gson;
+	private final SaveStore store;
 	private final RuneTamerConfig config;
 	private final Random rng = new Random();
 	private final List<Runnable> listeners = new ArrayList<>();
 
-	private PlayerSave save = new PlayerSave();
+	private final List<Runnable> leaveListeners = new ArrayList<>();
+	private final List<SaveSlot> slots = new ArrayList<>(Collections.singletonList(new SaveSlot(SaveSlot.MAIN_ID, "Main save")));
+
+	private volatile SaveSlot activeSlot = slots.get(0);
+	private volatile PlayerSave save = new PlayerSave();
 	private Map<Integer, Integer> previousInventoryCounts = new HashMap<>();
 	private boolean inventoryInitialized;
 	private volatile boolean atBank;
@@ -74,35 +83,29 @@ public class GameStateManager
 	public GameStateManager(ConfigManager configManager, Gson gson, RuneTamerConfig config)
 	{
 		this.config = config;
-		this.configManager = configManager;
-		this.gson = gson;
+		this.store = new SaveStore(configManager, gson);
 	}
 
 	public void load()
 	{
-		try
+		slots.clear();
+		slots.addAll(store.readSlots());
+		String activeId = store.readActiveId();
+		activeSlot = slots.stream().filter(slot -> slot.getId().equals(activeId)).findFirst().orElse(slots.get(0));
+		readActiveSave();
+	}
+
+	private void readActiveSave()
+	{
+		PlayerSave loaded = store.read(activeSlot.getId());
+		if (loaded == null)
 		{
-			String json = configManager.getConfiguration(CONFIG_GROUP, SAVE_KEY);
-			if (json != null && !json.isEmpty())
-			{
-				PlayerSave loaded = gson.fromJson(json, PlayerSave.class);
-				if (loaded != null)
-				{
-					loaded.ensureDefaults();
-					convertSlayerBadges(loaded);
-					fixAbilities(loaded);
-					this.save = loaded;
-					log.debug("Loaded RuneTamer save: {} party, {} coins", save.getParty().size(), save.getCoins());
-					notifyListeners();
-					return;
-				}
-			}
+			loaded = new PlayerSave();
 		}
-		catch (Exception e)
-		{
-			log.debug("Failed to load RuneTamer save, starting fresh: {}", e.getMessage());
-		}
-		this.save = new PlayerSave();
+		convertSlayerBadges(loaded);
+		fixAbilities(loaded);
+		save = loaded;
+		log.debug("Loaded RuneTamer save: {} party, {} coins", save.getParty().size(), save.getCoins());
 		notifyListeners();
 	}
 
@@ -141,20 +144,150 @@ public class GameStateManager
 
 	public void save()
 	{
-		try
+		store.write(activeSlot.getId(), save);
+		if (activeSlot.describe(save))
 		{
-			String json = gson.toJson(save);
-			configManager.setConfiguration(CONFIG_GROUP, SAVE_KEY, json);
-		}
-		catch (Exception e)
-		{
-			log.debug("Failed to persist RuneTamer save: {}", e.getMessage());
+			store.writeSlots(slots);
 		}
 	}
 
-	public void resetSave()
+	/**
+	 * Starts the active save over, with the same rules.
+	 */
+	public boolean resetSave()
 	{
-		this.save = new PlayerSave();
+		return !inBattle && replaceSave(activeSlot, createSave(save.getRules()));
+	}
+
+	/**
+	 * All saves, with the oldest first.
+	 */
+	public List<SaveSlot> getSlots()
+	{
+		return Collections.unmodifiableList(slots);
+	}
+
+	public SaveSlot getActiveSlot()
+	{
+		return activeSlot;
+	}
+
+	/**
+	 * Adds a save with the given rules and switches to it. The current one stays in the list. Does nothing during a battle.
+	 */
+	public boolean startNewSave(String name, Set<ChallengeRule> rules)
+	{
+		if (inBattle)
+		{
+			return false;
+		}
+		int number = 2;
+		while (isSlotTaken(String.valueOf(number)))
+		{
+			number++;
+		}
+		SaveSlot slot = new SaveSlot(String.valueOf(number), cleanName(name, MAX_SLOT_NAME_LENGTH));
+		slots.add(slot);
+		return replaceSave(slot, createSave(rules));
+	}
+
+	private boolean isSlotTaken(String id)
+	{
+		return slots.stream().anyMatch(slot -> slot.getId().equals(id));
+	}
+
+	private PlayerSave createSave(Set<ChallengeRule> rules)
+	{
+		PlayerSave created = new PlayerSave();
+		created.getRules().addAll(rules);
+		created.setBattleSpeed(save.getBattleSpeed());
+		created.setBattleSoundMuted(save.isBattleSoundMuted());
+		return created;
+	}
+
+	private boolean replaceSave(SaveSlot slot, PlayerSave newSave)
+	{
+		leaveSave();
+		activeSlot = slot;
+		save = newSave;
+		store.writeActiveId(slot.getId());
+		slot.describe(newSave);
+		store.writeSlots(slots);
+		save();
+		notifyListeners();
+		return true;
+	}
+
+	/**
+	 * Switches to another save. Does nothing during a battle.
+	 */
+	public boolean loadSlot(SaveSlot slot)
+	{
+		if (inBattle || slot == activeSlot || !slots.contains(slot))
+		{
+			return false;
+		}
+		leaveSave();
+		activeSlot = slot;
+		store.writeActiveId(slot.getId());
+		readActiveSave();
+		return true;
+	}
+
+	/**
+	 * Closes what belongs to the current save before another one takes its place.
+	 */
+	private void leaveSave()
+	{
+		new ArrayList<>(leaveListeners).forEach(Runnable::run);
+		save();
+	}
+
+	/**
+	 * Listeners that run right before the player leaves a save for another one.
+	 */
+	public void addLeaveListener(Runnable listener)
+	{
+		leaveListeners.add(listener);
+	}
+
+	public void removeLeaveListener(Runnable listener)
+	{
+		leaveListeners.remove(listener);
+	}
+
+	public void renameSlot(SaveSlot slot, String name)
+	{
+		String cleaned = cleanName(name, MAX_SLOT_NAME_LENGTH);
+		if (!cleaned.isEmpty())
+		{
+			slot.setName(cleaned);
+			store.writeSlots(slots);
+			notifyListeners();
+		}
+	}
+
+	/**
+	 * Deletes a save for good. The active one can't be deleted.
+	 */
+	public boolean deleteSlot(SaveSlot slot)
+	{
+		if (slot == activeSlot || !slots.remove(slot))
+		{
+			return false;
+		}
+		store.delete(slot.getId());
+		store.writeSlots(slots);
+		notifyListeners();
+		return true;
+	}
+
+	/**
+	 * Turns off all rules of the active save, which is a normal one from then on.
+	 */
+	public void endChallenge()
+	{
+		save.getRules().clear();
 		save();
 		notifyListeners();
 	}
@@ -198,6 +331,7 @@ public class GameStateManager
 		save.getParty().add(starter);
 		save.recordCatch(speciesId, false);
 		save.grantStarterSupplies();
+		ItemLocks.unlockOwned(save);
 		save.setStarterChosen(true);
 		save();
 		notifyListeners();
@@ -227,7 +361,7 @@ public class GameStateManager
 
 	private boolean canHeal(MonsterInstance mon)
 	{
-		return SpeciesRegistry.get(mon.getSpeciesId()) != null && !(save.isChallengeModeNuzlocke() && mon.isFainted());
+		return SpeciesRegistry.get(mon.getSpeciesId()) != null && !(save.hasRule(ChallengeRule.PERMADEATH) && mon.isFainted());
 	}
 
 	/**
@@ -264,7 +398,7 @@ public class GameStateManager
 	public List<String> useItem(MonsterInstance mon, ItemDefinition item)
 	{
 		MonsterSpecies species = SpeciesRegistry.get(mon.getSpeciesId());
-		if (inBattle || !ItemUse.hasEffect(item, mon, species) || !save.consumeItem(item.getId()))
+		if (inBattle || !ItemLocks.isUnlocked(save, item) || !ItemUse.hasEffect(item, mon, species) || !save.consumeItem(item.getId()))
 		{
 			return Collections.emptyList();
 		}
@@ -279,7 +413,7 @@ public class GameStateManager
 	 */
 	public boolean canUseItem(MonsterInstance mon, ItemDefinition item)
 	{
-		return !inBattle && (item.getXpPercent() > 0
+		return !inBattle && ItemLocks.isUnlocked(save, item) && (item.getXpPercent() > 0
 			? !mon.isFainted() && mon.getLevel() < Leveling.getCap(save)
 			: ItemUse.hasEffect(item, mon, SpeciesRegistry.get(mon.getSpeciesId())));
 	}
@@ -346,16 +480,57 @@ public class GameStateManager
 	}
 
 	/**
-	 * Banks one encounter token. A combat level of 0 falls back to the species' usual combat level.
+	 * Banks one encounter token for a kill. A combat level of 0 falls back to the species' usual combat level.
+	 * Returns the species that the token is for, which the Randomizer picks, or null if there is no room for a token.
 	 */
-	public void grantBankedEncounter(String speciesId, int combatLevel)
+	public MonsterSpecies grantBankedEncounter(String speciesId, int combatLevel)
 	{
-		save.addBankedEncounter(speciesId, 1);
-		if (combatLevel > 0)
+		if (!hasRoomForEncounter())
 		{
-			save.addBankedCombatLevel(speciesId, combatLevel);
+			recordKill(speciesId);
+			return null;
+		}
+		MonsterSpecies species = SpeciesRegistry.get(speciesId);
+		int level = combatLevel;
+		if (save.hasRule(ChallengeRule.RANDOMIZER))
+		{
+			species = EncounterRandomizer.pick(save, rng);
+			// Its own combat level has nothing to do with this encounter
+			level = Math.max(1, getEffectiveCombatLevel(speciesId, combatLevel));
+			save.getRuneDexSeen().add(species.getId());
+		}
+		save.addBankedEncounter(species.getId(), 1);
+		if (level > 0)
+		{
+			save.addBankedCombatLevel(species.getId(), level);
 		}
 		recordKill(speciesId);
+		return species;
+	}
+
+	/**
+	 * Whether the player can hold another encounter. A UIM only holds one.
+	 */
+	public boolean hasRoomForEncounter()
+	{
+		return !save.hasRule(ChallengeRule.UIM) || !save.hasEncounter();
+	}
+
+	/**
+	 * Throws away the banked encounters with a species.
+	 */
+	public void discardEncounters(String speciesId)
+	{
+		save.discardBankedEncounters(speciesId);
+		save();
+		notifyListeners();
+	}
+
+	public void discardRoamer()
+	{
+		save.setRoamingSpeciesId(null);
+		save();
+		notifyListeners();
 	}
 
 	/**
@@ -385,7 +560,7 @@ public class GameStateManager
 
 	public BattleEngine startBankedEncounter(String speciesId, int shinyOdds, int eliteOdds)
 	{
-		if (inBattle || !save.isStarterChosen() || !hasAlivePartyMember())
+		if (!isReadyForBattle())
 		{
 			return null;
 		}
@@ -394,12 +569,50 @@ public class GameStateManager
 			return null;
 		}
 		int combatLevel = save.takeBankedCombatLevel(speciesId);
-		MonsterInstance wild = SpeciesRegistry.isRaidBoss(speciesId)
+		boolean raidBoss = SpeciesRegistry.isRaidBoss(speciesId);
+		int level = EncounterLevels.roll(getEffectiveCombatLevel(speciesId, combatLevel), rng) + getRandomizerBonus(speciesId);
+		MonsterInstance wild = raidBoss && !save.hasRule(ChallengeRule.RANDOMIZER)
 			? MonsterFactory.createRaidBoss(speciesId, shinyOdds)
-			: MonsterFactory.createWild(speciesId, EncounterLevels.roll(getEffectiveCombatLevel(speciesId, combatLevel), rng), true, true, shinyOdds, eliteOdds);
+			: MonsterFactory.createWild(speciesId, level, true, !raidBoss, shinyOdds, eliteOdds);
 		save();
 		notifyListeners();
 		return new BattleEngine(save, wild);
+	}
+
+	/**
+	 * How much higher the level of a boss is because the Randomizer picked it.
+	 */
+	private int getRandomizerBonus(String speciesId)
+	{
+		return save.hasRule(ChallengeRule.RANDOMIZER) && SpeciesRegistry.isBoss(speciesId) ? EncounterRandomizer.BOSS_LEVEL_BONUS : 0;
+	}
+
+	/**
+	 * The lowest level that a banked encounter from a kill of this combat level can have, unless it turns out elite.
+	 */
+	public int getLowestLevel(MonsterSpecies species, int combatLevel)
+	{
+		return isFixedLevel(species) ? EncounterLevels.RAID_BOSS_LEVEL
+			: EncounterLevels.clampWild(EncounterLevels.getLowest(combatLevel) + getRandomizerBonus(species.getId()));
+	}
+
+	public int getHighestLevel(MonsterSpecies species, int combatLevel)
+	{
+		return isFixedLevel(species) ? EncounterLevels.RAID_BOSS_LEVEL
+			: EncounterLevels.clampWild(EncounterLevels.getHighest(combatLevel) + getRandomizerBonus(species.getId()));
+	}
+
+	private boolean isFixedLevel(MonsterSpecies species)
+	{
+		return SpeciesRegistry.isRaidBoss(species.getId()) && !save.hasRule(ChallengeRule.RANDOMIZER);
+	}
+
+	/**
+	 * Whether nothing keeps the player from starting a battle now.
+	 */
+	private boolean isReadyForBattle()
+	{
+		return !inBattle && save.isStarterChosen() && save.getWaitingMonster() == null && hasAlivePartyMember();
 	}
 
 	/**
@@ -417,7 +630,7 @@ public class GameStateManager
 
 	public BattleEngine startRoamingEncounter(int shinyOdds, int eliteOdds)
 	{
-		if (inBattle || !save.isStarterChosen() || !hasAlivePartyMember() || save.getRoamingSpeciesId() == null)
+		if (!isReadyForBattle() || save.getRoamingSpeciesId() == null)
 		{
 			return null;
 		}
@@ -437,8 +650,8 @@ public class GameStateManager
 
 	public BattleEngine startTrainerBattle(TrainerData trainer)
 	{
-		if (inBattle || !save.isStarterChosen() || !hasAlivePartyMember() || trainer == null || getTrainerToBeatFirst(trainer) != null
-			|| getMinutesUntilReady(trainer) > 0)
+		if (!isReadyForBattle() || trainer == null || getTrainerToBeatFirst(trainer) != null
+			|| !ArenaTrials.getMissing(save, trainer).isEmpty() || getMinutesUntilReady(trainer) > 0)
 		{
 			return null;
 		}
@@ -575,7 +788,7 @@ public class GameStateManager
 	 */
 	public boolean buyBall(BallTier tier, int amount)
 	{
-		if (!payShop(tier.getShopPrice(), tier.getRequiredBadges(), amount))
+		if (!payShop(tier.getShopPrice(), ItemLocks.getRequiredCrests(save, tier), amount))
 		{
 			return false;
 		}
@@ -591,7 +804,7 @@ public class GameStateManager
 	public boolean buyShopItem(String itemId, int amount)
 	{
 		ItemDefinition def = ItemRegistry.get(itemId);
-		if (def == null || !payShop(def.getShopPrice(), def.getRequiredBadges(), amount))
+		if (def == null || !payShop(def.getShopPrice(), ItemLocks.getRequiredCrests(save, def), amount))
 		{
 			return false;
 		}
@@ -628,6 +841,7 @@ public class GameStateManager
 		else
 		{
 			save.addItem(reward.getItem().getId(), 1);
+			ItemLocks.unlock(save, reward.getItem());
 		}
 		save();
 		notifyListeners();
@@ -673,11 +887,130 @@ public class GameStateManager
 	 */
 	public void rename(MonsterInstance mon, String name)
 	{
-		String cleaned = UNSAFE_NAME_CHARACTERS.matcher(name).replaceAll("").trim();
-		String shortened = cleaned.substring(0, Math.min(MAX_NAME_LENGTH, cleaned.length())).trim();
+		String shortened = cleanName(name, MAX_NAME_LENGTH);
 		mon.setNickname(shortened.isEmpty() ? null : shortened);
 		save();
 		notifyListeners();
+	}
+
+	private static String cleanName(String name, int maxLength)
+	{
+		String cleaned = UNSAFE_NAME_CHARACTERS.matcher(name).replaceAll("").trim();
+		return cleaned.substring(0, Math.min(maxLength, cleaned.length())).trim();
+	}
+
+	/**
+	 * Releases a party member forever. Its held item stays in the bag. The last monster of the party can't be released.
+	 */
+	public boolean release(MonsterInstance mon)
+	{
+		if (inBattle || save.getParty().size() <= 1 || !save.getParty().remove(mon))
+		{
+			return false;
+		}
+		returnHeldItem(mon);
+		save();
+		notifyListeners();
+		return true;
+	}
+
+	private void returnHeldItem(MonsterInstance mon)
+	{
+		if (mon.getHeldItemId() != null)
+		{
+			save.addItem(mon.getHeldItemId(), 1);
+			mon.setHeldItemId(null);
+		}
+	}
+
+	/**
+	 * Gives the caught monster that has no place the one of a party member, which is released forever.
+	 * Without a party member, the caught one is let go instead.
+	 */
+	public void placeWaitingMonster(MonsterInstance released)
+	{
+		MonsterInstance waiting = save.getWaitingMonster();
+		int index = save.getParty().indexOf(released);
+		if (waiting == null || inBattle || released != null && index < 0)
+		{
+			return;
+		}
+		if (released != null)
+		{
+			returnHeldItem(released);
+			save.getParty().set(index, waiting);
+		}
+		save.setWaitingMonster(null);
+		save();
+		notifyListeners();
+	}
+
+	/**
+	 * Uses an Unlock Scroll on a RuneTamer item, which also gives the player one of it.
+	 */
+	public boolean useUnlockScroll(ItemDefinition item)
+	{
+		if (ItemLocks.isUnlocked(save, item) || !save.consumeItem(ItemRegistry.UNLOCK_SCROLL))
+		{
+			return false;
+		}
+		ItemLocks.unlock(save, item);
+		save.addItem(item.getId(), 1);
+		save();
+		notifyListeners();
+		return true;
+	}
+
+	/**
+	 * Uses an Unlock Scroll on a kind of orb, which also gives the player one of it.
+	 */
+	public boolean useUnlockScroll(BallTier orb)
+	{
+		if (ItemLocks.isUnlocked(save, orb) || !save.consumeItem(ItemRegistry.UNLOCK_SCROLL))
+		{
+			return false;
+		}
+		ItemLocks.unlock(save, orb);
+		save.addBall(orb, 1);
+		save();
+		notifyListeners();
+		return true;
+	}
+
+	/**
+	 * Uses an Unlock Scroll on an OSRS item.
+	 */
+	public boolean useUnlockScroll(int osrsItemId)
+	{
+		if (save.getItemCount(ItemRegistry.UNLOCK_SCROLL) == 0 || !ItemLocks.unlockOsrsItem(save, osrsItemId))
+		{
+			return false;
+		}
+		save.consumeItem(ItemRegistry.UNLOCK_SCROLL);
+		save();
+		notifyListeners();
+		return true;
+	}
+
+	/**
+	 * Unlocks the OSRS items that a monster dropped. Returns those that were not dropped before.
+	 */
+	public List<Integer> unlockDrops(Collection<Integer> itemIds)
+	{
+		List<Integer> unlocked = new ArrayList<>();
+		for (int itemId : itemIds)
+		{
+			if (save.isStarterChosen() && ItemLocks.unlockOsrsItem(save, itemId))
+			{
+				unlocked.add(itemId);
+			}
+		}
+		if (!unlocked.isEmpty())
+		{
+			save();
+			notifyListeners();
+		}
+		return unlocked;
 	}
 
 	/**
@@ -699,8 +1032,7 @@ public class GameStateManager
 	{
 		if (mon.getHeldItemId() != null)
 		{
-			save.addItem(mon.getHeldItemId(), 1);
-			mon.setHeldItemId(null);
+			returnHeldItem(mon);
 			save();
 			notifyListeners();
 		}
@@ -713,7 +1045,7 @@ public class GameStateManager
 			return false;
 		}
 		ItemDefinition def = ItemRegistry.get(itemId);
-		if (def == null || def.getCategory() != ItemDefinition.Category.HELD_ITEM)
+		if (def == null || def.getCategory() != ItemDefinition.Category.HELD_ITEM || !ItemLocks.isUnlocked(save, def))
 		{
 			return false;
 		}
@@ -744,7 +1076,8 @@ public class GameStateManager
 			return false;
 		}
 		ItemDefinition def = ItemRegistry.get(itemId);
-		if (def == null || def.getCategory() != ItemDefinition.Category.TEACHABLE_SCROLL || def.getTeachesMoveId() == null)
+		if (def == null || def.getCategory() != ItemDefinition.Category.TEACHABLE_SCROLL || def.getTeachesMoveId() == null
+			|| !ItemLocks.isUnlocked(save, def))
 		{
 			return false;
 		}
@@ -878,7 +1211,7 @@ public class GameStateManager
 
 	public boolean depositToStorage(int partyIndex)
 	{
-		if (save.getParty().size() <= 1 || partyIndex < 0 || partyIndex >= save.getParty().size())
+		if (save.hasRule(ChallengeRule.UIM) || save.getParty().size() <= 1 || partyIndex < 0 || partyIndex >= save.getParty().size())
 		{
 			return false;
 		}

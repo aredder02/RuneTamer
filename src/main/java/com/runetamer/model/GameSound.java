@@ -41,6 +41,8 @@ public final class GameSound
 	/** The banners over the game. */
 	public static final GameSound TOKEN_ALERT = new GameSound(Kind.ALERTS, "TOKEN_ALERT", SoundEffectID.TRAILBLAZER_UNLOCK_POWER);
 	public static final GameSound ELITE_ALERT = new GameSound(Kind.ALERTS, "ELITE_ALERT", SoundEffectID.GODWARS_GONG);
+	public static final GameSound RADIANT_ALERT = new GameSound(Kind.ALERTS, "RADIANT_ALERT", SoundEffectID.TRAILBLAZER_UNLOCK_MAP);
+	public static final GameSound FALLEN_ALERT = new GameSound(Kind.ALERTS, "FALLEN_ALERT", SoundEffectID.BELL_PEAL);
 	public static final GameSound ROAMER_ALERT = new GameSound(Kind.ALERTS, "ROAMER_ALERT", SoundEffectID.HOWL1);
 	public static final GameSound STORAGE_ALERT = new GameSound(Kind.ALERTS, "STORAGE_ALERT", SoundEffectID.BANK_BELL);
 

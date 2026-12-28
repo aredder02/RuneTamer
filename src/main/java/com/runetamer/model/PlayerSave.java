@@ -3,10 +3,12 @@ package com.runetamer.model;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
@@ -35,9 +37,18 @@ public class PlayerSave
 	private int coins = 500;
 	private List<String> badges = new ArrayList<>();
 	private List<String> eliteFourDefeated = new ArrayList<>();
-	private boolean challengeModeHardcore;
+	/** The rules that older saves could turn on, which are now in {@link #rules}. */
 	private boolean challengeModeNuzlocke;
 	private boolean challengeModeLevelCap;
+	private Set<ChallengeRule> rules = EnumSet.noneOf(ChallengeRule.class);
+	/** The monsters that were lost to permadeath, with the latest at the end. */
+	private List<FallenMonster> fallen = new ArrayList<>();
+	/** The RuneTamer items and orbs that were unlocked before their crest, by the ids that ItemLocks gives them. */
+	private Set<String> unlockedItems = new HashSet<>();
+	/** The ids of the OSRS items that a monster dropped or a scroll unlocked. */
+	private Set<Integer> unlockedOsrsItems = new HashSet<>();
+	/** A caught monster that has no place until the player releases another one, or null. */
+	private MonsterInstance waitingMonster;
 	private int totalKills;
 	private int totalCaptures;
 	private int totalBattlesWon;
@@ -150,8 +161,42 @@ public class PlayerSave
 		{
 			trainerDefeatTimes = new HashMap<>();
 		}
+		if (fallen == null)
+		{
+			fallen = new ArrayList<>();
+		}
+		if (unlockedItems == null)
+		{
+			unlockedItems = new HashSet<>();
+		}
+		if (unlockedOsrsItems == null)
+		{
+			unlockedOsrsItems = new HashSet<>();
+		}
+		convertRules();
 		party.forEach(MonsterInstance::convertOldIvs);
 		storage.forEach(MonsterInstance::convertOldIvs);
+	}
+
+	private void convertRules()
+	{
+		Set<ChallengeRule> known = EnumSet.noneOf(ChallengeRule.class);
+		if (rules != null)
+		{
+			// Rules of a newer version are null
+			rules.stream().filter(Objects::nonNull).forEach(known::add);
+		}
+		if (challengeModeNuzlocke)
+		{
+			known.add(ChallengeRule.PERMADEATH);
+			challengeModeNuzlocke = false;
+		}
+		if (challengeModeLevelCap)
+		{
+			known.add(ChallengeRule.LEVEL_CAP);
+			challengeModeLevelCap = false;
+		}
+		rules = known;
 	}
 
 	/**
@@ -283,6 +328,16 @@ public class PlayerSave
 			bankedCombatLevels.remove(speciesId);
 		}
 		return highest;
+	}
+
+	/**
+	 * Throws away every banked encounter with a species.
+	 */
+	public void discardBankedEncounters(String speciesId)
+	{
+		bankedEncounters.remove(speciesId);
+		bankedCombatLevels.remove(speciesId);
+		bankedOrder.remove(speciesId);
 	}
 
 	public boolean consumeBankedEncounter(String speciesId)
@@ -540,34 +595,55 @@ public class PlayerSave
 		trainerDefeatTimes.put(trainerId, time);
 	}
 
-	public boolean isChallengeModeHardcore()
+	public Set<ChallengeRule> getRules()
 	{
-		return challengeModeHardcore;
+		return rules;
 	}
 
-	public void setChallengeModeHardcore(boolean challengeModeHardcore)
+	public boolean hasRule(ChallengeRule rule)
 	{
-		this.challengeModeHardcore = challengeModeHardcore;
+		return rules.contains(rule);
 	}
 
-	public boolean isChallengeModeNuzlocke()
+	public List<FallenMonster> getFallen()
 	{
-		return challengeModeNuzlocke;
+		return fallen;
 	}
 
-	public void setChallengeModeNuzlocke(boolean challengeModeNuzlocke)
+	public Set<String> getUnlockedItems()
 	{
-		this.challengeModeNuzlocke = challengeModeNuzlocke;
+		return unlockedItems;
 	}
 
-	public boolean isChallengeModeLevelCap()
+	public Set<Integer> getUnlockedOsrsItems()
 	{
-		return challengeModeLevelCap;
+		return unlockedOsrsItems;
 	}
 
-	public void setChallengeModeLevelCap(boolean challengeModeLevelCap)
+	public MonsterInstance getWaitingMonster()
 	{
-		this.challengeModeLevelCap = challengeModeLevelCap;
+		return waitingMonster;
+	}
+
+	public void setWaitingMonster(MonsterInstance waitingMonster)
+	{
+		this.waitingMonster = waitingMonster;
+	}
+
+	/**
+	 * Whether the player has lost every monster for good.
+	 */
+	public boolean isRunOver()
+	{
+		return starterChosen && party.isEmpty() && storage.isEmpty() && waitingMonster == null;
+	}
+
+	/**
+	 * Whether the player could start an encounter now, with a banked token or a roaming boss.
+	 */
+	public boolean hasEncounter()
+	{
+		return roamingSpeciesId != null || !bankedEncounters.isEmpty();
 	}
 
 	public int getTotalKills()

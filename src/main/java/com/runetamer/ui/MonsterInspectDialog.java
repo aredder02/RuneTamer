@@ -1,6 +1,7 @@
 package com.runetamer.ui;
 
 import com.runetamer.RuneTamerConfig;
+import com.runetamer.battle.Leveling;
 import com.runetamer.data.EvolutionRegistry;
 import com.runetamer.data.ItemRegistry;
 import com.runetamer.data.MoveRegistry;
@@ -24,6 +25,7 @@ import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.GridLayout;
+import java.awt.Rectangle;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -90,7 +92,11 @@ public class MonsterInspectDialog extends JDialog
 		root.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
 		// Header: Sprite + Name + Types + HP/XP bars
-		JPanel header = new JPanel(new BorderLayout(10, 0));
+		MonsterCard header = new MonsterCard(new BorderLayout(10, 0), config::spriteAnimations);
+		if (mon.isShiny())
+		{
+			header.setRadiant(new Rectangle(11, 9, 76, 76));
+		}
 		header.setBackground(BG_CARD);
 		header.setBorder(BorderFactory.createCompoundBorder(
 			BorderFactory.createLineBorder(ACCENT_GOLD, 1),
@@ -131,7 +137,8 @@ public class MonsterInspectDialog extends JDialog
 		JProgressBar xpBar = new JProgressBar(0, xpNeeded);
 		xpBar.setValue(Math.min(xpNeeded, xpInto));
 		xpBar.setStringPainted(true);
-		xpBar.setString(mon.getLevel() >= MonsterInstance.MAX_LEVEL ? "MAX LEVEL" : ("XP " + xpInto + " / " + xpNeeded));
+		xpBar.setString(mon.getLevel() >= MonsterInstance.MAX_LEVEL ? "MAX LEVEL"
+			: mon.getLevel() >= Leveling.getCap(gameState.getSave()) ? "LEVEL CAP (earn the next crest)" : ("XP " + xpInto + " / " + xpNeeded));
 		xpBar.setForeground(XP_BLUE);
 		xpBar.setBackground(new Color(30, 38, 52));
 		xpBar.setBorderPainted(false);
@@ -283,6 +290,25 @@ public class MonsterInspectDialog extends JDialog
 			}
 		});
 		footer.add(renameBtn);
+		JButton releaseBtn = new JButton("Release");
+		releaseBtn.setFocusable(false);
+		releaseBtn.setBackground(new Color(120, 45, 45));
+		releaseBtn.setForeground(Color.WHITE);
+		boolean canRelease = gameState.getSave().getParty().size() > 1;
+		releaseBtn.setEnabled(canRelease);
+		releaseBtn.setToolTipText(canRelease ? "Let it go forever." : "You can't release your last party member.");
+		releaseBtn.addActionListener(e ->
+		{
+			if (gameState.isInBattle())
+			{
+				JOptionPane.showMessageDialog(this, "Finish your battle first.", "Release", JOptionPane.INFORMATION_MESSAGE);
+			}
+			else if (ReleaseDialog.release(this, gameState, mon))
+			{
+				dispose();
+			}
+		});
+		footer.add(releaseBtn);
 		JButton closeBtn = new JButton("Close");
 		closeBtn.setFocusable(false);
 		closeBtn.addActionListener(e -> dispose());
@@ -341,7 +367,7 @@ public class MonsterInspectDialog extends JDialog
 
 	private static String formatName(MonsterInstance mon, MonsterSpecies species)
 	{
-		return mon.getDisplayName(species) + "  (Lv." + mon.getLevel() + ")";
+		return mon.getDisplayName(species) + "  (Lv." + mon.getLevel() + ")" + (mon.isShiny() ? " \u2605" : "");
 	}
 
 	private static void updateStopButton(JButton button, MonsterInstance mon)

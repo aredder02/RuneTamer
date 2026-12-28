@@ -6,11 +6,13 @@ import com.runetamer.battle.BattleEngine;
 import com.runetamer.battle.BallThrow;
 import com.runetamer.data.BossFrameRegistry;
 import com.runetamer.data.DeathSounds;
+import com.runetamer.data.ItemLocks;
 import com.runetamer.data.ItemRegistry;
 import com.runetamer.data.MoveRegistry;
 import com.runetamer.data.SpeciesRegistry;
 import com.runetamer.model.BallTier;
 import com.runetamer.model.BossFrame;
+import com.runetamer.model.FallenMonster;
 import com.runetamer.model.FieldEffect;
 import com.runetamer.model.GameSound;
 import com.runetamer.model.ItemDefinition;
@@ -36,6 +38,7 @@ import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.GridLayout;
 import java.awt.Point;
+import java.awt.Rectangle;
 import java.awt.Window;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
@@ -89,7 +92,12 @@ public class BattleWindow extends JDialog
 	private static final int DEATH_SOUND_DELAY_MS = 200;
 	/** How long the XP bar is in view before the monster evolves. */
 	private static final int EVOLUTION_DELAY_MS = 1500;
-	private static final int ELITE_INTRO_MS = 1900;
+	private static final int INTRO_MS = 1900;
+	private static final int RADIANT_INTRO_MS = 2600;
+	private static final int BURST_MS = 1000;
+	private static final int BURST_RADIUS = 95;
+	private static final Color FALLEN_COLOR = new Color(150, 150, 160);
+	private static final Color FALLEN_TEXT = new Color(225, 225, 232);
 	/** Leaves room for the frame that bosses have, so that both cards line up. */
 	private static final Border CARD_BORDER = BorderFactory.createCompoundBorder(
 		BorderFactory.createLineBorder(new Color(75, 75, 80)),
@@ -121,7 +129,7 @@ public class BattleWindow extends JDialog
 	private final JButton speedBtn = new JButton("1x");
 	private final JButton soundBtn = new JButton();
 
-	private final JPanel playerCard = new JPanel();
+	private final ArenaCard playerCard = new ArenaCard();
 	private final JLabel playerTagLabel = new JLabel("YOUR UNIT", SwingConstants.CENTER);
 	private final StatStageBar playerStatBar = new StatStageBar();
 	private final BattleSprite playerSpriteLabel = new BattleSprite();
@@ -132,7 +140,7 @@ public class BattleWindow extends JDialog
 
 	private BossFrame bossFrame;
 	private BufferedImage bossFrameImage;
-	private final JPanel enemyCard = new JPanel()
+	private final ArenaCard enemyCard = new ArenaCard()
 	{
 		@Override
 		protected void paintComponent(Graphics g)
@@ -388,6 +396,14 @@ public class BattleWindow extends JDialog
 		int playerOffset = (int) Math.round((Math.sin(bouncePhase + Math.PI) + 1.0) * 3.0);
 		enemySpriteLabel.setBorder(BorderFactory.createEmptyBorder(enemyOffset, 0, 6 - enemyOffset, 0));
 		playerSpriteLabel.setBorder(BorderFactory.createEmptyBorder(playerOffset, 0, 6 - playerOffset, 0));
+		if (playerCard.isRadiant())
+		{
+			playerCard.repaint();
+		}
+		if (enemyCard.isRadiant() || engine != null && engine.isWildRadiant())
+		{
+			enemyCard.repaint();
+		}
 	}
 
 	@Override
@@ -415,6 +431,10 @@ public class BattleWindow extends JDialog
 			}
 			announceStored();
 			showEvolutions();
+			if (gameState.getSave().getWaitingMonster() != null)
+			{
+				SwingUtilities.invokeLater(() -> ReleaseDialog.placeWaitingMonster(getOwner(), gameState));
+			}
 		}
 		super.setVisible(visible);
 	}
@@ -623,30 +643,73 @@ public class BattleWindow extends JDialog
 		setSize(WINDOW_WIDTH, Math.max(getHeight(), getPreferredSize().height));
 		setVisible(true);
 		toFront();
-		if (engine.isWildElite() && config.eliteAlert())
+		playIntro();
+	}
+
+	/**
+	 * Announces a radiant or elite monster with a ribbon, as the window can hide the banner over the game.
+	 */
+	private void playIntro()
+	{
+		boolean elite = engine.isWildElite();
+		if (engine.isWildRadiant() && config.radiantAlert())
 		{
-			animation.play(new BattleAnimation.Clip(ELITE_INTRO_MS, this::paintEliteIntro));
+			AlertStyle style = AlertStyle.RADIANT;
+			animation.play(new BattleAnimation.Clip(RADIANT_INTRO_MS, (g, time) ->
+			{
+				paintRibbon(g, time, elite ? "RADIANT ELITE!" : "RADIANT ENCOUNTER!", style.getColor(), style.getBrightColor());
+				int centerY = getSpriteCenter(enemySpriteLabel).y;
+				Radiance.paintSparkles(g, new Rectangle(0, centerY - 60, animation.getWidth(), 120), Radiance.now(), 34, 16);
+			}));
+		}
+		else if (elite && config.eliteAlert())
+		{
+			animation.play(new BattleAnimation.Clip(INTRO_MS,
+				(g, time) -> paintRibbon(g, time, "ELITE ENCOUNTER!", AlertStyle.ELITE.getColor(), AlertStyle.ELITE.getBrightColor())));
 		}
 	}
 
 	/**
-	 * A red ribbon across the window, as the window can hide the banner over the game.
+	 * Lets stars fly away from a radiant monster that was just sent out.
 	 */
-	private void paintEliteIntro(Graphics2D g, double time)
+	private void playBurst(BattleSprite sprite)
+	{
+		if (config.spriteAnimations())
+		{
+			animation.play(new BattleAnimation.Clip(BURST_MS, (g, time) ->
+			{
+				Point center = getSpriteCenter(sprite);
+				Radiance.paintBurst(g, center.x, center.y, BURST_RADIUS, time);
+			}));
+		}
+	}
+
+	private void announceFallen()
+	{
+		List<FallenMonster> fallen = engine.takeFallen();
+		if (fallen.isEmpty() || !config.fallenAlert())
+		{
+			return;
+		}
+		String text = fallen.get(fallen.size() - 1).getName().toUpperCase(Locale.ROOT) + " HAS FALLEN";
+		play(GameSound.FALLEN_ALERT);
+		animation.play(new BattleAnimation.Clip(INTRO_MS, (g, time) -> paintRibbon(g, time, text, FALLEN_COLOR, FALLEN_TEXT)));
+	}
+
+	private void paintRibbon(Graphics2D g, double time, String text, Color color, Color textColor)
 	{
 		double visible = Math.max(0, Math.min(1.0, Math.min(time, 1.0 - time) * 6));
 		int height = (int) (64 * visible);
 		int centerY = getSpriteCenter(enemySpriteLabel).y;
 		g.setComposite(AlphaComposite.SrcOver.derive((float) visible));
-		g.setColor(new Color(45, 5, 8, 235));
+		g.setColor(new Color(color.getRed() / 6, color.getGreen() / 6, color.getBlue() / 6, 235));
 		g.fillRect(0, centerY - height / 2, animation.getWidth(), height);
-		g.setColor(AlertStyle.ELITE.getColor());
+		g.setColor(color);
 		g.fillRect(0, centerY - height / 2, animation.getWidth(), 3);
 		g.fillRect(0, centerY + height / 2 - 3, animation.getWidth(), 3);
-		String text = "ELITE ENCOUNTER!";
 		g.setFont(titleLabel.getFont().deriveFont(Font.BOLD, 30f));
 		int x = (animation.getWidth() - g.getFontMetrics().stringWidth(text)) / 2;
-		g.setColor(AlertStyle.ELITE.getBrightColor());
+		g.setColor(textColor);
 		g.drawString(text, x, centerY + 11);
 	}
 
@@ -766,6 +829,7 @@ public class BattleWindow extends JDialog
 		saveProgress();
 		showLoot();
 		announceStored();
+		announceFallen();
 		animation.later(EVOLUTION_DELAY_MS / Math.sqrt(getSpeed()), this::showEvolutions);
 		if (hasFollowUp)
 		{
@@ -839,7 +903,7 @@ public class BattleWindow extends JDialog
 		}
 		else
 		{
-			titleLabel.setText(engine.isWildElite() ? "Elite Encounter" : "Wild Encounter");
+			titleLabel.setText((engine.isWildRadiant() ? "Radiant " : "") + (engine.isWildElite() ? "Elite Encounter" : engine.isWildRadiant() ? "Encounter" : "Wild Encounter"));
 		}
 
 		updateUnit(player, playerSpecies, playerSpriteLabel, playerNameLabel, playerTraits, playerHpBar, playerXpBar);
@@ -852,6 +916,9 @@ public class BattleWindow extends JDialog
 		playerStatBar.setStages(player == null ? Collections.emptyMap() : engine.getStatStages(player));
 		enemyStatBar.setStages(enemy == null ? Collections.emptyMap() : engine.getStatStages(enemy));
 		updateBossFrame(enemySpecies, enemy != null && enemy.isElite());
+		playerCard.setRadiant(player != null && player.isShiny());
+		// The red border of elites comes first, but they still shine
+		enemyCard.setRadiant(enemy != null && enemy.isShiny() && !enemy.isElite());
 		showTags(enemyTagLabel, enemyTagLabel.getText(), enemy);
 
 		if (engine.isEnemyHitFlash())
@@ -998,7 +1065,12 @@ public class BattleWindow extends JDialog
 			hpBar.show(null, 0, 1, getSpeed());
 			return;
 		}
+		if (mon.isShiny() && !mon.isFainted() && spriteLabel.getMonster() != mon)
+		{
+			playBurst(spriteLabel);
+		}
 		spriteLabel.setMonster(mon);
+		spriteLabel.setRadiant(mon.isShiny());
 		spriteLabel.setIcon(spriteService.getSprite(species, SPRITE_SIZE, mon.isShiny(), icon ->
 		{
 			// Another monster may be out by the time the picture is loaded
@@ -1063,7 +1135,12 @@ public class BattleWindow extends JDialog
 			int count = save.getBallCount(tier);
 			double bonus = tier.getEffectiveMultiplier(enemy.getCatchRate(), SpeciesRegistry.isSlayerMonster(enemy.getId()));
 			JMenuItem item = new JMenuItem(tier.getDisplayName() + " (" + count + ") — " + (tier.isGuaranteedCatch() ? tier.getEffectText() : Math.round(bonus * 100) / 100.0 + "x"));
-			item.setEnabled(count > 0);
+			boolean unlocked = ItemLocks.isUnlocked(save, tier);
+			item.setEnabled(count > 0 && unlocked);
+			if (!unlocked)
+			{
+				showLock(item, ItemLocks.describeLock(tier.getRequiredBadges()));
+			}
 			item.addActionListener(e ->
 			{
 				boolean followUp = engine.executeThrowBall(tier);
@@ -1072,6 +1149,14 @@ public class BattleWindow extends JDialog
 			menu.add(item);
 		}
 		menu.show(catchBtn, 0, -menu.getPreferredSize().height);
+	}
+
+	private static void showLock(JMenuItem item, String reason)
+	{
+		LockIcon icon = new LockIcon(14);
+		item.setIcon(icon);
+		item.setDisabledIcon(icon);
+		item.setText(item.getText() + " (" + reason + ")");
 	}
 
 	private void showItemMenu()
@@ -1097,6 +1182,10 @@ public class BattleWindow extends JDialog
 			any = true;
 			JMenuItem item = new JMenuItem(def.getName() + " (" + count + ") — " + def.getDescription());
 			item.setEnabled(engine.canUseItem(def));
+			if (!ItemLocks.isUnlocked(save, def))
+			{
+				showLock(item, ItemLocks.describeLock(def));
+			}
 			item.addActionListener(e ->
 			{
 				boolean followUp = engine.executeUseItem(def.getId());

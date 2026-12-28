@@ -93,10 +93,32 @@ public interface RuneTamerConfig extends Config
 		return false;
 	}
 
+	@ConfigItem(
+		keyName = "runOverlay",
+		name = "Challenge Overlay",
+		description = "Show the progress of a save with challenge rules in a small box over the game, for those who watch you. Hold Alt to move it.",
+		position = 7
+	)
+	default boolean runOverlay()
+	{
+		return true;
+	}
+
+	@ConfigItem(
+		keyName = "lockedItemOverlay",
+		name = "Locked Item Overlay",
+		description = "In saves with the Item Drop rule, show a lock on the OSRS items that no monster has dropped yet.",
+		position = 8
+	)
+	default boolean lockedItemOverlay()
+	{
+		return true;
+	}
+
 	@ConfigSection(
 		name = "Alerts",
 		description = "What RuneTamer tells you about, and how",
-		position = 7,
+		position = 9,
 		closedByDefault = true
 	)
 	String alertSection = "alertSection";
@@ -105,7 +127,7 @@ public interface RuneTamerConfig extends Config
 		keyName = "chatNotifications",
 		name = "Chat Messages",
 		description = "Show RuneTamer messages in the chat. The settings below turn off single kinds of them. Answers to something you clicked always show.",
-		position = 8,
+		position = 10,
 		section = alertSection
 	)
 	default boolean chatNotifications()
@@ -117,7 +139,7 @@ public interface RuneTamerConfig extends Config
 		keyName = "tokenChat",
 		name = "Chat: Encounter Tokens",
 		description = "Tell in the chat when a kill gives an encounter token.",
-		position = 9,
+		position = 11,
 		section = alertSection
 	)
 	default boolean tokenChat()
@@ -129,7 +151,7 @@ public interface RuneTamerConfig extends Config
 		keyName = "eliteChat",
 		name = "Chat: Elites",
 		description = "Tell in the chat when you encounter a wild elite, and what it dropped.",
-		position = 10,
+		position = 12,
 		section = alertSection
 	)
 	default boolean eliteChat()
@@ -138,10 +160,22 @@ public interface RuneTamerConfig extends Config
 	}
 
 	@ConfigItem(
+		keyName = "radiantChat",
+		name = "Chat: Radiants",
+		description = "Tell in the chat when you encounter a radiant monster.",
+		position = 13,
+		section = alertSection
+	)
+	default boolean radiantChat()
+	{
+		return true;
+	}
+
+	@ConfigItem(
 		keyName = "roamerChat",
 		name = "Chat: Roamers",
 		description = "Tell in the chat when a Wilderness boss starts to roam.",
-		position = 11,
+		position = 14,
 		section = alertSection
 	)
 	default boolean roamerChat()
@@ -153,7 +187,7 @@ public interface RuneTamerConfig extends Config
 		keyName = "storageChat",
 		name = "Chat: Sent to Storage",
 		description = "Tell in the chat when a caught monster goes to your storage because your party is full.",
-		position = 12,
+		position = 15,
 		section = alertSection
 	)
 	default boolean storageChat()
@@ -165,7 +199,7 @@ public interface RuneTamerConfig extends Config
 		keyName = "bagChat",
 		name = "Chat: Items and Orbs",
 		description = "Tell in the chat when you receive items or orbs for your RuneTamer bag.",
-		position = 13,
+		position = 16,
 		section = alertSection
 	)
 	default boolean bagChat()
@@ -174,10 +208,22 @@ public interface RuneTamerConfig extends Config
 	}
 
 	@ConfigItem(
+		keyName = "unlockChat",
+		name = "Chat: Unlocked Items",
+		description = "In saves with the Item Drop rule, tell in the chat which locked OSRS items a monster dropped.",
+		position = 17,
+		section = alertSection
+	)
+	default boolean unlockChat()
+	{
+		return true;
+	}
+
+	@ConfigItem(
 		keyName = "statusChat",
 		name = "Chat: Status Conditions",
 		description = "Tell in the chat when a status condition of a party member wears off.",
-		position = 14,
+		position = 18,
 		section = alertSection
 	)
 	default boolean statusChat()
@@ -189,7 +235,7 @@ public interface RuneTamerConfig extends Config
 		keyName = "bossTokenAlert",
 		name = "Boss Token Banner",
 		description = "Show a banner over the game and play a sound when a boss gives an encounter token.",
-		position = 15,
+		position = 19,
 		section = alertSection
 	)
 	default boolean bossTokenAlert()
@@ -201,7 +247,7 @@ public interface RuneTamerConfig extends Config
 		keyName = "eliteAlert",
 		name = "Elite Banner",
 		description = "Show a banner and play a sound when you encounter a wild elite.",
-		position = 16,
+		position = 20,
 		section = alertSection
 	)
 	default boolean eliteAlert()
@@ -210,10 +256,34 @@ public interface RuneTamerConfig extends Config
 	}
 
 	@ConfigItem(
+		keyName = "radiantAlert",
+		name = "Radiant Banner",
+		description = "Show a banner and play a sound when you encounter a radiant monster.",
+		position = 21,
+		section = alertSection
+	)
+	default boolean radiantAlert()
+	{
+		return true;
+	}
+
+	@ConfigItem(
+		keyName = "fallenAlert",
+		name = "Fallen Monster Banner",
+		description = "In saves with permadeath, show a banner in the battle window and toll a bell when a monster is lost.",
+		position = 22,
+		section = alertSection
+	)
+	default boolean fallenAlert()
+	{
+		return true;
+	}
+
+	@ConfigItem(
 		keyName = "roamerAlert",
 		name = "Roamer Banner",
 		description = "Show a banner over the game and play a sound when a Wilderness boss starts to roam.",
-		position = 17,
+		position = 23,
 		section = alertSection
 	)
 	default boolean roamerAlert()
@@ -225,7 +295,7 @@ public interface RuneTamerConfig extends Config
 		keyName = "storageAlert",
 		name = "Sent to Storage Banner",
 		description = "Show a banner over the game and play a sound when a caught monster goes to your storage because your party is full.",
-		position = 18,
+		position = 24,
 		section = alertSection
 	)
 	default boolean storageAlert()
@@ -237,7 +307,7 @@ public interface RuneTamerConfig extends Config
 		keyName = "bossTokenNotification",
 		name = "Boss Token Notification",
 		description = "Send a RuneLite notification when a boss gives an encounter token.",
-		position = 19,
+		position = 25,
 		section = alertSection
 	)
 	default Notification bossTokenNotification()
@@ -246,10 +316,22 @@ public interface RuneTamerConfig extends Config
 	}
 
 	@ConfigItem(
+		keyName = "radiantNotification",
+		name = "Radiant Notification",
+		description = "Send a RuneLite notification when you encounter a radiant monster.",
+		position = 26,
+		section = alertSection
+	)
+	default Notification radiantNotification()
+	{
+		return Notification.OFF;
+	}
+
+	@ConfigItem(
 		keyName = "roamerNotification",
 		name = "Roamer Notification",
 		description = "Send a RuneLite notification when a Wilderness boss starts to roam.",
-		position = 20,
+		position = 27,
 		section = alertSection
 	)
 	default Notification roamerNotification()
@@ -261,7 +343,7 @@ public interface RuneTamerConfig extends Config
 		keyName = "storageNotification",
 		name = "Sent to Storage Notification",
 		description = "Send a RuneLite notification when a caught monster goes to your storage because your party is full.",
-		position = 21,
+		position = 28,
 		section = alertSection
 	)
 	default Notification storageNotification()
@@ -272,7 +354,7 @@ public interface RuneTamerConfig extends Config
 	@ConfigSection(
 		name = "Sounds",
 		description = "Which sounds RuneTamer plays, and how loud",
-		position = 22,
+		position = 29,
 		closedByDefault = true
 	)
 	String soundSection = "soundSection";
@@ -281,7 +363,7 @@ public interface RuneTamerConfig extends Config
 		keyName = "soundVolume",
 		name = "Volume",
 		description = "How loud all RuneTamer sounds are. 0 turns them off.",
-		position = 23,
+		position = 30,
 		section = soundSection
 	)
 	@Range(max = 100)
@@ -295,7 +377,7 @@ public interface RuneTamerConfig extends Config
 		keyName = "moveSound",
 		name = "Moves and Hits",
 		description = "Play sounds for moves, hits and fleeing in battle.",
-		position = 24,
+		position = 31,
 		section = soundSection
 	)
 	default boolean moveSound()
@@ -307,7 +389,7 @@ public interface RuneTamerConfig extends Config
 		keyName = "deathSound",
 		name = "Knockouts",
 		description = "Play the death sound of a monster that is knocked out.",
-		position = 25,
+		position = 32,
 		section = soundSection
 	)
 	default boolean deathSound()
@@ -319,7 +401,7 @@ public interface RuneTamerConfig extends Config
 		keyName = "orbSound",
 		name = "Orbs",
 		description = "Play sounds when you throw an orb.",
-		position = 26,
+		position = 33,
 		section = soundSection
 	)
 	default boolean orbSound()
@@ -331,7 +413,7 @@ public interface RuneTamerConfig extends Config
 		keyName = "rewardSound",
 		name = "Loot and Levels",
 		description = "Play sounds for loot and new levels after a battle.",
-		position = 27,
+		position = 34,
 		section = soundSection
 	)
 	default boolean rewardSound()
@@ -343,7 +425,7 @@ public interface RuneTamerConfig extends Config
 		keyName = "evolutionSound",
 		name = "Evolutions",
 		description = "Play sounds while a monster evolves.",
-		position = 28,
+		position = 35,
 		section = soundSection
 	)
 	default boolean evolutionSound()
@@ -355,7 +437,7 @@ public interface RuneTamerConfig extends Config
 		keyName = "alertSound",
 		name = "Banners",
 		description = "Play a sound with the banners over the game.",
-		position = 29,
+		position = 36,
 		section = soundSection
 	)
 	default boolean alertSound()
@@ -366,7 +448,7 @@ public interface RuneTamerConfig extends Config
 	@ConfigSection(
 		name = "Animations",
 		description = "Which animations RuneTamer plays",
-		position = 30,
+		position = 37,
 		closedByDefault = true
 	)
 	String animationSection = "animationSection";
@@ -375,7 +457,7 @@ public interface RuneTamerConfig extends Config
 		keyName = "moveAnimations",
 		name = "Moves",
 		description = "Animate moves in battle. Turns are quicker without it.",
-		position = 31,
+		position = 38,
 		section = animationSection
 	)
 	default boolean moveAnimations()
@@ -387,7 +469,7 @@ public interface RuneTamerConfig extends Config
 		keyName = "orbAnimations",
 		name = "Orbs",
 		description = "Animate thrown orbs. Without it, you see at once whether the catch worked.",
-		position = 32,
+		position = 39,
 		section = animationSection
 	)
 	default boolean orbAnimations()
@@ -399,7 +481,7 @@ public interface RuneTamerConfig extends Config
 		keyName = "lootAnimations",
 		name = "Loot",
 		description = "Show dropped items flying over the battle. The battle log lists them either way.",
-		position = 33,
+		position = 40,
 		section = animationSection
 	)
 	default boolean lootAnimations()
@@ -411,7 +493,7 @@ public interface RuneTamerConfig extends Config
 		keyName = "evolutionAnimations",
 		name = "Evolutions",
 		description = "Animate evolutions. Without it, only the new form is shown.",
-		position = 34,
+		position = 41,
 		section = animationSection
 	)
 	default boolean evolutionAnimations()
@@ -423,7 +505,7 @@ public interface RuneTamerConfig extends Config
 		keyName = "barAnimations",
 		name = "HP and XP Bars",
 		description = "Let HP and XP bars run to their new value, and let low HP glow.",
-		position = 35,
+		position = 42,
 		section = animationSection
 	)
 	default boolean barAnimations()
@@ -435,7 +517,7 @@ public interface RuneTamerConfig extends Config
 		keyName = "spriteAnimations",
 		name = "Monsters",
 		description = "Let monsters bounce, and let their card flash when they are hit.",
-		position = 36,
+		position = 43,
 		section = animationSection
 	)
 	default boolean spriteAnimations()
@@ -446,7 +528,7 @@ public interface RuneTamerConfig extends Config
 	@ConfigSection(
 		name = "Odds",
 		description = "How rare some things are",
-		position = 37,
+		position = 44,
 		closedByDefault = true
 	)
 	String oddsSection = "oddsSection";
@@ -455,7 +537,7 @@ public interface RuneTamerConfig extends Config
 		keyName = "shinyOdds",
 		name = "Radiant Odds (1 in X)",
 		description = "Denominator for wild Radiant monster rolls.",
-		position = 38,
+		position = 45,
 		section = oddsSection
 	)
 	default int shinyOdds()
@@ -467,7 +549,7 @@ public interface RuneTamerConfig extends Config
 		keyName = "eliteOdds",
 		name = "Elite Odds (1 in X)",
 		description = "Denominator for wild Elite monster rolls.",
-		position = 39,
+		position = 46,
 		section = oddsSection
 	)
 	default int eliteOdds()
@@ -479,7 +561,7 @@ public interface RuneTamerConfig extends Config
 		keyName = "roamerOdds",
 		name = "Roamer Odds (1 in X)",
 		description = "How rarely such a kill makes a Wilderness boss roam. Only used with Wilderness Roamers. Only one roams at a time.",
-		position = 40,
+		position = 47,
 		section = oddsSection
 	)
 	@Range(min = 1)
@@ -492,7 +574,7 @@ public interface RuneTamerConfig extends Config
 		keyName = "gildedBallOdds",
 		name = "Gilded Orb Odds (1 in X)",
 		description = "Gilded Orb odds per completed beginner clue. Higher clue tiers scale up to 6.7x more likely (master).",
-		position = 41,
+		position = 48,
 		section = oddsSection
 	)
 	@Range(min = 1)
@@ -505,7 +587,7 @@ public interface RuneTamerConfig extends Config
 		keyName = "thirdAgeBallOdds",
 		name = "3rd Age Orb Odds (1 in X)",
 		description = "3rd Age Orb odds per kill for bosses of combat level 750+. Lower level bosses are much rarer.",
-		position = 42,
+		position = 49,
 		section = oddsSection
 	)
 	@Range(min = 1)
@@ -517,7 +599,7 @@ public interface RuneTamerConfig extends Config
 	@ConfigSection(
 		name = "Debug",
 		description = "For testing RuneTamer",
-		position = 43,
+		position = 50,
 		closedByDefault = true
 	)
 	String debugSection = "debugSection";
@@ -526,7 +608,7 @@ public interface RuneTamerConfig extends Config
 		keyName = "debugMode",
 		name = "Debug Commands",
 		description = "Allow chat commands that give tokens, XP, coins, items and more. Type ::rt help to list them. They change your real RuneTamer save.",
-		position = 44,
+		position = 51,
 		section = debugSection
 	)
 	default boolean debugMode()

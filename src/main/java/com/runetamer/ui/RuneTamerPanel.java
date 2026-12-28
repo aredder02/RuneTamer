@@ -3,11 +3,16 @@ package com.runetamer.ui;
 import com.runetamer.RuneTamerConfig;
 import com.runetamer.battle.BattleEngine;
 import com.runetamer.battle.EncounterLevels;
+import com.runetamer.battle.Leveling;
+import com.runetamer.data.ArenaTrials;
+import com.runetamer.data.EvolutionRegistry;
 import com.runetamer.data.GymRegistry;
+import com.runetamer.data.ItemLocks;
 import com.runetamer.data.ItemRegistry;
 import com.runetamer.data.MoveRegistry;
 import com.runetamer.data.SpeciesRegistry;
 import com.runetamer.model.BallTier;
+import com.runetamer.model.ChallengeRule;
 import com.runetamer.model.EvolutionEvent;
 import com.runetamer.model.GameSound;
 import com.runetamer.model.ItemDefinition;
@@ -49,7 +54,6 @@ import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
-import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JMenuItem;
@@ -77,10 +81,13 @@ public class RuneTamerPanel extends PluginPanel
 	private static final Color TEXT_LIGHT = new Color(238, 238, 238);
 	private static final Color TEXT_MUTED = new Color(180, 180, 180);
 	private static final Color XP_BLUE = new Color(75, 155, 235);
+	private static final Color LOCK_COLOR = new Color(225, 135, 70);
 	private static final int TEXT_WIDTH = 145;
 	/** The width of text next to the picture of a monster. */
 	private static final int ICON_TEXT_WIDTH = 110;
 	private static final int DEX_PAGE_SIZE = 40;
+	private static final Color NEEDED_DONE = new Color(90, 205, 105);
+	private static final Color NEEDED_MISSING = new Color(225, 150, 70);
 
 	/**
 	 * Forces BoxLayout contents to fit the sidebar viewport width so bars & buttons never clip horizontally.
@@ -156,6 +163,26 @@ public class RuneTamerPanel extends PluginPanel
 		}
 	}
 
+	/** What the Runepedia shows in saves with the Yama's Arena rule. */
+	private enum DexView
+	{
+		NEXT_ARENA("Needed for next arena"),
+		ALL("All monsters");
+
+		private final String label;
+
+		DexView(String label)
+		{
+			this.label = label;
+		}
+
+		@Override
+		public String toString()
+		{
+			return label;
+		}
+	}
+
 	private enum DexSort
 	{
 		NUMBER("Number"),
@@ -193,10 +220,17 @@ public class RuneTamerPanel extends PluginPanel
 	private final JPanel championPanel = createScrollContent();
 	private final Map<BagPage, JPanel> bagPages = new EnumMap<>(BagPage.class);
 	private final JPanel dexPanel = createScrollContent();
-	private final JPanel challengePanel = createScrollContent();
+	private final JTabbedPane moreTabs = new JTabbedPane();
+	private final JPanel runsPanel = createScrollContent();
+	private final JPanel guidePanel = createScrollContent();
+	private final JPanel statsPanel = createScrollContent();
+	private final RunsPage runsPage;
 	private final JLabel dexCountLabel = sectionLabel("");
 	private final JLabel dexStatsLabel = mutedLabel("");
 	private final JComboBox<DexSort> dexSortBox = new JComboBox<>(DexSort.values());
+	private final JComboBox<DexView> dexViewBox = new JComboBox<>(DexView.values());
+	private final JPanel dexViewRow = boxRow("Show", dexViewBox);
+	private final JPanel dexSortRow = boxRow("Sort by", dexSortBox);
 	private final IconTextField dexSearch = new IconTextField();
 	private final JButton dexPrevButton = smallButton("<");
 	private final JButton dexNextButton = smallButton(">");
@@ -205,6 +239,8 @@ public class RuneTamerPanel extends PluginPanel
 	private int dexPage;
 	private GuideTopic openTopic;
 	private volatile StorageWindow storageWindow;
+	private OsrsItemSearch itemSearch;
+	private ItemUnlocksDialog unlocksDialog;
 	/** Shiny-caught species the player switched back to the normal sprite. */
 	private final Set<String> dexNormalSprites = new HashSet<>();
 
@@ -223,6 +259,7 @@ public class RuneTamerPanel extends PluginPanel
 		this.spriteService = spriteService;
 		this.config = config;
 		this.soundPlayer = soundPlayer;
+		this.runsPage = new RunsPage(runsPanel, gameState, spriteService, this::openItemUnlocks);
 
 		setLayout(new BorderLayout(0, 6));
 		setBackground(ColorScheme.DARK_GRAY_COLOR);
@@ -245,7 +282,7 @@ public class RuneTamerPanel extends PluginPanel
 		tabs.addTab("Battle", buildBattleTab());
 		tabs.addTab("Bag", buildBagTab());
 		tabs.addTab("Runepedia", buildDexTab());
-		tabs.addTab("More", wrapScroll(challengePanel));
+		tabs.addTab("More", buildMoreTab());
 		add(tabs, BorderLayout.CENTER);
 
 		tabs.addChangeListener(e -> refreshAll());
@@ -263,7 +300,20 @@ public class RuneTamerPanel extends PluginPanel
 				storageWindow.dispose();
 				storageWindow = null;
 			}
+			if (unlocksDialog != null)
+			{
+				unlocksDialog.dispose();
+				unlocksDialog = null;
+			}
 		});
+	}
+
+	/**
+	 * Sets how to find real OSRS items. Must be called before the panel is shown.
+	 */
+	public void setItemSearch(OsrsItemSearch itemSearch)
+	{
+		this.itemSearch = itemSearch;
 	}
 
 	/**
@@ -273,7 +323,7 @@ public class RuneTamerPanel extends PluginPanel
 	{
 		if (storageWindow == null || !storageWindow.isDisplayable())
 		{
-			storageWindow = new StorageWindow(this, gameState, spriteService);
+			storageWindow = new StorageWindow(this, gameState, spriteService, config::spriteAnimations);
 		}
 		storageWindow.setVisible(true);
 		storageWindow.toFront();
@@ -337,7 +387,7 @@ public class RuneTamerPanel extends PluginPanel
 				rebuildDexTab(save);
 				break;
 			default:
-				rebuildChallengeTab(save);
+				rebuildMoreTab(save);
 				break;
 		}
 	}
@@ -387,10 +437,11 @@ public class RuneTamerPanel extends PluginPanel
 		healBtn.setForeground(Color.WHITE);
 		healBtn.addActionListener(e -> gameState.healParty());
 
-		boolean atBank = gameState.isAtBank();
-		JButton storageBtn = smallButton(atBank ? "Storage (" + save.getStorage().size() + ")" : "Bank Only");
+		boolean noStorage = save.hasRule(ChallengeRule.UIM);
+		boolean atBank = gameState.isAtBank() && !noStorage;
+		JButton storageBtn = smallButton(noStorage ? "No Storage" : atBank ? "Storage (" + save.getStorage().size() + ")" : "Bank Only");
 		storageBtn.setEnabled(atBank);
-		storageBtn.setToolTipText(atBank
+		storageBtn.setToolTipText(noStorage ? "A UIM has no storage box." : atBank
 			? "Open your Storage Box to deposit or withdraw monsters."
 			: "Open any OSRS bank, or right-click one, to access your Storage Box.");
 		storageBtn.addActionListener(e -> openStorage());
@@ -403,6 +454,7 @@ public class RuneTamerPanel extends PluginPanel
 			+ (save.getHealCharges() < PlayerSave.MAX_HEAL_CHARGES ? " &bull; next in " + save.getKillsUntilHealCharge() + " kills" : "")));
 		partyPanel.add(Box.createVerticalStrut(5));
 
+		addPartyNotices(save);
 		List<MonsterInstance> party = save.getParty();
 		for (int i = 0; i < party.size(); i++)
 		{
@@ -413,7 +465,12 @@ public class RuneTamerPanel extends PluginPanel
 				continue;
 			}
 			final int idx = i;
-			JPanel card = cardPanel();
+			MonsterCard card = new MonsterCard(null, config::spriteAnimations);
+			styleCard(card);
+			if (mon.isShiny())
+			{
+				card.setRadiant(new Rectangle(8, 6, 32, 34));
+			}
 			card.setToolTipText("Click to inspect " + mon.getDisplayName(sp));
 			makeClickable(card, () -> new MonsterInspectDialog(this, gameState, spriteService, config, soundPlayer, idx).setVisible(true));
 
@@ -453,7 +510,7 @@ public class RuneTamerPanel extends PluginPanel
 			xpBar.setMaximum(xpNeeded);
 			xpBar.setValue(Math.min(xpNeeded, xpInto));
 			xpBar.setStringPainted(true);
-			xpBar.setString(mon.getLevel() >= MonsterInstance.MAX_LEVEL ? "MAX" : ("XP " + xpInto + "/" + xpNeeded));
+			xpBar.setString(mon.getLevel() >= MonsterInstance.MAX_LEVEL ? "MAX" : mon.getLevel() >= Leveling.getCap(save) ? "LEVEL CAP" : ("XP " + xpInto + "/" + xpNeeded));
 			xpBar.setForeground(XP_BLUE);
 			xpBar.setBackground(new Color(30, 38, 52));
 			xpBar.setBorderPainted(false);
@@ -470,9 +527,55 @@ public class RuneTamerPanel extends PluginPanel
 			partyPanel.add(Box.createVerticalStrut(5));
 		}
 
-		partyPanel.add(mutedLabel("Storage: " + save.getStorage().size()));
+		if (!noStorage)
+		{
+			partyPanel.add(mutedLabel("Storage: " + save.getStorage().size()));
+		}
 		partyPanel.revalidate();
 		partyPanel.repaint();
+	}
+
+	/**
+	 * What needs the attention of the player: a caught monster without a place, or a party that is gone.
+	 */
+	private void addPartyNotices(PlayerSave save)
+	{
+		MonsterInstance waiting = save.getWaitingMonster();
+		if (waiting == null && !save.getParty().isEmpty())
+		{
+			return;
+		}
+		JPanel card = cardPanel();
+		if (waiting != null)
+		{
+			card.add(boldLabel("No room!"));
+			card.add(mutedLabel(waiting.getDisplayName(SpeciesRegistry.get(waiting.getSpeciesId())) + " Lv." + waiting.getLevel()
+				+ " waits for a place in your party. You can't battle until you choose who to release."));
+			JButton choose = smallButton("Choose...");
+			choose.addActionListener(e -> ReleaseDialog.placeWaitingMonster(this, gameState));
+			card.add(Box.createVerticalStrut(3));
+			card.add(choose);
+		}
+		else
+		{
+			card.add(boldLabel(save.isRunOver() ? "Run over" : "Your party is gone"));
+			card.add(mutedLabel(save.isRunOver()
+				? "All your monsters have fallen. The More tab has your memorial and run card, and lets you try again."
+				: "Visit a bank and take a monster out of your storage to go on."));
+		}
+		partyPanel.add(card);
+		partyPanel.add(Box.createVerticalStrut(5));
+	}
+
+	private JTabbedPane buildMoreTab()
+	{
+		moreTabs.setFont(FontManager.getRunescapeSmallFont());
+		moreTabs.putClientProperty("JTabbedPane.tabInsets", new Insets(3, 5, 3, 5));
+		moreTabs.addTab("Saves & Challenges", wrapScroll(runsPanel));
+		moreTabs.addTab("Guide", wrapScroll(guidePanel));
+		moreTabs.addTab("Stats", wrapScroll(statsPanel));
+		moreTabs.addChangeListener(e -> refreshAll());
+		return moreTabs;
 	}
 
 	private JTabbedPane buildBattleTab()
@@ -534,13 +637,17 @@ public class RuneTamerPanel extends PluginPanel
 		{
 			if (roamer != null)
 			{
-				addEncounterCard(roamer, "Roaming", SpeciesRegistry.getCombatLevel(roamer.getId()),
-					() -> gameState.startRoamingEncounter(config.shinyOdds(), config.eliteOdds()));
+				int level = SpeciesRegistry.getCombatLevel(roamer.getId());
+				addEncounterCard(roamer, "Roaming", EncounterLevels.getLowest(level), EncounterLevels.getHighest(level),
+					() -> gameState.startRoamingEncounter(config.shinyOdds(), config.eliteOdds()), gameState::discardRoamer);
 			}
 			for (MonsterSpecies species : banked)
 			{
-				addEncounterCard(species, "x" + save.getBankedEncounterCount(species.getId()), gameState.getBankedCombatLevel(species.getId()),
-					() -> gameState.startBankedEncounter(species.getId(), config.shinyOdds(), config.eliteOdds()));
+				int combatLevel = gameState.getBankedCombatLevel(species.getId());
+				addEncounterCard(species, "x" + save.getBankedEncounterCount(species.getId()),
+					gameState.getLowestLevel(species, combatLevel), gameState.getHighestLevel(species, combatLevel),
+					() -> gameState.startBankedEncounter(species.getId(), config.shinyOdds(), config.eliteOdds()),
+					() -> gameState.discardEncounters(species.getId()));
 			}
 			if (banked.isEmpty())
 			{
@@ -565,7 +672,7 @@ public class RuneTamerPanel extends PluginPanel
 		banked.sort(Comparator.comparing(MonsterSpecies::getName));
 		// Sorting keeps the order of those that are equal
 		Comparator<MonsterSpecies> byLevel = Comparator.comparingInt(species ->
-			-getHighestLevel(species, gameState.getBankedCombatLevel(species.getId())));
+			-gameState.getHighestLevel(species, gameState.getBankedCombatLevel(species.getId())));
 		EncounterSort sort = (EncounterSort) encounterSortBox.getSelectedItem();
 		if (sort == EncounterSort.LEVEL)
 		{
@@ -582,17 +689,8 @@ public class RuneTamerPanel extends PluginPanel
 		return banked;
 	}
 
-	private static int getHighestLevel(MonsterSpecies species, int combatLevel)
+	private void addEncounterCard(MonsterSpecies species, String amount, int lowest, int highest, Supplier<BattleEngine> encounter, Runnable discard)
 	{
-		return SpeciesRegistry.isRaidBoss(species.getId()) ? EncounterLevels.RAID_BOSS_LEVEL : EncounterLevels.getHighest(combatLevel);
-	}
-
-	private void addEncounterCard(MonsterSpecies species, String amount, int combatLevel, Supplier<BattleEngine> encounter)
-	{
-		boolean raidBoss = SpeciesRegistry.isRaidBoss(species.getId());
-		int lowest = raidBoss ? EncounterLevels.RAID_BOSS_LEVEL : EncounterLevels.getLowest(combatLevel);
-		int highest = getHighestLevel(species, combatLevel);
-
 		JPanel card = cardPanel();
 		JLabel title = boldLabel("<html><body style='width:" + ICON_TEXT_WIDTH + "px'>" + species.getName() + "</body></html>");
 		title.setIcon(spriteService.getSprite(species, 34, false, title::setIcon));
@@ -601,7 +699,7 @@ public class RuneTamerPanel extends PluginPanel
 		JLabel info = mutedLabel(amount + " &bull; Lv.&nbsp;" + formatLevels(lowest, highest)
 			+ (SpeciesRegistry.isBoss(species.getId()) ? " &bull; Boss" : "")
 			+ "<br>" + RuneType.formatColoredTypes(species.getPrimaryType(), species.getSecondaryType()));
-		if (!raidBoss)
+		if (!SpeciesRegistry.isRaidBoss(species.getId()))
 		{
 			info.setToolTipText("An elite would be Lv. " + formatLevels(EncounterLevels.toEliteLevel(lowest), EncounterLevels.toEliteLevel(highest)));
 		}
@@ -610,6 +708,21 @@ public class RuneTamerPanel extends PluginPanel
 		fight.addActionListener(e -> launch(encounter.get()));
 		card.add(Box.createVerticalStrut(3));
 		card.add(fight);
+		if (gameState.getSave().hasRule(ChallengeRule.UIM))
+		{
+			JButton throwAway = smallButton("Discard");
+			throwAway.setToolTipText("Throw this encounter away to make room for another one.");
+			throwAway.addActionListener(e ->
+			{
+				if (JOptionPane.showConfirmDialog(this, "Discard your encounter with " + species.getName() + "?", "Discard",
+					JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION)
+				{
+					discard.run();
+				}
+			});
+			card.add(Box.createVerticalStrut(3));
+			card.add(throwAway);
+		}
 		wildPanel.add(card);
 		wildPanel.add(Box.createVerticalStrut(5));
 	}
@@ -664,6 +777,14 @@ public class RuneTamerPanel extends PluginPanel
 			+ (leader.getSlayerPoints() == 0 ? "" : "<br>" + leader.getSlayerPoints() * (beaten ? 1 : BattleEngine.FIRST_WIN_POINT_FACTOR) + " points")
 			+ (reward == null || beaten ? "" : "<br>First win: " + reward.getName())
 			+ (minutes == 0 ? "" : "<br>Rests for " + minutes + " min")));
+		PlayerSave save = gameState.getSave();
+		if (!beaten && !ArenaTrials.getRequired(save, leader).isEmpty())
+		{
+			card.add(Box.createVerticalStrut(3));
+			card.add(TrialDialog.createBar(save, leader));
+			card.setToolTipText("Click to see which evolutions this arena asks for");
+			makeClickable(card, () -> new TrialDialog(this, save, leader, spriteService).setVisible(true));
+		}
 		return card;
 	}
 
@@ -680,14 +801,15 @@ public class RuneTamerPanel extends PluginPanel
 			int count = save.getBallCount(tier);
 			if (count > 0)
 			{
-				addBagCard(balls, tier.getDisplayName() + " x" + count, "Catch bonus: " + tier.getEffectText(), null);
+				addBagCard(balls, tier.getDisplayName() + " x" + count, "Catch bonus: " + tier.getEffectText(), null,
+					ItemLocks.isUnlocked(save, tier) ? null : ItemLocks.describeLock(tier.getRequiredBadges()));
 			}
 		}
 
 		fillBagPage(save, BagPage.FOOD, ItemDefinition.Category.CONSUMABLE, "Use...", this::openUseMenu);
 		fillBagPage(save, BagPage.HELD, ItemDefinition.Category.HELD_ITEM, "Equip...", (button, item) -> openEquipDialog(item));
 		fillBagPage(save, BagPage.SCROLLS, ItemDefinition.Category.TEACHABLE_SCROLL, "Teach...", (button, item) -> openTeachScrollDialog(item));
-		fillBagPage(save, BagPage.OTHER, ItemDefinition.Category.ELITE_DROP, null, null);
+		fillBagPage(save, BagPage.OTHER, ItemDefinition.Category.ELITE_DROP, "Use...", (button, item) -> openUnlockScroll());
 
 		for (Map.Entry<BagPage, JPanel> entry : bagPages.entrySet())
 		{
@@ -728,22 +850,54 @@ public class RuneTamerPanel extends PluginPanel
 				continue;
 			}
 			JButton button = null;
-			if (action != null)
+			boolean locked = !ItemLocks.isUnlocked(save, def);
+			// Of the special drops, only the scroll is used from here
+			boolean usable = def.getCategory() != ItemDefinition.Category.ELITE_DROP
+				|| ItemRegistry.UNLOCK_SCROLL.equals(def.getId()) && save.hasRule(ChallengeRule.ITEM_DROP);
+			if (usable && !locked)
 			{
 				JButton pressed = smallButton(actionText);
 				pressed.setEnabled(!save.getParty().isEmpty());
 				pressed.addActionListener(e -> action.accept(pressed, def));
 				button = pressed;
 			}
-			addBagCard(bagPages.get(page), def.getName() + " x" + count, def.getDescription(), button);
+			addBagCard(bagPages.get(page), def.getName() + " x" + count, def.getDescription(), button,
+				locked ? ItemLocks.describeLock(def) : null);
 		}
 	}
 
-	private void addBagCard(JPanel page, String title, String description, JButton button)
+	private void openItemUnlocks()
+	{
+		if (unlocksDialog == null || !unlocksDialog.isDisplayable())
+		{
+			unlocksDialog = new ItemUnlocksDialog(this, gameState, itemSearch);
+		}
+		unlocksDialog.setVisible(true);
+		unlocksDialog.toFront();
+	}
+
+	private void openUnlockScroll()
+	{
+		new UnlockScrollDialog(this, gameState, itemSearch).setVisible(true);
+	}
+
+	/**
+	 * The lock is the reason why the item can't be used, or null.
+	 */
+	private void addBagCard(JPanel page, String title, String description, JButton button, String lock)
 	{
 		JPanel card = cardPanel();
-		card.add(boldLabel(title));
+		JLabel name = boldLabel(title);
+		card.add(name);
 		card.add(mutedLabel(description));
+		if (lock != null)
+		{
+			name.setIcon(new LockIcon(16));
+			name.setForeground(TEXT_MUTED);
+			JLabel reason = mutedLabel(lock);
+			reason.setForeground(LOCK_COLOR);
+			card.add(reason);
+		}
 		if (button != null)
 		{
 			card.add(Box.createVerticalStrut(3));
@@ -888,13 +1042,15 @@ public class RuneTamerPanel extends PluginPanel
 
 		dexSortBox.setFocusable(false);
 		dexSortBox.addActionListener(e -> showDexPage(0));
+		dexViewBox.setFocusable(false);
+		dexViewBox.addActionListener(e -> showDexPage(0));
+		dexViewRow.setBorder(BorderFactory.createEmptyBorder(0, 0, 3, 0));
 		dexSearch.setIcon(IconTextField.Icon.SEARCH);
 		dexSearch.setBackground(ColorScheme.DARKER_GRAY_COLOR);
 		dexSearch.setHoverBackgroundColor(ColorScheme.DARK_GRAY_HOVER_COLOR);
 		dexSearch.setAlignmentX(Component.LEFT_ALIGNMENT);
 		dexSearch.setPreferredSize(new Dimension(0, 26));
 		dexSearch.setMaximumSize(new Dimension(Integer.MAX_VALUE, 26));
-		dexSearch.setToolTipText("Search the monsters you have seen");
 		dexSearch.getDocument().addDocumentListener(new DocumentListener()
 		{
 			@Override
@@ -927,7 +1083,8 @@ public class RuneTamerPanel extends PluginPanel
 		header.add(dexCountLabel);
 		header.add(dexStatsLabel);
 		header.add(Box.createVerticalStrut(3));
-		header.add(sortRow(dexSortBox));
+		header.add(dexViewRow);
+		header.add(dexSortRow);
 		header.add(Box.createVerticalStrut(3));
 		header.add(dexSearch);
 		header.add(Box.createVerticalStrut(3));
@@ -943,7 +1100,12 @@ public class RuneTamerPanel extends PluginPanel
 
 	private static JPanel sortRow(JComboBox<?> box)
 	{
-		JLabel label = new JLabel("Sort by");
+		return boxRow("Sort by", box);
+	}
+
+	private static JPanel boxRow(String text, JComboBox<?> box)
+	{
+		JLabel label = new JLabel(text);
 		label.setForeground(TEXT_MUTED);
 		JPanel row = new JPanel(new BorderLayout(6, 0));
 		row.setBackground(ColorScheme.DARK_GRAY_COLOR);
@@ -999,12 +1161,94 @@ public class RuneTamerPanel extends PluginPanel
 		label.setIcon(spriteService.getSprite(sp, 28, showShiny, icon -> updateDexSprite(label, sp, shinyCaught)));
 	}
 
+	private void updateDexPages(int size)
+	{
+		int pages = Math.max(1, (size + DEX_PAGE_SIZE - 1) / DEX_PAGE_SIZE);
+		dexPage = Math.max(0, Math.min(dexPage, pages - 1));
+		dexPageLabel.setText("Page " + (dexPage + 1) + " / " + pages);
+		dexPrevButton.setEnabled(dexPage > 0);
+		dexNextButton.setEnabled(dexPage < pages - 1);
+	}
+
+	private List<MonsterSpecies> getDexPage(List<MonsterSpecies> species)
+	{
+		int from = dexPage * DEX_PAGE_SIZE;
+		return species.subList(from, Math.min(species.size(), from + DEX_PAGE_SIZE));
+	}
+
+	/**
+	 * Fills the Runepedia with only the evolutions that the next arena asks for, and the monsters to catch for them.
+	 * Their names are never hidden, as the player has to know what to look for.
+	 */
+	private void showNeeded(PlayerSave save, TrainerData arena)
+	{
+		Set<String> caught = save.getRuneDexCaught();
+		String query = dexSearch.getText().trim().toLowerCase(Locale.ROOT);
+		List<MonsterSpecies> needed = new ArrayList<>(ArenaTrials.getRequired(save, arena));
+		needed.removeIf(sp -> !sp.getName().toLowerCase(Locale.ROOT).contains(query) && EvolutionRegistry.getEarlierForms(sp.getId()).stream()
+			.noneMatch(form -> form.getName().toLowerCase(Locale.ROOT).contains(query)));
+		// What is missing comes first
+		needed.sort(Comparator.comparing(sp -> caught.contains(sp.getId())));
+		updateDexPages(needed.size());
+
+		if (dexPage == 0 && query.isEmpty())
+		{
+			JPanel progress = cardPanel();
+			progress.add(boldLabel("Next arena"));
+			progress.add(mutedLabel(arena.getTitle() + " &bull; " + arena.getName()));
+			progress.add(TrialDialog.createBar(save, arena));
+			dexPanel.add(progress);
+			dexPanel.add(Box.createVerticalStrut(5));
+		}
+		if (needed.isEmpty())
+		{
+			dexPanel.add(mutedLabel("Nothing this arena asks for matches your search."));
+		}
+		for (MonsterSpecies sp : getDexPage(needed))
+		{
+			boolean done = caught.contains(sp.getId());
+			JPanel card = cardPanel();
+			JLabel title = boldLabel(sp.getName());
+			title.setIconTextGap(6);
+			updateDexSprite(title, sp, false);
+			card.add(title);
+			JLabel status = mutedLabel(done ? "✓ Registered" : "Missing");
+			status.setForeground(done ? NEEDED_DONE : NEEDED_MISSING);
+			card.add(status);
+			if (!done)
+			{
+				for (MonsterSpecies form : EvolutionRegistry.getEarlierForms(sp.getId()))
+				{
+					card.add(mutedLabel((caught.contains(form.getId()) ? "✓ " : "&bull; ") + form.getName() + ", evolves at Lv.&nbsp;"
+						+ EvolutionRegistry.getLevelEvolution(form.getId()).getLevel()));
+				}
+			}
+			card.setToolTipText("Click to see its moves, stats and evolutions");
+			makeClickable(card, () -> new SpeciesDialog(this, gameState.getSave(), spriteService, sp, false).setVisible(true));
+			dexPanel.add(card);
+			dexPanel.add(Box.createVerticalStrut(3));
+		}
+	}
+
 	private void rebuildDexTab(PlayerSave save)
 	{
 		dexPanel.removeAll();
+		TrainerData arena = save.hasRule(ChallengeRule.YAMA) ? GymRegistry.getNextArena(save) : null;
+		boolean onlyNeeded = arena != null && dexViewBox.getSelectedItem() == DexView.NEXT_ARENA;
+		dexViewRow.setVisible(arena != null);
+		dexSortRow.setVisible(!onlyNeeded);
+		dexSearch.setToolTipText(onlyNeeded ? "Search what this arena asks for" : "Search the monsters you have seen");
+		dexCountLabel.setText("Caught: " + save.getRuneDexCaught().size() + "/" + SpeciesRegistry.all().size());
+		dexStatsLabel.setText(wrapHtml("Seen: " + save.getRuneDexSeen().size() + " &bull; Radiant: " + save.getRuneDexShiny().size()));
+		if (onlyNeeded)
+		{
+			showNeeded(save, arena);
+			dexPanel.revalidate();
+			dexPanel.repaint();
+			return;
+		}
 		List<MonsterSpecies> all = SpeciesRegistry.all();
 		sortDex(all, save);
-		int total = all.size();
 		String query = dexSearch.getText().trim().toLowerCase(Locale.ROOT);
 		if (!query.isEmpty())
 		{
@@ -1012,20 +1256,12 @@ public class RuneTamerPanel extends PluginPanel
 			all.removeIf(sp -> !sp.getName().toLowerCase(Locale.ROOT).contains(query)
 				|| !(save.getRuneDexSeen().contains(sp.getId()) || save.getRuneDexCaught().contains(sp.getId())));
 		}
-		int pages = Math.max(1, (all.size() + DEX_PAGE_SIZE - 1) / DEX_PAGE_SIZE);
-		dexPage = Math.max(0, Math.min(dexPage, pages - 1));
-		dexPageLabel.setText("Page " + (dexPage + 1) + " / " + pages);
-		dexPrevButton.setEnabled(dexPage > 0);
-		dexNextButton.setEnabled(dexPage < pages - 1);
-		dexCountLabel.setText("Caught: " + save.getRuneDexCaught().size() + "/" + total);
-		dexStatsLabel.setText(wrapHtml("Seen: " + save.getRuneDexSeen().size() + " &bull; Radiant: " + save.getRuneDexShiny().size()));
-
+		updateDexPages(all.size());
 		if (all.isEmpty())
 		{
 			dexPanel.add(mutedLabel("No seen monster matches your search."));
 		}
-		int from = dexPage * DEX_PAGE_SIZE;
-		for (MonsterSpecies sp : all.subList(from, Math.min(all.size(), from + DEX_PAGE_SIZE)))
+		for (MonsterSpecies sp : getDexPage(all))
 		{
 			boolean seen = save.getRuneDexSeen().contains(sp.getId());
 			boolean caught = save.getRuneDexCaught().contains(sp.getId());
@@ -1072,75 +1308,52 @@ public class RuneTamerPanel extends PluginPanel
 		dexPanel.repaint();
 	}
 
-	private void rebuildChallengeTab(PlayerSave save)
+	private void rebuildMoreTab(PlayerSave save)
 	{
-		challengePanel.removeAll();
-		challengePanel.add(sectionLabel("Guide"));
-		challengePanel.add(Box.createVerticalStrut(3));
+		switch (moreTabs.getSelectedIndex())
+		{
+			case 0:
+				runsPage.rebuild();
+				break;
+			case 1:
+				rebuildGuide(save);
+				break;
+			default:
+				rebuildStats(save);
+				break;
+		}
+	}
+
+	private void rebuildGuide(PlayerSave save)
+	{
+		guidePanel.removeAll();
 		for (GuideTopic topic : GuideTopic.values())
 		{
-			challengePanel.add(guideCard(topic, save));
-			challengePanel.add(Box.createVerticalStrut(3));
+			guidePanel.add(guideCard(topic, save));
+			guidePanel.add(Box.createVerticalStrut(3));
 		}
+		guidePanel.revalidate();
+		guidePanel.repaint();
+	}
 
-		challengePanel.add(Box.createVerticalStrut(10));
-		challengePanel.add(sectionLabel("Challenge Mode"));
-
-		JCheckBox nuzlocke = new JCheckBox("Permadeath (No revive)", save.isChallengeModeNuzlocke());
-		styleCheckbox(nuzlocke);
-		nuzlocke.addActionListener(e ->
-		{
-			save.setChallengeModeNuzlocke(nuzlocke.isSelected());
-			gameState.save();
-		});
-
-		JCheckBox hardcore = new JCheckBox("Hardcore Ruleset", save.isChallengeModeHardcore());
-		styleCheckbox(hardcore);
-		hardcore.addActionListener(e ->
-		{
-			save.setChallengeModeHardcore(hardcore.isSelected());
-			gameState.save();
-		});
-
-		JCheckBox levelCap = new JCheckBox("Level Cap (" + GymRegistry.getLevelCap(save.getBadges()) + ")", save.isChallengeModeLevelCap());
-		styleCheckbox(levelCap);
-		levelCap.addActionListener(e ->
-		{
-			save.setChallengeModeLevelCap(levelCap.isSelected());
-			gameState.save();
-		});
-
-		challengePanel.add(nuzlocke);
-		challengePanel.add(hardcore);
-		challengePanel.add(levelCap);
-
-		challengePanel.add(Box.createVerticalStrut(10));
-		challengePanel.add(sectionLabel("Tamer Stats"));
+	private void rebuildStats(PlayerSave save)
+	{
+		statsPanel.removeAll();
+		statsPanel.add(sectionLabel("Tamer Stats"));
 		List<TrainerData> eliteFour = GymRegistry.getByKind(TrainerData.Kind.ELITE_FOUR);
 		long eliteFourBeaten = eliteFour.stream().filter(member -> save.getEliteFourDefeated().contains(member.getId())).count();
-		challengePanel.add(mutedLabel("Kills Tracked: " + save.getTotalKills()));
-		challengePanel.add(mutedLabel("Monsters Caught: " + save.getTotalCaptures()));
-		challengePanel.add(mutedLabel("Battles Won: " + save.getTotalBattlesWon()));
-		challengePanel.add(mutedLabel("Crests: " + save.getBadges().size() + "/" + GymRegistry.getBadgeCount()));
-		challengePanel.add(mutedLabel("Slayer Points: " + save.getSlayerPoints()));
-		challengePanel.add(mutedLabel("Grandmasters & Champion: " + eliteFourBeaten + "/" + eliteFour.size()));
-
-		challengePanel.add(Box.createVerticalStrut(12));
-		JButton reset = smallButton("Reset Save Data");
-		reset.setBackground(new Color(120, 45, 45));
-		reset.setForeground(Color.WHITE);
-		reset.addActionListener(e ->
+		statsPanel.add(mutedLabel("Kills Tracked: " + save.getTotalKills()));
+		statsPanel.add(mutedLabel("Monsters Caught: " + save.getTotalCaptures()));
+		statsPanel.add(mutedLabel("Battles Won: " + save.getTotalBattlesWon()));
+		statsPanel.add(mutedLabel("Crests: " + save.getBadges().size() + "/" + GymRegistry.getBadgeCount()));
+		statsPanel.add(mutedLabel("Slayer Points: " + save.getSlayerPoints()));
+		statsPanel.add(mutedLabel("Grandmasters & Champion: " + eliteFourBeaten + "/" + eliteFour.size()));
+		if (!save.getFallen().isEmpty())
 		{
-			int confirm = JOptionPane.showConfirmDialog(this, "Reset all RuneTamer progress?", "Confirm Reset", JOptionPane.YES_NO_OPTION);
-			if (confirm == JOptionPane.YES_OPTION)
-			{
-				gameState.resetSave();
-			}
-		});
-		challengePanel.add(reset);
-
-		challengePanel.revalidate();
-		challengePanel.repaint();
+			statsPanel.add(mutedLabel("Monsters Lost: " + save.getFallen().size()));
+		}
+		statsPanel.revalidate();
+		statsPanel.repaint();
 	}
 
 	private JPanel guideCard(GuideTopic topic, PlayerSave save)
@@ -1164,12 +1377,12 @@ public class RuneTamerPanel extends PluginPanel
 		makeClickable(card, () ->
 		{
 			openTopic = open ? null : topic;
-			rebuildChallengeTab(save);
+			rebuildGuide(save);
 		});
 		return card;
 	}
 
-	private static void makeClickable(JPanel card, Runnable onClick)
+	static void makeClickable(JPanel card, Runnable onClick)
 	{
 		card.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
 		card.addMouseListener(new MouseAdapter()
@@ -1203,15 +1416,25 @@ public class RuneTamerPanel extends PluginPanel
 		{
 			battleOpener.accept(engine);
 		}
+		else if (gameState.getSave().getWaitingMonster() != null)
+		{
+			ReleaseDialog.placeWaitingMonster(this, gameState);
+		}
 		else if (gameState.isInBattle())
 		{
 			JOptionPane.showMessageDialog(this, "Finish your battle first.", "RuneTamer", JOptionPane.INFORMATION_MESSAGE);
 		}
 	}
 
-	private JPanel cardPanel()
+	static JPanel cardPanel()
 	{
 		JPanel p = new JPanel();
+		styleCard(p);
+		return p;
+	}
+
+	private static void styleCard(JPanel p)
+	{
 		p.setLayout(new BoxLayout(p, BoxLayout.Y_AXIS));
 		p.setBackground(CARD_BG);
 		p.setBorder(BorderFactory.createCompoundBorder(
@@ -1220,10 +1443,9 @@ public class RuneTamerPanel extends PluginPanel
 		));
 		p.setAlignmentX(Component.LEFT_ALIGNMENT);
 		p.setMaximumSize(new Dimension(Integer.MAX_VALUE, 320));
-		return p;
 	}
 
-	private JLabel sectionLabel(String text)
+	static JLabel sectionLabel(String text)
 	{
 		JLabel l = new JLabel(text);
 		l.setForeground(ACCENT);
@@ -1232,7 +1454,7 @@ public class RuneTamerPanel extends PluginPanel
 		return l;
 	}
 
-	private JLabel boldLabel(String text)
+	static JLabel boldLabel(String text)
 	{
 		JLabel l = new JLabel(text);
 		l.setForeground(TEXT_LIGHT);
@@ -1246,7 +1468,7 @@ public class RuneTamerPanel extends PluginPanel
 		return "<html><body style='width:" + TEXT_WIDTH + "px'>" + text + "</body></html>";
 	}
 
-	private JLabel mutedLabel(String text)
+	static JLabel mutedLabel(String text)
 	{
 		JLabel l = new JLabel(wrapHtml(text));
 		l.setForeground(TEXT_MUTED);
@@ -1255,7 +1477,7 @@ public class RuneTamerPanel extends PluginPanel
 		return l;
 	}
 
-	private JButton smallButton(String text)
+	static JButton smallButton(String text)
 	{
 		JButton b = new JButton(text);
 		b.setFocusable(false);
@@ -1263,13 +1485,5 @@ public class RuneTamerPanel extends PluginPanel
 		b.setAlignmentX(Component.LEFT_ALIGNMENT);
 		b.setMaximumSize(new Dimension(Integer.MAX_VALUE, 26));
 		return b;
-	}
-
-	private void styleCheckbox(JCheckBox cb)
-	{
-		cb.setBackground(ColorScheme.DARK_GRAY_COLOR);
-		cb.setForeground(TEXT_LIGHT);
-		cb.setFont(FontManager.getRunescapeFont());
-		cb.setAlignmentX(Component.LEFT_ALIGNMENT);
 	}
 }

@@ -1,6 +1,7 @@
 package com.runetamer.ui;
 
 import com.runetamer.data.NpcTrainerRegistry;
+import com.runetamer.model.ChallengeRule;
 import com.runetamer.model.FieldEffect;
 import com.runetamer.model.RuneType;
 import com.runetamer.model.TrainerData;
@@ -46,6 +47,16 @@ final class GuideText
 		{
 			text.append("<br>").append(label).append(": ").append(types);
 		}
+	}
+
+	static String challengeRules()
+	{
+		StringJoiner text = new StringJoiner("<br>");
+		for (ChallengeRule rule : ChallengeRule.values())
+		{
+			text.add("<b>" + rule.getDisplayName() + ":</b> " + rule.getDescription());
+		}
+		return text.toString();
 	}
 
 	static String fieldEffects()

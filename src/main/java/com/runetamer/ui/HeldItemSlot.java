@@ -1,5 +1,6 @@
 package com.runetamer.ui;
 
+import com.runetamer.data.ItemLocks;
 import com.runetamer.data.ItemRegistry;
 import com.runetamer.data.SpeciesRegistry;
 import com.runetamer.model.ItemDefinition;
@@ -190,6 +191,12 @@ class HeldItemSlot extends JLabel
 			{
 				any = true;
 				JMenuItem equip = new JMenuItem(owned.getName() + " x" + count + ": " + owned.getDescription());
+				if (!ItemLocks.isUnlocked(gameState.getSave(), owned))
+				{
+					equip.setText(owned.getName() + " x" + count + ": " + ItemLocks.describeLock(owned));
+					equip.setDisabledIcon(new LockIcon(14));
+					equip.setEnabled(false);
+				}
 				equip.addActionListener(e -> gameState.equipHeldItem(party.indexOf(monster), owned.getId()));
 				menu.add(equip);
 			}

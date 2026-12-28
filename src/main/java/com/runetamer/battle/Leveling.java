@@ -4,6 +4,7 @@ import com.runetamer.data.EvolutionRegistry;
 import com.runetamer.data.GymRegistry;
 import com.runetamer.data.MoveRegistry;
 import com.runetamer.data.SpeciesRegistry;
+import com.runetamer.model.ChallengeRule;
 import com.runetamer.model.Evolution;
 import com.runetamer.model.EvolutionEvent;
 import com.runetamer.model.MonsterInstance;
@@ -29,7 +30,7 @@ public final class Leveling
 	 */
 	public static int getCap(PlayerSave save)
 	{
-		return save.isChallengeModeLevelCap() ? GymRegistry.getLevelCap(save.getBadges()) : MonsterInstance.MAX_LEVEL;
+		return save.hasRule(ChallengeRule.LEVEL_CAP) ? GymRegistry.getLevelCap(save) : MonsterInstance.MAX_LEVEL;
 	}
 
 	/**
@@ -54,10 +55,15 @@ public final class Leveling
 		}
 		MonsterSpecies oldSpecies = species;
 		String oldName = mon.getDisplayName(species);
+		int cap = getCap(save);
+		if (cap < MonsterInstance.MAX_LEVEL && mon.getLevel() >= cap)
+		{
+			log.accept(oldName + " is at the level cap and gains no XP until your next crest.");
+			return null;
+		}
 		mon.setXp(mon.getXp() + xpGain);
 		log.accept(oldName + " gained " + xpGain + " XP.");
 
-		int cap = getCap(save);
 		while (mon.getLevel() < cap && mon.getXp() >= MonsterInstance.xpForLevel(mon.getLevel() + 1))
 		{
 			mon.setLevel(mon.getLevel() + 1);
@@ -77,7 +83,34 @@ public final class Leveling
 				species = evolved;
 			}
 		}
+		if (cap < MonsterInstance.MAX_LEVEL && mon.getLevel() >= cap)
+		{
+			mon.setXp(MonsterInstance.xpForLevel(mon.getLevel()));
+			log.accept(mon.getDisplayName(species) + " reached the level cap.");
+		}
 		return species == oldSpecies ? null : new EvolutionEvent(oldName, oldSpecies, species, mon.isShiny());
+	}
+
+	/**
+	 * Brings a monster above the level cap down to it, with the moves it knows at that level. Returns whether it was above the cap.
+	 */
+	public static boolean applyCap(PlayerSave save, MonsterInstance mon)
+	{
+		int cap = getCap(save);
+		MonsterSpecies species = SpeciesRegistry.get(mon.getSpeciesId());
+		if (mon.getLevel() <= cap || species == null)
+		{
+			return false;
+		}
+		int maxHp = mon.getMaxHp(species);
+		mon.setLevel(cap);
+		mon.setXp(MonsterInstance.xpForLevel(cap));
+		mon.setMoves(MonsterFactory.buildStartingMoves(species, cap));
+		if (!mon.isFainted())
+		{
+			mon.setCurrentHp(Math.max(1, mon.getCurrentHp() * mon.getMaxHp(species) / maxHp));
+		}
+		return true;
 	}
 
 	private static void learnMove(MonsterInstance mon, MonsterSpecies species, Consumer<String> log)

@@ -17,6 +17,7 @@ import net.runelite.api.gameval.ItemID;
 
 public final class ItemRegistry
 {
+	public static final String UNLOCK_SCROLL = "unlock_scroll";
 	private static final Map<String, ItemDefinition> ITEMS = new LinkedHashMap<>();
 	private static final Map<Integer, BallTier> BAR_TO_BALL = new LinkedHashMap<>();
 	private static final Map<Integer, BallTier> ORE_TO_BALL = new LinkedHashMap<>();
@@ -140,6 +141,8 @@ public final class ItemRegistry
 		scroll("tome_smoke_barrage", 2500, 13);
 
 		// Elite drops
+		reg(new ItemDefinition(UNLOCK_SCROLL, "Unlock Scroll", ItemDefinition.Category.ELITE_DROP, 0, 0, Collections.emptySet(), false, null,
+			"Unlocks any one item in saves with the Item Drop rule. Only wild elites drop it.", 0));
 		reg(new ItemDefinition("gilded_shard", "Gilded Shard", ItemDefinition.Category.ELITE_DROP, 0, 0, Collections.emptySet(), false, null, "Dropped by every elite you defeat. Triggers Hidden Evolutions.", 0));
 		reg(new ItemDefinition("elite_relic", "Elite Relic", ItemDefinition.Category.ELITE_DROP, 0, 0, Collections.emptySet(), false, null, "Prestigious trophy dropped by Elite monsters.", 0));
 

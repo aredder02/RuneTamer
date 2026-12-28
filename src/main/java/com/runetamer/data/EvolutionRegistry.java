@@ -3,6 +3,7 @@ package com.runetamer.data;
 import com.runetamer.model.Evolution;
 import com.runetamer.model.EvolutionArea;
 import com.runetamer.model.MonsterInstance;
+import com.runetamer.model.MonsterSpecies;
 import com.runetamer.model.PlayerSave;
 import java.awt.Rectangle;
 import java.time.LocalTime;
@@ -10,6 +11,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -114,6 +116,24 @@ public final class EvolutionRegistry
 	public static Evolution getLevelEvolution(String speciesId)
 	{
 		return LEVEL_EVOLUTIONS.get(speciesId);
+	}
+
+	/**
+	 * Every species that becomes this one by levelling up, with the earliest forms first.
+	 */
+	public static List<MonsterSpecies> getEarlierForms(String speciesId)
+	{
+		Set<MonsterSpecies> forms = new LinkedHashSet<>();
+		for (MonsterSpecies before : SpeciesRegistry.all())
+		{
+			Evolution evolution = getLevelEvolution(before.getId());
+			if (evolution != null && evolution.getToId().equals(speciesId))
+			{
+				forms.addAll(getEarlierForms(before.getId()));
+				forms.add(before);
+			}
+		}
+		return new ArrayList<>(forms);
 	}
 
 	public static List<Evolution> getHiddenEvolutions(String speciesId)
