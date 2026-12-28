@@ -47,6 +47,7 @@ public final class GameSound
 	public static final GameSound TOKEN_ALERT = new GameSound(Kind.ALERTS, "TOKEN_ALERT", SoundEffectID.DRAGON_ATTACK);
 	public static final GameSound ELITE_ALERT = new GameSound(Kind.ALERTS, "ELITE_ALERT", SoundEffectID.GODWARS_GONG);
 	public static final GameSound RADIANT_ALERT = new GameSound(Kind.ALERTS, "RADIANT_ALERT", SoundEffectID.PRAYER_RECHARGE);
+	public static final GameSound RARE_ORB_ALERT = new GameSound(Kind.ALERTS, "RARE_ORB_ALERT", SoundEffectID.FOUND_GEM);
 	public static final GameSound FALLEN_ALERT = new GameSound(Kind.ALERTS, "FALLEN_ALERT", SoundEffectID.BELL_PEAL);
 	public static final GameSound ROAMER_ALERT = new GameSound(Kind.ALERTS, "ROAMER_ALERT", SoundEffectID.HOWL1);
 

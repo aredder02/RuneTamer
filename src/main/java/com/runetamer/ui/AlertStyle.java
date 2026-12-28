@@ -16,6 +16,8 @@ public enum AlertStyle
 	ELITE(new Color(235, 45, 50), new Color(255, 165, 160), GameSound.ELITE_ALERT),
 	RADIANT(new Color(255, 125, 215), new Color(255, 235, 170), GameSound.RADIANT_ALERT),
 	ROAMER(new Color(85, 190, 255), new Color(200, 235, 255), GameSound.ROAMER_ALERT),
+	GILDED_ORB(new Color(245, 195, 60), new Color(255, 240, 170), GameSound.RARE_ORB_ALERT),
+	THIRD_AGE_ORB(new Color(205, 210, 225), new Color(255, 255, 255), GameSound.RARE_ORB_ALERT),
 	STORAGE(new Color(100, 210, 110), new Color(205, 250, 205), null);
 
 	private final Color color;

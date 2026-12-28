@@ -1,5 +1,6 @@
 package com.runetamer.ui;
 
+import com.runetamer.model.BallTier;
 import com.runetamer.model.MonsterSpecies;
 import com.runetamer.service.SpriteService;
 import java.awt.AlphaComposite;
@@ -10,15 +11,18 @@ import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.Graphics2D;
+import java.awt.RenderingHints;
+import java.awt.image.BufferedImage;
 import javax.inject.Inject;
 import javax.swing.Icon;
+import javax.swing.ImageIcon;
 import javax.swing.SwingUtilities;
 import net.runelite.client.ui.FontManager;
 import net.runelite.client.ui.overlay.Overlay;
 import net.runelite.client.ui.overlay.OverlayPosition;
 
 /**
- * A banner over the game that announces something about a monster for a few seconds.
+ * A banner over the game that announces something about a monster or an orb for a few seconds.
  */
 public class AlertOverlay extends Overlay
 {
@@ -35,6 +39,8 @@ public class AlertOverlay extends Overlay
 	private volatile String text;
 	private volatile Icon sprite;
 	private volatile long shownAt;
+	/** Tells the alerts apart, as a picture may only arrive when the next one is already on screen. */
+	private volatile Object current;
 
 	@Inject
 	private AlertOverlay(SpriteService spriteService)
@@ -45,24 +51,44 @@ public class AlertOverlay extends Overlay
 
 	public void show(AlertStyle newStyle, MonsterSpecies species, boolean radiant, String newTitle, String newText)
 	{
-		sprite = null;
-		long now = System.currentTimeMillis();
-		shownAt = now;
+		Object alert = start(newStyle, null, newTitle, newText);
+		SwingUtilities.invokeLater(() ->
+			setSprite(alert, spriteService.getSprite(species, SPRITE_SIZE, radiant, icon -> setSprite(alert, icon))));
+	}
+
+	public void show(AlertStyle newStyle, BallTier orb, String newTitle, String newText)
+	{
+		BufferedImage picture = new BufferedImage(SPRITE_SIZE, SPRITE_SIZE, BufferedImage.TYPE_INT_ARGB);
+		Graphics2D g = picture.createGraphics();
+		g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+		BallPainter.paintBall(g, orb, SPRITE_SIZE / 2.0, SPRITE_SIZE / 2.0, SPRITE_SIZE / 2.0 - 2, 0, 0);
+		g.dispose();
+		start(newStyle, new ImageIcon(picture), newTitle, newText);
+	}
+
+	private Object start(AlertStyle newStyle, Icon picture, String newTitle, String newText)
+	{
+		Object alert = new Object();
+		current = alert;
+		sprite = picture;
+		shownAt = System.currentTimeMillis();
 		style = newStyle;
 		text = newText;
 		title = newTitle;
-		SwingUtilities.invokeLater(() -> sprite = spriteService.getSprite(species, SPRITE_SIZE, radiant, icon ->
+		return alert;
+	}
+
+	private void setSprite(Object alert, Icon icon)
+	{
+		if (current == alert)
 		{
-			// Another alert may be on screen by the time the picture is loaded
-			if (shownAt == now)
-			{
-				sprite = icon;
-			}
-		}));
+			sprite = icon;
+		}
 	}
 
 	public void hide()
 	{
+		current = null;
 		title = null;
 		sprite = null;
 	}

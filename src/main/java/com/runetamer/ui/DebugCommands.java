@@ -49,7 +49,7 @@ public class DebugCommands
 		"crests (number), grandmasters (number) - set how many leaders you have beaten",
 		"heal - heal the party and refill your free heals",
 		"rested - let all tamers battle again at once",
-		"alert (token|elite|radiant|roamer|storage) - show an alert",
+		"alert (token|elite|radiant|roamer|storage|gilded|thirdage) - show an alert",
 		"sound (number) - play a sound of the game");
 
 	/** The words of a command, with the numbers at the end and the words elite and radiant taken out. */

@@ -115,7 +115,7 @@ import net.runelite.http.api.item.ItemPrice;
 @PluginDescriptor(
 	name = "RuneTamer",
 	internalName = "rune-tamer",
-	description = "A monster-catching, crafting, and turn-based battle RPG plugin for OSRS.",
+	description = "A monster-taming minigame: catch OSRS monsters, evolve them and use them in turn-based battles.",
 	tags = {"mob", "taming", "monster", "pet", "combat", "rpg"}
 )
 public class RuneTamerPlugin extends Plugin
@@ -1169,6 +1169,24 @@ public class RuneTamerPlugin extends Plugin
 		notifier.notify(config.bossTokenNotification(), "RuneTamer: you received a " + boss.getName() + " encounter token!");
 	}
 
+	/**
+	 * Tells the player about an orb that is too rare to miss.
+	 */
+	private void announceRareOrb(BallTier orb, String source)
+	{
+		AlertStyle style = orb == BallTier.GILDED ? AlertStyle.GILDED_ORB : AlertStyle.THIRD_AGE_ORB;
+		if (config.bagChat())
+		{
+			sendAlert(style, "RARE ORB!", "You received a " + orb.getDisplayName(), "from " + source + "!");
+		}
+		if (config.rareOrbAlert())
+		{
+			alertOverlay.show(style, orb, "You received a " + orb.getDisplayName() + "!", "A very rare find from " + source);
+			playSound(style.getSound());
+		}
+		notifier.notify(config.rareOrbNotification(), "RuneTamer: you received a " + orb.getDisplayName() + " from " + source + "!");
+	}
+
 	private void announceRoamer(MonsterSpecies roamer)
 	{
 		if (config.roamerChat())
@@ -1274,12 +1292,12 @@ public class RuneTamerPlugin extends Plugin
 	/**
 	 * Rare events stand out from the other lines in the chat.
 	 */
-	private void sendAlert(AlertStyle style, String title, String monsterName, String text)
+	private void sendAlert(AlertStyle style, String title, String subject, String text)
 	{
 		if (config.chatNotifications())
 		{
 			client.addChatMessage(ChatMessageType.GAMEMESSAGE, "",
-				"<col=" + style.getChatColor() + ">RuneTamer: " + title + "</col> <col=e6b840>" + monsterName + "</col> " + text, null);
+				"<col=" + style.getChatColor() + ">RuneTamer: " + title + "</col> <col=e6b840>" + subject + "</col> " + text, null);
 		}
 	}
 
@@ -1367,8 +1385,14 @@ public class RuneTamerPlugin extends Plugin
 			case "storage":
 				announceStored(MonsterFactory.create(example.getId(), 50, false, false));
 				break;
+			case "gilded":
+				announceRareOrb(BallTier.GILDED, "your master clue");
+				break;
+			case "thirdage":
+				announceRareOrb(BallTier.THIRD_AGE, example.getName());
+				break;
 			default:
-				return "Choose token, elite, radiant, roamer or storage.";
+				return "Choose token, elite, radiant, roamer, storage, gilded or thirdage.";
 		}
 		return "This was only a test.";
 	}
@@ -1417,7 +1441,11 @@ public class RuneTamerPlugin extends Plugin
 			return;
 		}
 		gameState.awardBall(tier);
-		if (config.chatNotifications() && config.bagChat())
+		if (tier == BallTier.GILDED || tier == BallTier.THIRD_AGE)
+		{
+			announceRareOrb(tier, source);
+		}
+		else if (config.chatNotifications() && config.bagChat())
 		{
 			client.addChatMessage(ChatMessageType.GAMEMESSAGE, "",
 				"<col=ff55ff>RuneTamer:</col> You received a " + tier.getDisplayName() + " from " + source + "!", null);
