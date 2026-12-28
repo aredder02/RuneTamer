@@ -38,7 +38,6 @@ public class SlayerRewardsWindow extends JDialog
 		header.setBackground(ShopWindow.BG_DARK);
 		header.add(ShopWindow.lbl("Slayer Rewards", ShopWindow.ACCENT_GOLD, 15f, Font.BOLD), BorderLayout.WEST);
 		header.add(pointsLabel, BorderLayout.EAST);
-		header.add(ShopWindow.lbl("Beat Slayer masters to earn points.", ShopWindow.TEXT_MUTED, 12f, Font.PLAIN), BorderLayout.SOUTH);
 
 		listPanel.setLayout(new BoxLayout(listPanel, BoxLayout.Y_AXIS));
 		listPanel.setBackground(ShopWindow.BG_DARK);

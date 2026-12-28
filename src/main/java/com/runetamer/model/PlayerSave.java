@@ -21,6 +21,8 @@ public class PlayerSave
 	private Map<String, Integer> bankedEncounters = new HashMap<>();
 	/** Species id to (OSRS combat level of the kill to token count). Tokens banked before this was tracked are absent. */
 	private Map<String, Map<Integer, Integer>> bankedCombatLevels = new HashMap<>();
+	/** The species with banked encounters, with the one that was banked last at the end. Those from older saves are absent. */
+	private List<String> bankedOrder = new ArrayList<>();
 	private Set<String> runeDexSeen = new HashSet<>();
 	private Set<String> runeDexCaught = new HashSet<>();
 	private Set<String> runeDexShiny = new HashSet<>();
@@ -73,6 +75,10 @@ public class PlayerSave
 		if (bankedCombatLevels == null)
 		{
 			bankedCombatLevels = new HashMap<>();
+		}
+		if (bankedOrder == null)
+		{
+			bankedOrder = new ArrayList<>();
 		}
 		if (runeDexSeen == null)
 		{
@@ -242,6 +248,8 @@ public class PlayerSave
 	public void addBankedEncounter(String speciesId, int amount)
 	{
 		bankedEncounters.put(speciesId, Math.max(0, getBankedEncounterCount(speciesId) + amount));
+		bankedOrder.remove(speciesId);
+		bankedOrder.add(speciesId);
 	}
 
 	public void addBankedCombatLevel(String speciesId, int combatLevel)
@@ -250,16 +258,25 @@ public class PlayerSave
 	}
 
 	/**
-	 * Takes the highest combat level recorded for a species' banked tokens, or 0 if none is recorded.
+	 * The highest combat level recorded for a species' banked tokens, which is used up first, or 0 if none is recorded.
+	 */
+	public int getBankedCombatLevel(String speciesId)
+	{
+		Map<Integer, Integer> levels = bankedCombatLevels.get(speciesId);
+		return levels == null || levels.isEmpty() ? 0 : Collections.max(levels.keySet());
+	}
+
+	/**
+	 * Takes the combat level of {@link #getBankedCombatLevel}.
 	 */
 	public int takeBankedCombatLevel(String speciesId)
 	{
-		Map<Integer, Integer> levels = bankedCombatLevels.get(speciesId);
-		if (levels == null || levels.isEmpty())
+		int highest = getBankedCombatLevel(speciesId);
+		if (highest == 0)
 		{
 			return 0;
 		}
-		int highest = Collections.max(levels.keySet());
+		Map<Integer, Integer> levels = bankedCombatLevels.get(speciesId);
 		levels.computeIfPresent(highest, (k, count) -> count > 1 ? count - 1 : null);
 		if (levels.isEmpty())
 		{
@@ -278,6 +295,7 @@ public class PlayerSave
 		if (count == 1)
 		{
 			bankedEncounters.remove(speciesId);
+			bankedOrder.remove(speciesId);
 		}
 		else
 		{
@@ -314,6 +332,11 @@ public class PlayerSave
 	public List<MonsterInstance> getStorage()
 	{
 		return storage;
+	}
+
+	public List<String> getBankedOrder()
+	{
+		return bankedOrder;
 	}
 
 	public Map<String, Integer> getBankedEncounters()
@@ -498,14 +521,16 @@ public class PlayerSave
 	}
 
 	/**
-	 * The time in milliseconds from which a trainer accepts another battle.
-	 */
-	/**
 	 * When a trainer was last beaten, or 0.
 	 */
 	public long getTrainerDefeatTime(String trainerId)
 	{
 		return trainerDefeatTimes.getOrDefault(trainerId, 0L);
+	}
+
+	public void clearTrainerDefeatTimes()
+	{
+		trainerDefeatTimes.clear();
 	}
 
 	public void setTrainerDefeatTime(String trainerId, long time)

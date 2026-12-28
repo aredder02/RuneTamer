@@ -1,5 +1,6 @@
 package com.runetamer.ui;
 
+import com.runetamer.RuneTamerConfig;
 import com.runetamer.data.EvolutionRegistry;
 import com.runetamer.data.ItemRegistry;
 import com.runetamer.data.MoveRegistry;
@@ -25,9 +26,9 @@ import java.awt.Font;
 import java.awt.GridLayout;
 import java.time.LocalTime;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.stream.Collectors;
 import java.util.function.Consumer;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
@@ -50,16 +51,19 @@ public class MonsterInspectDialog extends JDialog
 	private static final Color TEXT_LIGHT = new Color(238, 238, 238);
 	private static final Color TEXT_MUTED = new Color(180, 180, 180);
 
+	private final RuneTamerConfig config;
 	private final Consumer<GameSound> soundPlayer;
 
 	public MonsterInspectDialog(
 		Component parent,
 		GameStateManager gameState,
 		SpriteService spriteService,
+		RuneTamerConfig config,
 		Consumer<GameSound> soundPlayer,
 		int partyIndex)
 	{
 		super(WindowOwner.of(parent));
+		this.config = config;
 		this.soundPlayer = soundPlayer;
 		setModal(false);
 		setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
@@ -151,8 +155,8 @@ public class MonsterInspectDialog extends JDialog
 
 		// Nature & Ability & Held Item
 		JPanel traitCard = card();
-		JLabel natureLabel = label("Nature: " + mon.getNature().getDisplayName() + " (" + mon.getNature().getSummary() + ")", TEXT_LIGHT, 16f, Font.BOLD);
-		natureLabel.setToolTipText("Natures boost one non-HP stat by +10% (1.1x) and lower another by -10% (0.9x).");
+		JLabel natureLabel = label("Temperament: " + mon.getNature().getDisplayName() + " (" + mon.getNature().getSummary() + ")", TEXT_LIGHT, 16f, Font.BOLD);
+		natureLabel.setToolTipText("Temperaments boost one non-HP stat by +10% (1.1x) and lower another by -10% (0.9x).");
 		traitCard.add(natureLabel);
 		traitCard.add(Box.createVerticalStrut(4));
 
@@ -180,7 +184,7 @@ public class MonsterInspectDialog extends JDialog
 
 		// 6-Stat Breakdown Table
 		JPanel statsCard = card();
-		statsCard.add(label("Stats (Final  |  Base / IV / EV)", ACCENT_GOLD, 16f, Font.BOLD));
+		statsCard.add(label("Stats (Final  |  Base / Talent / Training)", ACCENT_GOLD, 16f, Font.BOLD));
 		statsCard.add(Box.createVerticalStrut(4));
 		JPanel grid = new JPanel(new GridLayout(6, 2, 6, 3));
 		grid.setOpaque(false);
@@ -192,7 +196,7 @@ public class MonsterInspectDialog extends JDialog
 			int ivVal = mon.getIvs()[stat.ordinal()];
 			int evVal = mon.getEvs()[stat.ordinal()];
 			JLabel sName = label(stat.getDisplayName() + ": " + finalVal, TEXT_LIGHT, 16f, Font.BOLD);
-			JLabel sBreak = label("Base " + baseVal + " | IV " + ivVal + " | EV " + evVal, TEXT_MUTED, 16f, Font.PLAIN);
+			JLabel sBreak = label(baseVal + " / " + ivVal + " / " + evVal, TEXT_MUTED, 16f, Font.PLAIN);
 			String tip = statTooltip(stat);
 			sName.setToolTipText(tip);
 			sBreak.setToolTipText(tip);
@@ -213,10 +217,10 @@ public class MonsterInspectDialog extends JDialog
 			JLabel mvLabel = label(
 				"<html><body style='width:255px'>" + mv.getType().getColoredHtml() + " &mdash; <b>" + mv.getName() + "</b>  ("
 					+ mv.getCategory().getDisplayName() + ", " + mv.describePower()
-					+ ", Acc " + mv.getAccuracy() + "%, PP " + slot.getCurrentPp() + "/" + slot.getMaxPp() + ")</body></html>",
+					+ ", RP " + slot.getCurrentPp() + "/" + slot.getMaxPp() + ")</body></html>",
 				TEXT_LIGHT, 16f, Font.PLAIN
 			);
-			String tip = mv.getDescription()
+			String tip = mv.getDescription() + " [Accuracy " + mv.getAccuracy() + "%]"
 				+ (mv.describeEffects().isEmpty() ? "" : " [" + mv.describeEffects() + "]")
 				+ (mv.isContact() ? " [Contact]" : "");
 			mvLabel.setToolTipText(tip);
@@ -364,7 +368,7 @@ public class MonsterInspectDialog extends JDialog
 			return;
 		}
 		dispose();
-		EvolutionDialog.play(getParent(), spriteService, soundPlayer, Collections.singletonList(evolution));
+		EvolutionDialog.play(getParent(), spriteService, soundPlayer, config.evolutionAnimations(), Collections.singletonList(evolution));
 	}
 
 	private void changeMove(GameStateManager gameState, MonsterInstance mon)
@@ -398,15 +402,7 @@ public class MonsterInspectDialog extends JDialog
 	 */
 	private int choose(String question, List<Move> moves)
 	{
-		String[] names = new String[moves.size()];
-		for (int i = 0; i < names.length; i++)
-		{
-			Move move = moves.get(i);
-			names[i] = move.getName() + " (" + move.getType().getDisplayName() + ", " + move.getCategory().getDisplayName()
-				+ ", " + move.describePower() + ")";
-		}
-		Object choice = JOptionPane.showInputDialog(this, question, "Change Moves", JOptionPane.PLAIN_MESSAGE, null, names, names[0]);
-		return choice == null ? -1 : Arrays.asList(names).indexOf(choice);
+		return ChoiceDialog.show(this, "Change Moves", question, moves.stream().map(ColoredText::move).collect(Collectors.toList()));
 	}
 
 	private String statTooltip(StatType stat)

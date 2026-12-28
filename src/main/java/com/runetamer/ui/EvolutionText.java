@@ -33,11 +33,6 @@ final class EvolutionText
 				+ (levelUp != null ? ", before it evolves at Lv. " + levelUp.getLevel() : "") + ")"
 				+ "<br><font color='#EBB941'>" + (caught ? formatConditions(hidden) : "Hint: <i>" + hidden.getHint() + "</i>") + "</font>");
 		}
-		if (levelUp != null && !EvolutionRegistry.getHiddenEvolutions(species.getId()).isEmpty())
-		{
-			lines.add("<font color='#E68C5A'>Use the shard while it is still in this form. From Lv. " + levelUp.getLevel()
-				+ " it evolves when it levels up, unless you click it in the Party tab and choose Stop Evolving.</font>");
-		}
 		return lines.length() == 0 ? "Does not evolve" : lines.toString();
 	}
 

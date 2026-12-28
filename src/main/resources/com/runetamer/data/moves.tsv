@@ -1,4 +1,4 @@
-# id	name	type	P=physical M=magic S=status	power	accuracy	PP	flags (C=high crit, +=strikes first, D=heals half the damage, R=recoil, W=charges for a turn)	status	status chance	stat changes as who:stat:stages:chance	description	field effect (a FieldEffect, only if there is one)
+# id	name	type	P=physical M=magic S=status	power	accuracy	RP	flags (see MoveRegistry.parseTraits; C=high crit, +=strikes first, -=strikes last)	status	status chance	stat changes as who:stat:stages:chance	description	field effect (a FieldEffect)	combo as CONDITION>EFFECT, see Combo
 shield_bash	Shield Bash	NORMAL	P	60	100	20				foe:DEF:-1:30	Slams the foe's guard open.
 reckless_charge	Reckless Charge	NORMAL	P	110	90	8				self:DEF:-1:100	An all-out charge that leaves the user exposed.
 arcane_pulse	Arcane Pulse	NORMAL	M	60	100	20					A plain pulse of raw essence.
@@ -10,7 +10,7 @@ air_slash	Wind Cutter	AIR	P	65	100	20	+				A cut as quick as the wind.
 cyclone_burst	Cyclone Burst	AIR	M	65	100	18				foe:SPEED:-1:30	A whirling gust that slows the foe.
 tailwind	Fair Wind	AIR	S	0	100	15				self:SPEED:2:100	Calls a wind that speeds up the user.
 feather_dance	Feather Flurry	AIR	S	0	100	15				foe:ATK:-2:100	Distracting feathers sap the foe's Attack.
-aqua_fang	Aqua Fang	WATER	P	65	100	20				foe:DEF:-1:20	Bites with the force of the tide.
+aqua_fang	Shark Bite	WATER	P	65	100	20				foe:DEF:-1:20	Bites with the force of the tide.
 riptide	Riptide	WATER	P	90	90	10				foe:SPEED:-1:20	Drags the foe under.
 frost_wave	Frost Wave	WATER	M	60	100	18				foe:SPEED:-1:40	Cold water that numbs the limbs.
 ice_armour	Ice Armour	WATER	S	0	100	15				self:DEF:1:100,self:MAG_DEF:1:100	Covers the user in a shell of ice.
@@ -33,7 +33,7 @@ psychic_scream	Psychic Scream	MIND	S	0	95	15				foe:MAG_DEF:-2:100	A silent scre
 chaos_slam	Chaos Slam	CHAOS	P	100	85	8	C				A wild swing that may land anywhere.
 unravel	Unravel	CHAOS	M	75	95	14				foe:DEF:-1:20,foe:MAG_DEF:-1:20	Pulls at the threads of the foe's defences.
 frenzy	Frenzy	CHAOS	S	0	100	15				self:ATK:1:100,self:SPEED:1:100	Works the user into a frenzy.
-unnerve	Unnerve	CHAOS	S	0	100	20				foe:SPEED:-2:100	Whispers that make the foe hesitate.
+unnerve	Ill Omen	CHAOS	S	0	100	20				foe:SPEED:-2:100	Whispers that make the foe hesitate.
 bone_crush	Bone Crush	DEATH	P	70	100	16				foe:DEF:-1:20	Snaps bones like twigs.
 reaper_scythe	Reaper Scythe	DEATH	P	95	90	8	C				A sweep of the reaper's scythe.
 soul_drain	Soul Drain	DEATH	M	70	95	12	D				Tears away a piece of the foe's soul.
@@ -72,3 +72,232 @@ bramble_charge	Bramble Charge	NATURE	P	115	95	8	R				Crashes through thorns to r
 abyssal_onslaught	Abyssal Onslaught	CHAOS	P	120	95	8	R				A storm of blows that spares nobody.
 grim_verdict	Grim Verdict	DEATH	P	150	95	6	W				Judges the foe for a turn, then carries out the sentence.
 frenzied_bite	Frenzied Bite	BLOOD	P	120	95	8	R				Bites down so hard that its own teeth crack.
+pommel_strike	Pommel Strike	NORMAL	P	40	100	25		STUN	10		A quick knock with the blunt end.
+cleave	Cleave	NORMAL	P	65	100	18					A wide, honest swing.
+twin_slash	Twin Slash	NORMAL	P	32	100	18	2				Two cuts in one breath.
+flurry_of_blows	Flurry of Blows	NORMAL	P	26	95	14	M				A storm of quick strikes.
+heavy_swing	Heavy Swing	NORMAL	P	100	90	8					All of the user's weight behind one blow.
+piercing_thrust	Piercing Thrust	NORMAL	P	70	100	14	I				Slips past raised shields and wards.
+sunder_armour	Sunder Armour	NORMAL	P	45	100	15				foe:DEF:-1:100	Splits plates and scales alike.
+sweep_aside	Sweep Aside	NORMAL	P	50	100	15	X				Hits the foe and kicks away whatever lies on the ground.
+executioners_swing	Executioner's Swing	NORMAL	P	45	100	12					Ends what others began.		WOUNDED>POWER=230
+opportunist	Exploit Opening	NORMAL	P	45	100	12					Strikes while the foe can't defend itself.		STUNNED>POWER=260;END
+final_stand	Final Stand	NORMAL	P	45	100	10					The last strength of a cornered fighter.		DESPERATE>POWER=270
+riposte	Riposte	NORMAL	P	45	100	12	-				Waits for the foe and turns its blow around.		HURT>POWER=230
+rune_burst	Rune Burst	NORMAL	M	80	100	14					A burst of raw essence.
+essence_flare	Essence Flare	NORMAL	M	100	90	8					Pure essence set free all at once.
+arcane_missiles	Arcane Missiles	NORMAL	M	25	95	14	M				Bolts of essence that seek the foe.
+deadeye	Deadeye	NORMAL	S	0	100	10	K				Studies the foe for a weak spot.
+overhead_prayer	Overhead Prayer	NORMAL	S	0	100	8	G				A prayer that turns the next blow aside.
+second_wind	Second Wind	NORMAL	S	0	100	5	H				Shakes off the pain and fights on.
+rallying_cry	Rallying Cry	NORMAL	S	0	100	12				self:ATK:1:100,self:MAG_ATK:1:100	A shout that wakes the user's strength.
+mocking_jeer	Mocking Jeer	NORMAL	S	0	100	15				foe:DEF:-2:100	Insults that make the foe forget its guard.
+battle_banner	Battle Banner	NORMAL	S	0	100	8					Plants a banner that urges its side on.	BATTLE_BANNER
+feather_blade	Feather Blade	AIR	P	45	100	25					A feather as sharp as steel.
+gale_kick	Gale Kick	AIR	P	75	100	14					A kick with the wind behind it.
+skyfall	Skyfall	AIR	P	100	90	8					Drops out of the clouds.
+razor_feathers	Razor Feathers	AIR	P	25	95	15	M				A fan of cutting feathers.
+run_down	Run Down	AIR	P	45	100	12					Catches up with a foe that has slowed.		LOWERED>POWER=230
+wind_bolt	Wind Bolt	AIR	M	55	100	22					A bolt of Air rune magic.
+wind_blast	Wind Blast	AIR	M	70	100	16					A blast of Air rune magic.
+wind_surge	Wind Surge	AIR	M	100	90	8					The strongest Air spell of the standard spellbook.
+static_charge	Static Charge	AIR	M	50	100	16		STUN	30		Air that crackles before it bites.
+thunderclap	Rolling Thunder	AIR	M	45	100	10					Lightning finds a foe that can't move.		STUNNED>POWER=280;END
+swift_wind	Swift Wind	AIR	S	0	100	8					A steady wind that carries its side along.	SWIFT_WIND
+clear_skies	Clear Skies	AIR	S	0	100	12	X			self:SPEED:1:100	Blows everything harmful away.
+tail_splash	Tail Splash	WATER	P	45	100	25					A wet slap.
+undertow	Undertow	WATER	P	75	100	14				foe:SPEED:-1:20	Pulls the ground from under the foe.
+tidal_slam	Tidal Slam	WATER	P	100	90	8					The full weight of a wave.
+icicle_volley	Icicle Volley	WATER	P	25	95	15	M				Icicles thrown one after another.
+shatter	Shatter	WATER	P	45	100	10					Breaks frozen foes to pieces.		FROZEN>POWER=320;END
+water_bolt	Water Bolt	WATER	M	55	100	22					A bolt of Water rune magic.
+water_blast	Water Blast	WATER	M	70	100	16					A blast of Water rune magic.
+water_surge	Water Surge	WATER	M	100	90	8					The strongest Water spell of the standard spellbook.
+ice_rush	Ice Rush	WATER	M	45	100	18		FREEZE	15		The first of the Ancient ice spells.
+ice_blitz	Ice Blitz	WATER	M	80	90	10		FREEZE	20		Ancient ice that closes around the foe.
+ice_barrage	Ice Barrage	WATER	M	95	85	5		FREEZE	30		The coldest of the Ancient spells.
+deep_chill	Deep Chill	WATER	M	45	100	12					Slow blood freezes first.		LOWERED>STATUS=FREEZE
+thin_ice	Thin Ice	WATER	S	0	100	10					Turns the ground beneath the foe to slippery ice.	SLIPPERY_ICE
+soothing_rain	Soothing Rain	WATER	S	0	100	10	L			self:MAG_DEF:1:100	Rain that washes ailments away.
+stone_throw	Stone Throw	EARTH	P	45	100	25					A well-aimed stone.
+rock_slide	Falling Rocks	EARTH	P	75	95	12		STUN	10		Rocks tumble onto the foe.
+tectonic_slam	Tectonic Slam	EARTH	P	100	90	8					Hits so hard that the ground moves.
+gravel_storm	Gravel Storm	EARTH	P	25	95	15	M				Handfuls of sharp gravel.
+pulverise	Pulverise	EARTH	P	45	100	12					Grinds down whatever has been weakened.		LOWERED>POWER=230
+earth_bolt	Earth Bolt	EARTH	M	55	100	22					A bolt of Earth rune magic.
+earth_blast	Earth Blast	EARTH	M	70	100	16					A blast of Earth rune magic.
+quicksand	Quicksand	EARTH	M	50	100	15				foe:SPEED:-1:100	The ground swallows the foe's feet.
+crystal_splinters	Crystal Splinters	EARTH	M	50	100	14	C				Crystals that burrow into armour.		CRIT>STAT=foe:DEF:-1,STAT=foe:MAG_DEF:-1
+bulwark	Bulwark	EARTH	S	0	100	10				self:DEF:1:100,self:MAG_DEF:1:100	Raises a wall of packed earth.
+ember_jab	Ember Jab	FIRE	P	45	100	25		BURN	10		A jab with glowing knuckles.
+blazing_axe	Blazing Axe	FIRE	P	75	95	14		BURN	15		An axe fresh from the forge.
+meteor_fist	Meteor Fist	FIRE	P	100	90	8					Comes down like a burning star.
+cinder_flurry	Cinder Flurry	FIRE	P	25	95	15	M				A shower of hot cinders.
+stoke_the_flames	Stoke the Flames	FIRE	P	45	100	12					Feeds the fire on a burning foe.		BURNED>POWER=240
+fire_bolt	Fire Bolt	FIRE	M	55	100	20		BURN	10		A bolt of Fire rune magic.
+fire_blast	Fire Blast	FIRE	M	70	100	15		BURN	10		A blast of Fire rune magic.
+fire_surge	Fire Surge	FIRE	M	100	90	8		BURN	10		The strongest Fire spell of the standard spellbook.
+detonate	Detonate	FIRE	M	45	100	10					Uses up the fire on a foe in one explosion.		BURNED>POWER=310;END
+ignite	Ignite	FIRE	S	0	90	12		BURN	100		Sets the foe alight.
+heat_haze	Heat Haze	FIRE	S	0	100	8					Hot air in which nothing is where it seems.	SHROUD
+thorn_jab	Thorn Jab	NATURE	P	45	100	25					A jab with a long thorn.
+venom_fang	Venom Fang	NATURE	P	65	100	15		POISON	30		A bite that keeps on hurting.
+timber_crash	Timber Crash	NATURE	P	100	90	8					Falls like an old oak.
+needle_spray	Needle Spray	NATURE	P	25	95	15	M				Pine needles, straight and hard.
+fester	Fester	NATURE	P	45	100	12					Strikes where the venom has spread.		POISONED>POWER=240
+smoke_rush	Smoke Rush	NATURE	M	45	100	18		POISON	20		The first of the Ancient smoke spells.
+smoke_barrage	Smoke Barrage	NATURE	M	95	85	6		POISON	30		A choking cloud of Ancient magic.
+leaf_storm	Briar Storm	NATURE	M	100	90	8					Leaves with edges like razors.
+virulence	Virulence	NATURE	M	45	100	10					Makes all venom in the foe act at once.		POISONED>POWER=310;END
+regrowth	Regrowth	NATURE	S	0	100	5	H				What was cut grows back.
+toxic_spores	Plague Spores	NATURE	S	0	100	10					Spores that wait for the next monster to join the foe.	TOXIC_SPORES
+grasping_vines	Grasping Vines	NATURE	S	0	100	10					Vines that hold on to the foe's feet.	GRASPING_VINES
+mind_over_matter	Mind over Matter	MIND	P	70	100	15					Believes it hits harder, and so it does.
+mindblade	Mindblade	MIND	P	90	95	10					A blade made of thought.
+rude_awakening	Rude Awakening	MIND	P	45	100	10					A terrible way to wake up.		ASLEEP>POWER=320;END
+thought_lance	Thought Lance	MIND	M	60	100	20					A single sharp thought.
+mind_blast	Mind Blast	MIND	M	75	100	14					Presses on the foe's mind.
+cerebral_surge	Cerebral Surge	MIND	M	100	90	8					More than any mind can bear.
+nightmare_feast	Nightmare Feast	MIND	M	40	100	12	D				Feeds on the dreams of a sleeping foe.		ASLEEP>POWER=230
+feedback	Feedback	MIND	M	45	100	12	-				Sends the pain back where it came from.		HURT>POWER=230
+clarity	Clarity	MIND	S	0	100	12				self:MAG_ATK:2:100	A mind without a single stray thought.
+mind_fog	Mind Fog	MIND	S	0	100	15				foe:MAG_ATK:-2:100	The foe forgets its own spells.
+foresight	Hunter's Focus	MIND	S	0	100	10	K			self:SPEED:1:100	Sees the next moments before they happen.
+sanctuary	Sanctuary	MIND	S	0	100	8					A calm place that no ailment enters.	SANCTUARY
+fel_claws	Fel Claws	CHAOS	P	34	100	16	2				Two claws, no pattern.
+pandemonium	Pandemonium	CHAOS	P	100	85	8	C				Everything at once.
+savage_rend	Savage Rend	CHAOS	P	50	100	14	C				A tear that takes the foe's breath away.		CRIT>STATUS=STUN
+havoc	Havoc	CHAOS	P	80	95	12					Breaks whatever stands in the way.
+chaos_spark	Chaos Spark	CHAOS	M	45	100	22	C				A spark that jumps where it likes.
+chaos_blast	Chaos Blast	CHAOS	M	85	90	10	C				The spell of the Chaos gauntlets.
+mayhem_missiles	Mayhem Missiles	CHAOS	M	25	95	14	M				Nobody knows how many will hit.
+entropy	Entropy	CHAOS	M	45	100	12					What is falling apart falls apart faster.		LOWERED>POWER=230
+rift_collapse	Rift Collapse	CHAOS	M	120	95	8	R				Folds a rift in on itself, and on its caster.
+enfeeble	Enfeeble	CHAOS	S	0	100	15				foe:ATK:-2:100	A curse that drains the arms of strength.
+vulnerability	Vulnerability	CHAOS	S	0	100	12				foe:DEF:-1:100,foe:MAG_DEF:-1:100	A curse that leaves no place to hide.
+demonic_pact	Demonic Pact	CHAOS	S	0	100	10				self:MAG_ATK:2:100,self:MAG_DEF:-1:100	Signs for power without reading the rest.
+grave_slash	Grave Slash	DEATH	P	65	100	16					Cold as a gravestone.
+soul_reaver	Soul Reaver	DEATH	P	100	90	8					Cuts at more than flesh.
+last_rites	Last Rites	DEATH	P	45	100	12					Helps the dying along.		WOUNDED>POWER=230
+dread_flurry	Dread Flurry	DEATH	P	25	95	15	M				Claws out of the dark, over and over.
+shadow_rush	Shadow Rush	DEATH	M	45	100	22					The first of the Ancient shadow spells.
+shadow_blitz	Shadow Blitz	DEATH	M	80	100	14					Ancient shadow that hits like stone.
+haunt	Haunt	DEATH	M	60	100	18				foe:MAG_DEF:-1:30	Something stays behind and whispers.
+death_knell	Death Knell	DEATH	M	45	100	12					The bell tolls for the wounded.		WOUNDED>POWER=230
+harvest_souls	Harvest Souls	DEATH	M	50	100	10					Gathers what a fading foe lets go.		WOUNDED>HEAL=25
+mark_of_darkness	Mark of Darkness	DEATH	S	0	100	15				foe:MAG_DEF:-2:100	A mark that every spell can find.
+cursed_ground	Cursed Ground	DEATH	S	0	100	8					Ground where wounds refuse to close.	CURSED_GROUND
+shadow_veil	Shadow Veil	DEATH	S	0	100	8					Hides its side in shadow.	SHADOW_VEIL
+gash	Gash	BLOOD	P	45	100	25					A shallow cut that bleeds a lot.
+haemorrhage	Haemorrhage	BLOOD	P	80	100	12				foe:DEF:-1:10	A deep cut that won't close.
+exsanguinate	Exsanguinate	BLOOD	P	100	90	8					Leaves hardly a drop.
+blood_frenzy	Blood Frenzy	BLOOD	P	25	95	15	M				The more it sees, the faster it strikes.
+open_wounds	Open Wounds	BLOOD	P	50	100	14	C				Finds old wounds and opens them.		CRIT>STAT=foe:DEF:-2
+feast	Feast	BLOOD	P	40	100	12	D				Drinks deeply from a weakened foe.		WOUNDED>POWER=220
+blood_rush	Blood Rush	BLOOD	M	45	100	16	D				The first of the Ancient blood spells.
+sanguine_burst	Sanguine Burst	BLOOD	M	100	90	8					Blood that bursts like a wave.
+blood_price	Blood Price	BLOOD	M	45	100	10					Spends the last drops well.		DESPERATE>POWER=270
+transfusion	Transfusion	BLOOD	S	0	100	5	H				Makes new blood out of nothing.
+sanguine_ritual	Sanguine Ritual	BLOOD	S	0	100	10				self:MAG_ATK:2:100,self:DEF:-1:100	Trades blood for power.
+raiders_bane	Raider's Bane	NORMAL	P	90	95	10					Learnt from the bones of raiders.
+xerics_light	Xeric's Light	MIND	M	90	95	10				foe:MAG_DEF:-1:20	The light of Xeric's experiments.
+crystal_cage	Crystal Cage	EARTH	S	0	100	12				foe:SPEED:-2:100	Crystals grow around the foe's legs.
+theatres_toll	Theatre's Toll	BLOOD	P	80	95	10	D				Every guest of the Theatre pays.
+drakans_decree	Drakan's Decree	BLOOD	M	90	95	10				foe:DEF:-1:20	The word of Lord Drakan is law.
+blood_spectacle	Blood Spectacle	NORMAL	S	0	100	10				self:ATK:1:100,self:MAG_ATK:1:100,self:SPEED:1:100	Gives the crowd what it came for.
+devourers_wrath	Devourer's Wrath	CHAOS	M	90	95	10					Amascut does not forgive.
+khopesh_sweep	Khopesh Sweep	EARTH	P	90	95	10	C				A curved blade from the desert.
+path_of_het	Path of Het	FIRE	S	0	100	10				self:ATK:1:100,self:MAG_ATK:1:100,self:DEF:1:100	Walks the path of strength.
+forbidden_page	Forbidden Page	MIND	M	90	95	10		SLEEP	10		A page that was torn out for a reason.
+fractured_blade	Fractured Blade	CHAOS	P	45	95	10	2				A blade that is in two places.
+ancient_retribution	Ancient Retribution	DEATH	P	55	100	10					The Forgotten Four remember every blow.		HURT>POWER=210
+whispers_of_zaros	Whispers of Zaros	DEATH	M	90	95	10		SLEEP	10		The Empty Lord speaks softly.
+godswords_judgement	Godsword's Judgement	NORMAL	P	95	90	8				foe:DEF:-1:30	A blade made to end a god.
+divine_storm	Divine Storm	AIR	M	90	95	10				self:MAG_DEF:1:20	The anger of a god, borrowed.
+war_council	War Council	NORMAL	S	0	100	8				self:ATK:1:100,self:MAG_ATK:1:100,self:MAG_DEF:1:100	A general always has a plan.
+desperate_strength	Desperate Strength	NORMAL	P	50	100	8					The closer to death, the harder the axe.		DESPERATE>POWER=300
+defilers_flail	Defiler's Flail	DEATH	P	75	100	12	I				A flail that no prayer and no shield can stop.
+barrow_blight	Barrow Blight	CHAOS	M	75	100	12				foe:ATK:-1:30	Saps the strength of those who come close.
+moonfall	Moonfall	WATER	M	85	95	10		FREEZE	15		Cold light from the Blue Moon.
+eclipse_strike	Eclipse Strike	FIRE	P	85	95	10		BURN	20		A strike out of the darkened sun.
+moonlight	Lunar Glow	MIND	S	0	100	5	H				Bathes in the light of the moons.
+claws_of_the_dream	Claws of the Dream	DEATH	M	85	95	10				foe:SPEED:-1:30	Claws reach out of the dream.
+husk_dream	Husk Dream	MIND	S	0	90	10		SLEEP	100		A dream that nobody asked for.
+dragonfire	Dragonfire	FIRE	M	85	95	10		BURN	25		The breath that every adventurer fears.
+tail_whip	Tail Sweep	NORMAL	P	60	100	18					A tail as thick as a tree.
+rending_claws	Rending Claws	NORMAL	P	44	95	12	2				Two claws the size of swords.
+icy_breath	Icy Breath	WATER	M	75	95	12		FREEZE	15		The breath of a wyvern.
+dragon_roar	Dragon Roar	MIND	S	0	100	12				foe:ATK:-1:100,foe:MAG_ATK:-1:100,foe:SPEED:-1:100	A roar that is felt in the bones.
+obsidian_maul	Obsidian Maul	EARTH	P	95	90	10					Tzhaar craftsmanship.
+magma_spit	Magma Spit	FIRE	M	60	100	18		BURN	15		A glob of molten rock.
+obsidian_rings	Obsidian Rings	EARTH	P	25	95	15	M				Throwing rings with a sharp edge.
+molten_core	Molten Core	FIRE	S	0	100	10				self:ATK:1:100,self:MAG_ATK:1:100,self:DEF:1:100	Glows from the inside.
+fang_barrage	Fang Barrage	NATURE	P	22	95	15	M	POISON	20		Many small bites.
+silk_snare	Silk Snare	NATURE	S	0	100	15				foe:SPEED:-2:100	A web that is hard to see and harder to leave.
+liquefy	Liquefy	NATURE	P	45	100	12					Drinks what its venom has softened.		POISONED>POWER=180,HEAL=15
+crimson_feast	Crimson Feast	BLOOD	P	75	100	12	D				Dinner is served.
+mesmerise	Mesmerise	MIND	S	0	85	10		SLEEP	100		Those eyes are hard to look away from.
+swarm_of_bats	Swarm of Bats	AIR	P	22	95	15	M				The night has many wings.
+infernal_whip	Infernal Whip	FIRE	P	80	95	12		BURN	15		A whip of living flame.
+hellfire	Hellfire	CHAOS	M	85	95	10		BURN	15		Fire that burns without heat.
+abyssal_might	Abyssal Might	CHAOS	S	0	100	10				self:ATK:2:100,self:MAG_DEF:-1:100	Power on loan from the Abyss.
+savage_bite	Savage Bite	NORMAL	P	60	100	18	C				Bites and does not let go.
+pack_assault	Pack Assault	NORMAL	P	24	95	15	M				The rest of the pack joins in.
+go_for_the_throat	Go for the Throat	BLOOD	P	55	100	10	C				A hunter knows where to bite.		CRIT>STAT=foe:ATK:-1,STAT=foe:DEF:-1
+howl	Call of the Hunt	NORMAL	S	0	100	12				self:ATK:1:100,foe:DEF:-1:100	The hunt begins.
+bone_throw	Bone Throw	DEATH	P	50	100	20					It has bones to spare.
+zombie_grasp	Zombie Grasp	DEATH	P	65	100	16				foe:SPEED:-1:30	Cold hands hold on.
+wail_of_the_dead	Wail of the Dead	DEATH	M	75	100	14					A sound from below the ground.
+reassemble	Reassemble	DEATH	S	0	100	5	H				Picks up the pieces.
+stone_stare	Stone Stare	EARTH	M	40	95	15		STUN	40		Don't look.
+petrified_crush	Petrified Crush	EARTH	P	45	100	10					Stone breaks.		STUNNED>POWER=290;END
+piercing_shriek	Piercing Shriek	MIND	M	70	100	14				foe:MAG_DEF:-1:30	Bring earmuffs.
+noxious_breath	Noxious Breath	NATURE	M	65	100	14		POISON	30		Bring a nose peg.
+rock_toss	Rock Toss	EARTH	P	65	95	16		STUN	10		Trolls never run out of rocks.
+frost_club	Frost Club	WATER	P	80	95	12		FREEZE	10		A club of old ice.
+troll_blood	Troll Blood	NATURE	S	0	100	5	H				Trolls heal faster than most can hit.
+club_smash	Club Smash	NORMAL	P	80	90	12		STUN	15		Simple, but it works.
+giants_stomp	Giant's Stomp	EARTH	P	90	95	10				foe:SPEED:-1:20	The ground shakes with every step.
+boulder_hurl	Boulder Hurl	EARTH	P	70	95	15					Ogres play catch with these.
+pincer_grip	Pincer Grip	NORMAL	P	60	100	18				foe:SPEED:-1:20	Holds tight.
+shell_up	Shell Up	EARTH	S	0	100	12				self:DEF:2:100,self:MAG_DEF:1:100	Pulls everything inside.
+tail_sting	Tail Sting	NATURE	P	50	100	18		POISON	30		A drop is enough.
+burrow	Burrow	EARTH	P	130	95	6	W				Digs in and comes up under the foe.
+spine_shot	Spine Shot	WATER	P	70	100	15	C				A spine as long as an arm.
+waterbirth_surge	Waterbirth Surge	WATER	M	85	95	10					The sea around Waterbirth Island answers.
+rexs_rage	Rex's Rage	WATER	P	45	100	10					The kings do not die quietly.		DESPERATE>POWER=280
+stone_slam	Stone Slam	EARTH	P	80	95	12					A fist made of rock.
+prismatic_beam	Prismatic Beam	MIND	M	80	95	12					Light bent by crystal.
+crystal_lattice	Crystal Lattice	EARTH	S	0	100	12				self:MAG_DEF:2:100	Crystals line up into a shield.
+tentacle_lash	Tentacle Lash	WATER	P	60	100	18					Eight arms, one target.
+ink_spray	Ink Spray	DEATH	M	55	100	18				foe:ATK:-1:30	Darkens the water, or the air.
+feeding_frenzy	Feeding Frenzy	WATER	P	24	95	15	M				Blood in the water.
+acid_spit	Acid Spit	NATURE	M	65	100	16				foe:DEF:-1:30	Eats through armour.
+shamans_leap	Shaman's Leap	EARTH	P	90	90	10		STUN	15		Look up.
+shed_skin	Moult	NATURE	S	0	100	10	L			self:SPEED:1:100	Leaves its ailments behind with its skin.
+peck	Beak Jab	AIR	P	40	100	25	+				Quick and rude.
+dive_bomb	Dive Bomb	AIR	P	75	95	14	C				Straight down.
+roost	Preen Feathers	AIR	S	0	100	5	H				Rests for a moment.
+crystal_arrow	Crystal Arrow	AIR	P	75	100	14	C				An arrow that sings.
+rain_of_arrows	Rain of Arrows	NATURE	P	25	95	15	M				Nobody counts the arrows of an elf.
+song_of_seren	Song of Seren	MIND	S	0	100	5	HL				A song that mends body and mind.
+saradomin_strike	Saradomin Strike	AIR	M	85	95	10					Lightning from the god of order.
+claws_of_guthix	Claws of Guthix	NATURE	M	80	95	10				foe:MAG_DEF:-1:20	The balance strikes back.
+flames_of_zamorak	Flames of Zamorak	FIRE	M	85	95	10		BURN	15		Fire from the god of chaos.
+crumble_undead	Crumble Undead	DEATH	M	60	100	16	I				Unmakes whatever holds a body together.
+charge	Charge	NORMAL	S	0	100	8				self:MAG_ATK:2:100	The words that god spells need.
+shield_rush	Shield Rush	NORMAL	P	55	100	16				self:DEF:1:30	Leads with the shield.
+crusaders_strike	Crusader's Strike	MIND	P	80	95	12					Belief gives the sword its edge.
+sword_oath	Sword Oath	NORMAL	S	0	100	8				self:ATK:1:100,self:DEF:1:100,self:MAG_DEF:1:100	Swears to stand its ground.
+maul	Maul	NORMAL	P	75	100	14					Claws, teeth and weight.
+gore	Gore	NORMAL	P	65	95	15	C				Head down, horns first.
+feral_roar	Feral Roar	CHAOS	S	0	100	15				foe:ATK:-1:100,foe:DEF:-1:100	Every beast knows this sound.
+barbarian_assault	Barbarian Assault	NORMAL	P	85	95	12					All together now.
+berserkers_fury	Berserker's Fury	BLOOD	P	50	100	8					Pain only makes it angrier.		DESPERATE>POWER=280
+drunken_swing	Drunken Swing	NORMAL	P	110	75	8					Aims for all three of them.
+cataclysm	Cataclysm	CHAOS	M	110	85	5					The end, but smaller.
+titanic_blow	Titanic Blow	NORMAL	P	110	85	5					Felt three regions away.
+overwhelm	Overwhelm	DEATH	S	0	100	10				foe:DEF:-1:100,foe:MAG_DEF:-1:100,foe:SPEED:-1:100	There is nowhere to go.
+goblin_punch	Goblin Punch	NORMAL	P	50	100	22					Not strong, but proud of it.
+sneak_attack	Sneak Attack	DEATH	P	45	100	18	+				Goblin mail is quieter than it looks.
+spear_rush	Spear Rush	NORMAL	P	24	95	15	M				Many goblins, many spears.

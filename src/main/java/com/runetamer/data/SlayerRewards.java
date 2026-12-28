@@ -42,10 +42,11 @@ public final class SlayerRewards
 	{
 		REWARDS.add(new Reward(BallTier.SLAYER, null, 8));
 		item("sanfew_serum", 15);
+		item("beer_of_wisdom", 25);
 		item("gilded_shard", 30);
 		item("slayer_helm", 120);
 		item("antique_lamp", 60);
-		for (ItemDefinition item : ItemRegistry.getEliteDrops())
+		for (ItemDefinition item : HeldItemRegistry.getEliteDrops())
 		{
 			if (!"antique_lamp".equals(item.getId()))
 			{

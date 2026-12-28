@@ -74,7 +74,7 @@ public class ShopWindow extends JDialog
 		JPanel modes = new JPanel(new GridLayout(1, 2, 6, 0));
 		amountRow.setBackground(BG_DARK);
 		amountRow.setBorder(BorderFactory.createEmptyBorder(6, 0, 0, 0));
-		amountRow.add(lbl("Buy at once:", TEXT_MUTED, 12f, Font.PLAIN));
+		amountRow.add(lbl("Amount:", TEXT_MUTED, 12f, Font.PLAIN));
 		ButtonGroup amounts = new ButtonGroup();
 		for (int option : AMOUNTS)
 		{
@@ -130,7 +130,7 @@ public class ShopWindow extends JDialog
 	{
 		PlayerSave save = gameState.getSave();
 		int badges = save.getBadges().size();
-		coinLabel.setText(save.getCoins() + " gp  |  " + badges + (badges == 1 ? " badge" : " badges"));
+		coinLabel.setText(save.getCoins() + " gp  |  " + badges + (badges == 1 ? " crest" : " crests"));
 		listPanel.removeAll();
 		amountRow.setVisible(buyTab.isSelected());
 		if (sellTab.isSelected())
@@ -209,7 +209,7 @@ public class ShopWindow extends JDialog
 	{
 		if (!stock.getBalls().isEmpty())
 		{
-			listPanel.add(section("RuneBalls"));
+			listPanel.add(section("RuneOrbs"));
 			listPanel.add(Box.createVerticalStrut(4));
 			for (BallTier tier : stock.getBalls())
 			{
@@ -265,7 +265,7 @@ public class ShopWindow extends JDialog
 		boolean unlocked = save.getBadges().size() >= requiredBadges;
 		JButton buy = new JButton(unlocked
 			? (amount == 1 ? "Buy " : "Buy " + amount + " for ") + price * amount + " gp"
-			: "Needs " + requiredBadges + (requiredBadges == 1 ? " badge" : " badges"));
+			: "Needs " + requiredBadges + (requiredBadges == 1 ? " crest" : " crests"));
 		buy.setFocusable(false);
 		buy.setEnabled(unlocked && save.getCoins() >= price * amount);
 		return buy;

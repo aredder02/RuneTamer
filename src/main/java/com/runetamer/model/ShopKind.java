@@ -4,7 +4,7 @@ public enum ShopKind
 {
 	GENERAL("General Store"),
 	MAGIC("Rune & Scroll Shop"),
-	METALS("Metal & RuneBall Shop"),
+	METALS("Metal & RuneOrb Shop"),
 	FOOD("Food & Provisions"),
 	HERBLORE("Apothecary & Potions"),
 	WEAPONS("Weapon Shop"),

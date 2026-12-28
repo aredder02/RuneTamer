@@ -1,8 +1,8 @@
 package com.runetamer.ui;
 
 import com.runetamer.battle.BattleAction;
+import com.runetamer.RuneTamerConfig;
 import com.runetamer.battle.BattleEngine;
-import com.runetamer.battle.ItemUse;
 import com.runetamer.battle.BallThrow;
 import com.runetamer.data.BossFrameRegistry;
 import com.runetamer.data.DeathSounds;
@@ -25,6 +25,7 @@ import com.runetamer.model.RuneType;
 import com.runetamer.model.StatusCondition;
 import com.runetamer.service.GameStateManager;
 import com.runetamer.service.SpriteService;
+import java.awt.AlphaComposite;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
@@ -32,6 +33,7 @@ import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.Graphics;
+import java.awt.Graphics2D;
 import java.awt.GridLayout;
 import java.awt.Point;
 import java.awt.Window;
@@ -44,6 +46,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.StringJoiner;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
@@ -72,23 +75,37 @@ public class BattleWindow extends JDialog
 
 	private static final double[] SPEED_OPTIONS = {1.0, 1.75, 2.5, 4.0};
 	private static final int BASE_TURN_DELAY_MS = 750;
+	private static final int WINDOW_WIDTH = 660;
+	private static final int MIN_WINDOW_HEIGHT = 625;
 	private static final int SPRITE_SIZE = 96;
 	/** How long the animation of a move takes, compared to the delay between two turns. */
 	private static final double ANIMATION_LENGTH = 1.1;
+	/** The same for a move that is not animated. */
+	private static final double PLAIN_LENGTH = 0.4;
+	/** How long it takes to see whether a catch worked if the orb is not animated. */
+	private static final int PLAIN_THROW_MS = 500;
 	/** How long a monster that was knocked out stays in view before the battle goes on. */
 	private static final int FAINT_MS = 750;
 	private static final int DEATH_SOUND_DELAY_MS = 200;
 	/** How long the XP bar is in view before the monster evolves. */
 	private static final int EVOLUTION_DELAY_MS = 1500;
+	private static final int ELITE_INTRO_MS = 1900;
 	/** Leaves room for the frame that bosses have, so that both cards line up. */
 	private static final Border CARD_BORDER = BorderFactory.createCompoundBorder(
 		BorderFactory.createLineBorder(new Color(75, 75, 80)),
 		BorderFactory.createEmptyBorder(BossFramePainter.INSET, BossFramePainter.INSET, BossFramePainter.INSET, BossFramePainter.INSET));
+	/** As wide as the other one, so that nothing moves. */
+	private static final Border ELITE_CARD_BORDER = BorderFactory.createCompoundBorder(
+		BorderFactory.createLineBorder(AlertStyle.ELITE.getColor(), 3),
+		BorderFactory.createEmptyBorder(BossFramePainter.INSET - 2, BossFramePainter.INSET - 2, BossFramePainter.INSET - 2, BossFramePainter.INSET - 2));
 
 	private final GameStateManager gameState;
 	private final SpriteService spriteService;
 	private final ItemImages itemImages;
+	private final RuneTamerConfig config;
 	private final Consumer<GameSound> soundPlayer;
+	private final Consumer<MonsterInstance> storedListener;
+	private final BiConsumer<MonsterInstance, List<Loot>> eliteLootListener;
 	private final BattleAnimation animation = new BattleAnimation();
 	private BattleEngine engine;
 	private Point dragOffset;
@@ -110,8 +127,8 @@ public class BattleWindow extends JDialog
 	private final BattleSprite playerSpriteLabel = new BattleSprite();
 	private final JLabel playerNameLabel = new JLabel("", SwingConstants.CENTER);
 	private final TraitLabels playerTraits = new TraitLabels();
-	private final HealthBar playerHpBar = new HealthBar();
-	private final ExperienceBar playerXpBar = new ExperienceBar(() -> play(GameSound.LEVEL_UP));
+	private final HealthBar playerHpBar = new HealthBar(this::areBarsAnimated);
+	private final ExperienceBar playerXpBar = new ExperienceBar(() -> play(GameSound.LEVEL_UP), this::areBarsAnimated);
 
 	private BossFrame bossFrame;
 	private BufferedImage bossFrameImage;
@@ -136,7 +153,7 @@ public class BattleWindow extends JDialog
 	private final BattleSprite enemySpriteLabel = new BattleSprite();
 	private final JLabel enemyNameLabel = new JLabel("", SwingConstants.CENTER);
 	private final TraitLabels enemyTraits = new TraitLabels();
-	private final HealthBar enemyHpBar = new HealthBar();
+	private final HealthBar enemyHpBar = new HealthBar(this::areBarsAnimated);
 
 	private final BattleLogPane logPane = new BattleLogPane();
 	private final JPanel movesGrid = new JPanel(new GridLayout(2, 2, 10, 10));
@@ -190,28 +207,36 @@ public class BattleWindow extends JDialog
 			ability.setText(mon.getAbility().getDisplayName());
 			ability.setToolTipText("Ability - " + mon.getAbility().getDisplayName() + ": " + mon.getAbility().getDescription());
 			nature.setText(mon.getNature().getDisplayName());
-			nature.setToolTipText("Nature - " + mon.getNature().getDisplayName() + ": " + mon.getNature().getSummary());
+			nature.setToolTipText("Temperament - " + mon.getNature().getDisplayName() + ": " + mon.getNature().getSummary());
 		}
 	}
 
 	/**
-	 * The window stays above its owner, but not above other programs.
+	 * The window stays above its owner, but not above other programs. The last listeners are told about caught monsters
+	 * that went to the storage, and what wild elites dropped.
 	 */
 	public BattleWindow(
 		Window owner,
 		GameStateManager gameState,
 		SpriteService spriteService,
 		ItemImages itemImages,
-		Consumer<GameSound> soundPlayer)
+		RuneTamerConfig config,
+		Consumer<GameSound> soundPlayer,
+		Consumer<MonsterInstance> storedListener,
+		BiConsumer<MonsterInstance, List<Loot>> eliteLootListener)
 	{
 		super(owner, "RuneTamer Battle");
 		this.gameState = gameState;
 		this.spriteService = spriteService;
 		this.itemImages = itemImages;
+		this.config = config;
 		this.soundPlayer = soundPlayer;
+		this.storedListener = storedListener;
+		this.eliteLootListener = eliteLootListener;
 		setUndecorated(true);
-		setDefaultCloseOperation(HIDE_ON_CLOSE);
-		setSize(660, 625);
+		// Only the button at the bottom closes it, so that nobody gets out of a battle without fleeing
+		setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
+		setSize(WINDOW_WIDTH, MIN_WINDOW_HEIGHT);
 		setLocationRelativeTo(owner);
 
 		JPanel root = new JPanel(new BorderLayout(10, 10));
@@ -264,15 +289,6 @@ public class BattleWindow extends JDialog
 		speedBtn.setBorder(BorderFactory.createEmptyBorder(4, 12, 4, 12));
 		speedBtn.addActionListener(e -> cycleSpeed());
 		rightControls.add(speedBtn);
-
-		JButton closeBtn = new JButton("X");
-		closeBtn.setFocusable(false);
-		closeBtn.setBackground(new Color(80, 35, 35));
-		closeBtn.setForeground(Color.WHITE);
-		closeBtn.setFont(closeBtn.getFont().deriveFont(Font.BOLD, 12f));
-		closeBtn.setBorder(BorderFactory.createEmptyBorder(4, 10, 4, 10));
-		closeBtn.addActionListener(e -> setVisible(false));
-		rightControls.add(closeBtn);
 
 		header.add(rightControls, BorderLayout.EAST);
 
@@ -343,6 +359,11 @@ public class BattleWindow extends JDialog
 		}
 	}
 
+	private boolean areBarsAnimated()
+	{
+		return config.barAnimations();
+	}
+
 	private int getTurnDelayMs()
 	{
 		double speed = getSpeed();
@@ -351,8 +372,18 @@ public class BattleWindow extends JDialog
 
 	private void stepBounce()
 	{
-		double speed = gameState.getSave().getBattleSpeed();
-		bouncePhase += 0.22 * Math.min(2.0, Math.sqrt(speed));
+		if (config.spriteAnimations())
+		{
+			bouncePhase += 0.22 * Math.min(2.0, Math.sqrt(getSpeed()));
+		}
+		else if (bouncePhase == 0)
+		{
+			return;
+		}
+		else
+		{
+			bouncePhase = 0;
+		}
 		int enemyOffset = (int) Math.round((Math.sin(bouncePhase) + 1.0) * 3.0); // 0..6 px
 		int playerOffset = (int) Math.round((Math.sin(bouncePhase + Math.PI) + 1.0) * 3.0);
 		enemySpriteLabel.setBorder(BorderFactory.createEmptyBorder(enemyOffset, 0, 6 - enemyOffset, 0));
@@ -382,6 +413,7 @@ public class BattleWindow extends JDialog
 				turnInProgress = false;
 				saveProgress();
 			}
+			announceStored();
 			showEvolutions();
 		}
 		super.setVisible(visible);
@@ -489,9 +521,9 @@ public class BattleWindow extends JDialog
 		}
 
 		// Large bouncing sprite in the middle
-		spriteLabel.setPreferredSize(new Dimension(SPRITE_SIZE, SPRITE_SIZE + 10));
-		spriteLabel.setMinimumSize(new Dimension(SPRITE_SIZE, SPRITE_SIZE + 10));
-		spriteLabel.setMaximumSize(new Dimension(SPRITE_SIZE, SPRITE_SIZE + 10));
+		spriteLabel.setPreferredSize(new Dimension(SPRITE_SIZE + 2 * SpriteOutline.WIDTH, SPRITE_SIZE + 10));
+		spriteLabel.setMinimumSize(new Dimension(SPRITE_SIZE + 2 * SpriteOutline.WIDTH, SPRITE_SIZE + 10));
+		spriteLabel.setMaximumSize(new Dimension(SPRITE_SIZE + 2 * SpriteOutline.WIDTH, SPRITE_SIZE + 10));
 		spriteLabel.setHorizontalAlignment(SwingConstants.CENTER);
 		spriteLabel.setVerticalAlignment(SwingConstants.CENTER);
 		spriteLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
@@ -553,13 +585,12 @@ public class BattleWindow extends JDialog
 				setVisible(false);
 				return;
 			}
-			engine.executeFlee();
+			boolean followUp = engine.executeFlee();
 			if (engine.getOutcome() == BattleEngine.Outcome.FLED)
 			{
 				play(GameSound.FLEE);
 			}
-			saveProgress();
-			refreshUi();
+			runTurnWithDelay(followUp);
 		});
 
 		actions.add(catchBtn);
@@ -581,14 +612,42 @@ public class BattleWindow extends JDialog
 	public void openBattle(BattleEngine newEngine)
 	{
 		stopAnimations();
+		announceStored();
 		showEvolutions();
 		turnInProgress = false;
 		this.engine = newEngine;
 		updateSpeedButtonLabel();
 		updateSoundButtonLabel();
 		refreshUi();
+		// How much room the texts need depends on the font
+		setSize(WINDOW_WIDTH, Math.max(getHeight(), getPreferredSize().height));
 		setVisible(true);
 		toFront();
+		if (engine.isWildElite() && config.eliteAlert())
+		{
+			animation.play(new BattleAnimation.Clip(ELITE_INTRO_MS, this::paintEliteIntro));
+		}
+	}
+
+	/**
+	 * A red ribbon across the window, as the window can hide the banner over the game.
+	 */
+	private void paintEliteIntro(Graphics2D g, double time)
+	{
+		double visible = Math.max(0, Math.min(1.0, Math.min(time, 1.0 - time) * 6));
+		int height = (int) (64 * visible);
+		int centerY = getSpriteCenter(enemySpriteLabel).y;
+		g.setComposite(AlphaComposite.SrcOver.derive((float) visible));
+		g.setColor(new Color(45, 5, 8, 235));
+		g.fillRect(0, centerY - height / 2, animation.getWidth(), height);
+		g.setColor(AlertStyle.ELITE.getColor());
+		g.fillRect(0, centerY - height / 2, animation.getWidth(), 3);
+		g.fillRect(0, centerY + height / 2 - 3, animation.getWidth(), 3);
+		String text = "ELITE ENCOUNTER!";
+		g.setFont(titleLabel.getFont().deriveFont(Font.BOLD, 30f));
+		int x = (animation.getWidth() - g.getFontMetrics().stringWidth(text)) / 2;
+		g.setColor(AlertStyle.ELITE.getBrightColor());
+		g.drawString(text, x, centerY + 11);
 	}
 
 	/**
@@ -622,8 +681,9 @@ public class BattleWindow extends JDialog
 	{
 		Move move = action.getMove();
 		play(action.isCharging() ? GameSound.RAISE_STATS : GameSound.forMove(move));
-		BattleAnimation.Clip clip = new BattleAnimation.Clip(getTurnDelayMs() * ANIMATION_LENGTH,
-			(g, time) -> AttackPainter.paint(g, move, action.isCharging(), from, to, time));
+		BattleAnimation.Clip clip = config.moveAnimations()
+			? new BattleAnimation.Clip(getTurnDelayMs() * ANIMATION_LENGTH, (g, time) -> AttackPainter.paint(g, move, action.isCharging(), from, to, time))
+			: new BattleAnimation.Clip(getTurnDelayMs() * PLAIN_LENGTH, null);
 		if (action.isHit())
 		{
 			clip.at(AttackPainter.IMPACT, () -> play(GameSound.forHit(move, action.getEffectiveness())));
@@ -633,11 +693,17 @@ public class BattleWindow extends JDialog
 
 	private void throwBall(BallThrow ballThrow, Point from, Point to, Runnable onEnd)
 	{
-		BallPainter painter = new BallPainter(ballThrow, from, to, enemySpriteLabel);
 		play(GameSound.THROW_BALL);
+		GameSound result = ballThrow.isCaught() ? GameSound.CAUGHT : GameSound.BROKE_FREE;
+		if (!config.orbAnimations())
+		{
+			animation.play(new BattleAnimation.Clip(PLAIN_THROW_MS / getSpeed(), null).at(1.0, () -> play(result)).at(1.0, onEnd));
+			return;
+		}
+		BallPainter painter = new BallPainter(ballThrow, from, to, enemySpriteLabel);
 		BattleAnimation.Clip clip = new BattleAnimation.Clip(painter.getTotalMs() / getSpeed(), painter)
 			.at(painter.getOpenTime(), () -> play(GameSound.BALL_CLOSE))
-			.at(painter.getDecidedTime(), () -> play(ballThrow.isCaught() ? GameSound.CAUGHT : GameSound.BROKE_FREE));
+			.at(painter.getDecidedTime(), () -> play(result));
 		for (int i = 0; i < ballThrow.getShakes(); i++)
 		{
 			clip.at(painter.getShakeTime(i), () -> play(GameSound.BALL_SHAKE));
@@ -699,6 +765,7 @@ public class BattleWindow extends JDialog
 		refreshUi();
 		saveProgress();
 		showLoot();
+		announceStored();
 		animation.later(EVOLUTION_DELAY_MS / Math.sqrt(getSpeed()), this::showEvolutions);
 		if (hasFollowUp)
 		{
@@ -713,12 +780,29 @@ public class BattleWindow extends JDialog
 		}
 	}
 
+	private void announceStored()
+	{
+		MonsterInstance stored = engine == null ? null : engine.takeStored();
+		if (stored != null)
+		{
+			storedListener.accept(stored);
+		}
+	}
+
 	private void showLoot()
 	{
 		List<Loot> loot = engine.takeLoot();
 		if (!loot.isEmpty())
 		{
+			if (engine.isWildElite())
+			{
+				eliteLootListener.accept(engine.getEnemyMon(), loot);
+			}
 			play(GameSound.LOOT);
+			if (!config.lootAnimations())
+			{
+				return;
+			}
 			LootPainter painter = new LootPainter(loot, itemImages, getSpriteCenter(enemySpriteLabel), animation.getWidth());
 			animation.play(new BattleAnimation.Clip(LootPainter.TOTAL_MS / Math.sqrt(getSpeed()), painter));
 		}
@@ -728,7 +812,7 @@ public class BattleWindow extends JDialog
 	{
 		if (engine != null)
 		{
-			EvolutionDialog.play(this, spriteService, soundPlayer, engine.takeEvolutions());
+			EvolutionDialog.play(this, spriteService, soundPlayer, config.evolutionAnimations(), engine.takeEvolutions());
 		}
 	}
 
@@ -755,7 +839,7 @@ public class BattleWindow extends JDialog
 		}
 		else
 		{
-			titleLabel.setText("Wild Encounter");
+			titleLabel.setText(engine.isWildElite() ? "Elite Encounter" : "Wild Encounter");
 		}
 
 		updateUnit(player, playerSpecies, playerSpriteLabel, playerNameLabel, playerTraits, playerHpBar, playerXpBar);
@@ -767,7 +851,7 @@ public class BattleWindow extends JDialog
 		showTags(playerTagLabel, "YOUR UNIT", player);
 		playerStatBar.setStages(player == null ? Collections.emptyMap() : engine.getStatStages(player));
 		enemyStatBar.setStages(enemy == null ? Collections.emptyMap() : engine.getStatStages(enemy));
-		updateBossFrame(enemySpecies);
+		updateBossFrame(enemySpecies, enemy != null && enemy.isElite());
 		showTags(enemyTagLabel, enemyTagLabel.getText(), enemy);
 
 		if (engine.isEnemyHitFlash())
@@ -790,6 +874,12 @@ public class BattleWindow extends JDialog
 		{
 			List<MoveSlot> slots = player.getMoves();
 			MoveSlot charging = engine.getChargingMove(player);
+			boolean exhausted = engine.isExhausted(player);
+			if (exhausted)
+			{
+				// Its only choice, whichever slot is passed to the engine
+				slots = Collections.singletonList(new MoveSlot(MoveRegistry.LAST_EFFORT.getId(), 0));
+			}
 			for (int i = 0; i < 4; i++)
 			{
 				if (i < slots.size())
@@ -797,11 +887,12 @@ public class BattleWindow extends JDialog
 					MoveSlot slot = slots.get(i);
 					Move move = MoveRegistry.get(slot.getMoveId());
 					final int idx = i;
-					JButton btn = new JButton("<html><center><font size='4'><b>" + move.getName() + "</b></font><br>"
+					JButton btn = new JButton("<html><center><font size='4'><b>" + move.getName() + "</b></font>"
+						+ (exhausted ? "" : " &bull; RP " + slot.getCurrentPp() + "/" + slot.getMaxPp()) + "<br>"
 						+ (move.getCategory() == MoveCategory.STATUS
 							? ""
 							: move.getType().getDisplayName() + " &bull; " + move.getCategory().getDisplayName() + " &bull; ")
-						+ move.describePower() + " &bull; PP " + slot.getCurrentPp() + "/" + slot.getMaxPp() + "</center></html>");
+						+ shorten(move.describePower()) + "</center></html>");
 					btn.setIcon(new MoveKindIcon(move.getCategory()));
 					btn.setIconTextGap(8);
 					btn.setToolTipText(describeMove(move));
@@ -810,7 +901,7 @@ public class BattleWindow extends JDialog
 					btn.setBorder(BorderFactory.createLineBorder(move.getType().getColor(), 2));
 					btn.setForeground(Color.WHITE);
 					btn.setFocusable(false);
-					btn.setEnabled(canAct && (charging == null ? slot.getCurrentPp() > 0 : charging == slot));
+					btn.setEnabled(canAct && (exhausted || (charging == null ? slot.getCurrentPp() > 0 && !engine.isLockedOut(player, slot) : charging == slot)));
 					btn.addActionListener(e ->
 					{
 						boolean followUp = engine.beginMoveTurn(idx);
@@ -834,7 +925,7 @@ public class BattleWindow extends JDialog
 		catchBtn.setEnabled(canAct && !engine.isTrainerBattle() && !isElite);
 		if (engine.isTrainerBattle())
 		{
-			catchBtn.setToolTipText("Trainer/Gym monsters cannot be caught.");
+			catchBtn.setToolTipText("Tamer/Arena monsters cannot be caught.");
 		}
 		else if (isElite)
 		{
@@ -842,12 +933,15 @@ public class BattleWindow extends JDialog
 		}
 		else
 		{
-			catchBtn.setToolTipText("Throw a RuneBall to capture this monster.");
+			catchBtn.setToolTipText("Throw a RuneOrb to capture this monster.");
 		}
 		itemBtn.setEnabled(canAct);
 		switchBtn.setEnabled(canAct);
 		fleeBtn.setEnabled(!turnInProgress);
-		fleeBtn.setText(ongoing ? (engine.isTrainerBattle() ? "No Flee" : "Flee") : "Close");
+		fleeBtn.setText(ongoing ? (engine.isTrainerBattle() ? "No Flee" : "Flee (" + engine.getFleeChance() + "%)") : "Close");
+		fleeBtn.setToolTipText(!ongoing ? null : engine.isTrainerBattle()
+			? "You can't flee from another tamer."
+			: "Always works if your monster is at least as fast. Failing costs your turn.");
 	}
 
 	/**
@@ -878,7 +972,7 @@ public class BattleWindow extends JDialog
 		label.setToolTipText(charging == null && effects.isEmpty() ? null : tip.toString());
 	}
 
-	private void updateBossFrame(MonsterSpecies species)
+	private void updateBossFrame(MonsterSpecies species, boolean elite)
 	{
 		BossFrame frame = species == null ? null : BossFrameRegistry.get(species.getId());
 		if (frame != bossFrame)
@@ -887,8 +981,11 @@ public class BattleWindow extends JDialog
 			bossFrameImage = null;
 			enemyCard.repaint();
 		}
-		enemyTagLabel.setText(frame == null ? "ENEMY" : frame.getTitle().toUpperCase(Locale.ROOT));
-		enemyTagLabel.setForeground(frame == null ? ACCENT_GOLD : frame.getTextColor());
+		String title = frame == null ? "ENEMY" : frame.getTitle().toUpperCase(Locale.ROOT);
+		enemyTagLabel.setText(elite ? "ELITE " + title : title);
+		enemyTagLabel.setForeground(elite ? AlertStyle.ELITE.getColor() : frame == null ? ACCENT_GOLD : frame.getTextColor());
+		enemyCard.setBorder(elite ? ELITE_CARD_BORDER : CARD_BORDER);
+		enemySpriteLabel.setOutlineColor(elite ? AlertStyle.ELITE.getColor() : null);
 	}
 
 	private void updateUnit(MonsterInstance mon, MonsterSpecies species, BattleSprite spriteLabel, JLabel nameLabel, TraitLabels traits, HealthBar hpBar, ExperienceBar xpBar)
@@ -901,12 +998,21 @@ public class BattleWindow extends JDialog
 			hpBar.show(null, 0, 1, getSpeed());
 			return;
 		}
-		spriteLabel.setIcon(spriteService.getSprite(species, SPRITE_SIZE, mon.isShiny(), spriteLabel::setIcon));
+		spriteLabel.setMonster(mon);
+		spriteLabel.setIcon(spriteService.getSprite(species, SPRITE_SIZE, mon.isShiny(), icon ->
+		{
+			// Another monster may be out by the time the picture is loaded
+			if (spriteLabel.getMonster() == mon && mon.getSpeciesId().equals(species.getId()))
+			{
+				spriteLabel.setIcon(icon);
+			}
+		}));
 
 		int maxHp = mon.getMaxHp(species);
 		int curHp = Math.min(maxHp, mon.getCurrentHp());
-		String status = mon.getStatus() == StatusCondition.NONE ? "" : " [" + mon.getStatus().getShortCode() + "]";
-		nameLabel.setText(mon.getDisplayName(species) + "  Lv." + mon.getLevel() + status);
+		String status = mon.getStatus() == StatusCondition.NONE ? ""
+			: " " + ColoredText.color(mon.getStatus().getColor(), "[" + mon.getStatus().getShortCode() + "]");
+		nameLabel.setText("<html>" + mon.getDisplayName(species) + "&nbsp; Lv." + mon.getLevel() + status + "</html>");
 
 		spriteLabel.setFainted(mon.isFainted());
 		hpBar.show(mon, curHp, maxHp, getSpeed());
@@ -914,6 +1020,14 @@ public class BattleWindow extends JDialog
 		{
 			xpBar.show(mon, getSpeed());
 		}
+	}
+
+	/**
+	 * Shortens the names of stats, so that what a move does fits on its button.
+	 */
+	private static String shorten(String effects)
+	{
+		return effects.replace("Magic ", "M.").replace("Attack", "Atk").replace("Defence", "Def").replace(", foe -", ", -");
 	}
 
 	private static String describeMove(Move move)
@@ -925,6 +1039,10 @@ public class BattleWindow extends JDialog
 
 	private void flashCard(JPanel card)
 	{
+		if (!config.spriteAnimations())
+		{
+			return;
+		}
 		card.setBackground(BG_FLASH);
 		Timer timer = new Timer(180, e -> card.setBackground(BG_CARD));
 		timer.setRepeats(false);
@@ -967,7 +1085,7 @@ public class BattleWindow extends JDialog
 		boolean any = false;
 		for (ItemDefinition def : ItemRegistry.all())
 		{
-			if (def.getCategory() != ItemDefinition.Category.CONSUMABLE)
+			if (def.getCategory() != ItemDefinition.Category.CONSUMABLE || def.getXpPercent() > 0)
 			{
 				continue;
 			}
@@ -978,7 +1096,7 @@ public class BattleWindow extends JDialog
 			}
 			any = true;
 			JMenuItem item = new JMenuItem(def.getName() + " (" + count + ") — " + def.getDescription());
-			item.setEnabled(ItemUse.hasEffect(def, engine.getPlayerMon(), engine.getPlayerSpecies()));
+			item.setEnabled(engine.canUseItem(def));
 			item.addActionListener(e ->
 			{
 				boolean followUp = engine.executeUseItem(def.getId());
@@ -1008,7 +1126,7 @@ public class BattleWindow extends JDialog
 			MonsterInstance m = party.get(i);
 			MonsterSpecies s = SpeciesRegistry.get(m.getSpeciesId());
 			final int idx = i;
-			JMenuItem item = new JMenuItem(m.getDisplayName(s) + " Lv." + m.getLevel() + " (" + m.getCurrentHp() + "/" + m.getMaxHp(s) + " HP)");
+			JMenuItem item = new JMenuItem(ColoredText.monster(m, s));
 			item.setEnabled(m != engine.getPlayerMon() && !m.isFainted());
 			item.addActionListener(e ->
 			{

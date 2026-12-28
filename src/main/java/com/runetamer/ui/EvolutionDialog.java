@@ -54,15 +54,21 @@ class EvolutionDialog extends JDialog
 	private final SpriteService spriteService;
 	private final Consumer<GameSound> soundPlayer;
 	private final EvolutionEvent evolution;
+	private final boolean animated;
 	private final Timer timer = new Timer(FRAME_MS, e -> step());
 	private long startedAt = System.nanoTime();
 	private int notesPlayed;
 	private boolean revealed;
 	private boolean sparkled;
 
-	private EvolutionDialog(Component parent, SpriteService spriteService, Consumer<GameSound> soundPlayer, EvolutionEvent evolution)
+	private EvolutionDialog(Component parent, SpriteService spriteService, Consumer<GameSound> soundPlayer, boolean animated, EvolutionEvent evolution)
 	{
 		super(WindowOwner.of(parent));
+		this.animated = animated;
+		if (!animated)
+		{
+			skipTo(REVEAL_END);
+		}
 		this.soundPlayer = soundPlayer;
 		this.spriteService = spriteService;
 		this.evolution = evolution;
@@ -88,7 +94,7 @@ class EvolutionDialog extends JDialog
 			{
 				if (elapsedMs() < MORPH_END)
 				{
-					startedAt = System.nanoTime() - MORPH_END * 1_000_000L;
+					skipTo(MORPH_END);
 				}
 				else
 				{
@@ -101,16 +107,21 @@ class EvolutionDialog extends JDialog
 		setLocationRelativeTo(parent);
 	}
 
+	private void skipTo(int ms)
+	{
+		startedAt = System.nanoTime() - ms * 1_000_000L;
+	}
+
 	/**
-	 * Plays the evolutions one after another.
+	 * Plays the evolutions one after another, or only shows the new forms if they are not animated.
 	 */
-	static void play(Component parent, SpriteService spriteService, Consumer<GameSound> soundPlayer, List<EvolutionEvent> evolutions)
+	static void play(Component parent, SpriteService spriteService, Consumer<GameSound> soundPlayer, boolean animated, List<EvolutionEvent> evolutions)
 	{
 		if (evolutions.isEmpty())
 		{
 			return;
 		}
-		EvolutionDialog dialog = new EvolutionDialog(parent, spriteService, soundPlayer, evolutions.get(0))
+		EvolutionDialog dialog = new EvolutionDialog(parent, spriteService, soundPlayer, animated, evolutions.get(0))
 		{
 			private boolean closed;
 
@@ -121,12 +132,15 @@ class EvolutionDialog extends JDialog
 				if (!closed)
 				{
 					closed = true;
-					play(parent, spriteService, soundPlayer, evolutions.subList(1, evolutions.size()));
+					play(parent, spriteService, soundPlayer, animated, evolutions.subList(1, evolutions.size()));
 				}
 			}
 		};
 		dialog.setVisible(true);
-		soundPlayer.accept(GameSound.EVOLUTION_START);
+		if (animated)
+		{
+			soundPlayer.accept(GameSound.EVOLUTION_START);
+		}
 		dialog.timer.start();
 	}
 
@@ -216,14 +230,17 @@ class EvolutionDialog extends JDialog
 			double reveal = clamp((ms - MORPH_END) / (double) (REVEAL_END - MORPH_END));
 			drawGlow(g, 1.0 - reveal * 0.6);
 			drawSprite(g, evolution.getTo(), 1.0, 1.0 - reveal);
-			drawSparkles(g, ms - MORPH_END);
+			if (animated)
+			{
+				drawSparkles(g, ms - MORPH_END);
+			}
 			g.setColor(new Color(255, 255, 255, (int) (220 * (1.0 - reveal))));
 			g.fillRect(0, 0, WIDTH, HEIGHT);
 		}
 
 		if (ms < MORPH_END)
 		{
-			drawCentered(g, "What? " + evolution.getMonsterName() + " is evolving!", 256, 17f, Font.BOLD, TEXT_LIGHT);
+			drawCentered(g, evolution.getMonsterName() + " is taking a new form!", 256, 17f, Font.BOLD, TEXT_LIGHT);
 			drawCentered(g, "Click to skip", 296, 12f, Font.PLAIN, TEXT_MUTED);
 		}
 		else

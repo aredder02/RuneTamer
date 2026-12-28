@@ -5,6 +5,7 @@ import com.runetamer.RuneTamerConfig;
 import com.runetamer.battle.BattleEngine;
 import com.runetamer.battle.EncounterLevels;
 import com.runetamer.battle.ItemUse;
+import com.runetamer.battle.Leveling;
 import com.runetamer.battle.MonsterFactory;
 import com.runetamer.battle.TrainerTeamBuilder;
 import com.runetamer.data.EvolutionRegistry;
@@ -34,6 +35,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Random;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Consumer;
 import java.util.regex.Pattern;
 import javax.inject.Inject;
 import javax.inject.Singleton;
@@ -273,6 +275,32 @@ public class GameStateManager
 	}
 
 	/**
+	 * Whether a party member can use food, a potion or a drink outside of battle now.
+	 */
+	public boolean canUseItem(MonsterInstance mon, ItemDefinition item)
+	{
+		return !inBattle && (item.getXpPercent() > 0
+			? !mon.isFainted() && mon.getLevel() < Leveling.getCap(save)
+			: ItemUse.hasEffect(item, mon, SpeciesRegistry.get(mon.getSpeciesId())));
+	}
+
+	/**
+	 * Lets a party member drink something that gives XP. Passes a text for everything that happens to the log.
+	 * Returns its evolution, or null if it did not evolve.
+	 */
+	public EvolutionEvent drinkXp(MonsterInstance mon, ItemDefinition item, Consumer<String> log)
+	{
+		if (item.getXpPercent() == 0 || !canUseItem(mon, item) || !save.consumeItem(item.getId()))
+		{
+			return null;
+		}
+		EvolutionEvent evolution = Leveling.grantXp(save, mon, Leveling.getLevelShare(mon, item.getXpPercent()), log);
+		save();
+		notifyListeners();
+		return evolution;
+	}
+
+	/**
 	 * Lets the status conditions of the party act for a minute, unless it is in battle. Returns a text for each that wore off.
 	 */
 	public List<String> passMinute()
@@ -342,21 +370,22 @@ public class GameStateManager
 		notifyListeners();
 	}
 
-	public void rollRoamingSpawn()
+	/**
+	 * Lets a random Wilderness boss roam until the player fights it.
+	 */
+	public MonsterSpecies spawnRoamer()
 	{
-		List<MonsterSpecies> roamers = SpeciesRegistry.getRoaming();
-		if (!roamers.isEmpty())
-		{
-			MonsterSpecies picked = roamers.get(rng.nextInt(roamers.size()));
-			save.setRoamingSpeciesId(picked.getId());
-			save();
-			notifyListeners();
-		}
+		List<MonsterSpecies> roamers = SpeciesRegistry.getWildernessBosses();
+		MonsterSpecies picked = roamers.get(rng.nextInt(roamers.size()));
+		save.setRoamingSpeciesId(picked.getId());
+		save();
+		notifyListeners();
+		return picked;
 	}
 
 	public BattleEngine startBankedEncounter(String speciesId, int shinyOdds, int eliteOdds)
 	{
-		if (!save.isStarterChosen() || !hasAlivePartyMember())
+		if (inBattle || !save.isStarterChosen() || !hasAlivePartyMember())
 		{
 			return null;
 		}
@@ -367,27 +396,34 @@ public class GameStateManager
 		int combatLevel = save.takeBankedCombatLevel(speciesId);
 		MonsterInstance wild = SpeciesRegistry.isRaidBoss(speciesId)
 			? MonsterFactory.createRaidBoss(speciesId, shinyOdds)
-			: MonsterFactory.createWild(speciesId, rollEncounterLevel(speciesId, combatLevel), true, true, shinyOdds, eliteOdds);
+			: MonsterFactory.createWild(speciesId, EncounterLevels.roll(getEffectiveCombatLevel(speciesId, combatLevel), rng), true, true, shinyOdds, eliteOdds);
 		save();
 		notifyListeners();
 		return new BattleEngine(save, wild);
 	}
 
-	private int rollEncounterLevel(String speciesId, int combatLevel)
+	/**
+	 * The OSRS combat level that decides the level of the next banked encounter with a species.
+	 */
+	public int getBankedCombatLevel(String speciesId)
 	{
-		int effective = combatLevel > 0 ? combatLevel : SpeciesRegistry.getCombatLevel(speciesId);
-		return EncounterLevels.fromCombatLevel(effective) + rng.nextInt(5) - 2;
+		return getEffectiveCombatLevel(speciesId, save.getBankedCombatLevel(speciesId));
+	}
+
+	private static int getEffectiveCombatLevel(String speciesId, int combatLevel)
+	{
+		return combatLevel > 0 ? combatLevel : SpeciesRegistry.getCombatLevel(speciesId);
 	}
 
 	public BattleEngine startRoamingEncounter(int shinyOdds, int eliteOdds)
 	{
-		if (!save.isStarterChosen() || !hasAlivePartyMember() || save.getRoamingSpeciesId() == null)
+		if (inBattle || !save.isStarterChosen() || !hasAlivePartyMember() || save.getRoamingSpeciesId() == null)
 		{
 			return null;
 		}
 		String speciesId = save.getRoamingSpeciesId();
 		save.setRoamingSpeciesId(null);
-		int level = rollEncounterLevel(speciesId, 0);
+		int level = EncounterLevels.roll(SpeciesRegistry.getCombatLevel(speciesId), rng);
 		MonsterInstance wild = MonsterFactory.createWild(speciesId, level, true, true, shinyOdds, eliteOdds);
 		save();
 		notifyListeners();
@@ -401,7 +437,7 @@ public class GameStateManager
 
 	public BattleEngine startTrainerBattle(TrainerData trainer)
 	{
-		if (!save.isStarterChosen() || !hasAlivePartyMember() || trainer == null || getEliteFourToBeatFirst(trainer) != null
+		if (inBattle || !save.isStarterChosen() || !hasAlivePartyMember() || trainer == null || getTrainerToBeatFirst(trainer) != null
 			|| getMinutesUntilReady(trainer) > 0)
 		{
 			return null;
@@ -410,11 +446,11 @@ public class GameStateManager
 	}
 
 	/**
-	 * The Grandmaster that has to be beaten before the given trainer accepts a battle, or null.
+	 * The arena leader or Grandmaster that has to be beaten before the given trainer accepts a battle, or null.
 	 */
-	public TrainerData getEliteFourToBeatFirst(TrainerData trainer)
+	public TrainerData getTrainerToBeatFirst(TrainerData trainer)
 	{
-		return GymRegistry.getEliteFourToBeatFirst(trainer, save.getEliteFourDefeated());
+		return GymRegistry.getTrainerToBeatFirst(trainer, save);
 	}
 
 	/**

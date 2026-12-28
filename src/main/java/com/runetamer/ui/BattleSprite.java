@@ -1,12 +1,19 @@
 package com.runetamer.ui;
 
 import com.runetamer.model.BallTier;
+import com.runetamer.model.MonsterInstance;
 import java.awt.AlphaComposite;
+import java.awt.Color;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
+import java.awt.image.BufferedImage;
+import java.util.Objects;
 import javax.swing.Icon;
 import javax.swing.JLabel;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.Setter;
 
 /**
  * The sprite of a monster in battle. It can shrink into a ball, and fades once the monster is knocked out.
@@ -15,9 +22,27 @@ class BattleSprite extends JLabel
 {
 	private static final float FAINTED_ALPHA = 0.35f;
 
+	/** The monster that is shown, or null. */
+	@Getter(AccessLevel.PACKAGE)
+	@Setter(AccessLevel.PACKAGE)
+	private MonsterInstance monster;
 	private double shrink;
 	private boolean fainted;
 	private BallTier ball;
+	/** The color of the line around the sprite, or null. */
+	private Color outlineColor;
+	private BufferedImage outline;
+	private Icon outlinedIcon;
+
+	void setOutlineColor(Color color)
+	{
+		if (!Objects.equals(outlineColor, color))
+		{
+			outlineColor = color;
+			outline = null;
+			repaint();
+		}
+	}
 
 	/**
 	 * How far the monster has been pulled into a ball, from 0 to 1.
@@ -80,7 +105,18 @@ class BattleSprite extends JLabel
 				// The border makes the sprite bounce
 				int top = getInsets().top;
 				int height = getHeight() - top - getInsets().bottom;
-				icon.paintIcon(this, g, (getWidth() - icon.getIconWidth()) / 2, top + (height - icon.getIconHeight()) / 2);
+				int x = (getWidth() - icon.getIconWidth()) / 2;
+				int y = top + (height - icon.getIconHeight()) / 2;
+				if (outlineColor != null)
+				{
+					if (outline == null || outlinedIcon != icon)
+					{
+						outline = SpriteOutline.create(icon, outlineColor);
+						outlinedIcon = icon;
+					}
+					g.drawImage(outline, x - SpriteOutline.WIDTH, y - SpriteOutline.WIDTH, null);
+				}
+				icon.paintIcon(this, g, x, y);
 			}
 		}
 		g.dispose();

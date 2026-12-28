@@ -39,8 +39,11 @@ class SpeciesDialog extends JDialog
 	private static final Color BG_CARD = new Color(44, 44, 44);
 	private static final Color ACCENT_GOLD = new Color(235, 185, 65);
 	private static final Color TEXT_LIGHT = new Color(238, 238, 238);
-	private static final String[] COLUMNS = {"Lv", "Move", "Type", "Kind", "Power", "Acc", "PP", "Effect"};
-	private static final int[] COLUMN_WIDTHS = {34, 150, 60, 66, 48, 48, 34, 230};
+	private static final String[] COLUMNS = {"Lv", "Move", "Type", "Kind", "Power", "Acc", "RP", "Effect"};
+	private static final int[] COLUMN_WIDTHS = {34, 150, 60, 66, 48, 48, 34, 300};
+
+	private static final int ROW_HEIGHT = 24;
+	private static final int LINE_HEIGHT = 16;
 
 	SpeciesDialog(Component parent, PlayerSave save, SpriteService spriteService, MonsterSpecies species, boolean shiny)
 	{
@@ -53,7 +56,7 @@ class SpeciesDialog extends JDialog
 			+ "<br>" + species.getDescription()
 			+ "<br>" + formatStats(species)
 			+ "<br>Defeating it trains <b>" + SpeciesRegistry.getEvStat(species).getDisplayName() + "</b> (+" + BattleEngine.EV_GAIN
-			+ " EVs, +" + BattleEngine.ELITE_EV_GAIN + " from an elite)"
+			+ " Training, +" + BattleEngine.ELITE_EV_GAIN + " from an elite)"
 			+ "<br>" + EvolutionText.format(species, save)
 			+ "<br>" + formatAbilities(species) + "</body></html>");
 		header.setForeground(TEXT_LIGHT);
@@ -65,7 +68,7 @@ class SpeciesDialog extends JDialog
 		JScrollPane scroll = new JScrollPane(table);
 		scroll.getViewport().setBackground(BG_CARD);
 		scroll.setBorder(BorderFactory.createLineBorder(new Color(65, 65, 65)));
-		scroll.setPreferredSize(new Dimension(680, 24 * (table.getRowCount() + 1) + 8));
+		scroll.setPreferredSize(new Dimension(750, table.getPreferredSize().height + ROW_HEIGHT + 8));
 
 		JPanel root = new JPanel(new BorderLayout(0, 10));
 		root.setBackground(BG_DARK);
@@ -100,7 +103,7 @@ class SpeciesDialog extends JDialog
 				move.getCategory() == MoveCategory.STATUS ? "-" : move.getPower(),
 				move.getAccuracy() + "%",
 				move.getMaxPp(),
-				move.describeEffects().isEmpty() ? "-" : move.describeEffects()
+				move.describeEffects().isEmpty() ? "-" : "<html>" + move.describeEffects() + "</html>"
 			});
 		}
 
@@ -113,7 +116,7 @@ class SpeciesDialog extends JDialog
 				return row < 0 ? null : MoveRegistry.get(new TreeMap<>(species.getLearnset()).values().toArray(new String[0])[row]).getDescription();
 			}
 		};
-		table.setRowHeight(24);
+		table.setRowHeight(ROW_HEIGHT);
 		table.setBackground(BG_CARD);
 		table.setForeground(TEXT_LIGHT);
 		table.setGridColor(new Color(60, 60, 60));
@@ -130,6 +133,14 @@ class SpeciesDialog extends JDialog
 			{
 				table.getColumnModel().getColumn(i).setCellRenderer(centered);
 			}
+		}
+		// Long effects take several lines
+		int effectColumn = COLUMNS.length - 1;
+		int usableWidth = COLUMN_WIDTHS[effectColumn] * 9 / 10;
+		for (int row = 0; row < table.getRowCount(); row++)
+		{
+			int width = table.getFontMetrics(table.getFont()).stringWidth(table.getValueAt(row, effectColumn).toString().replaceAll("</?html>", ""));
+			table.setRowHeight(row, ROW_HEIGHT + width / usableWidth * LINE_HEIGHT);
 		}
 		return table;
 	}

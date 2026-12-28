@@ -2,6 +2,7 @@ package com.runetamer.ui;
 
 import com.runetamer.model.MonsterInstance;
 import java.awt.Color;
+import java.util.function.BooleanSupplier;
 import javax.swing.JProgressBar;
 import javax.swing.Timer;
 
@@ -19,6 +20,7 @@ class ExperienceBar extends JProgressBar
 
 	private final Timer timer = new Timer(FRAME_MS, e -> step());
 	private final Runnable onLevelUp;
+	private final BooleanSupplier animated;
 	private MonsterInstance shown;
 	private int shownLevel;
 	private double shownXp;
@@ -26,12 +28,14 @@ class ExperienceBar extends JProgressBar
 	private long flashEnd;
 
 	/**
-	 * Runs the given task whenever the bar comes to a new level.
+	 * Runs the given task whenever the bar comes to a new level. The bar jumps to its new value instead of running
+	 * there whenever it should not be animated.
 	 */
-	ExperienceBar(Runnable onLevelUp)
+	ExperienceBar(Runnable onLevelUp, BooleanSupplier animated)
 	{
 		super(0, STEPS);
 		this.onLevelUp = onLevelUp;
+		this.animated = animated;
 		setStringPainted(true);
 		setForeground(BLUE);
 	}
@@ -45,6 +49,15 @@ class ExperienceBar extends JProgressBar
 		{
 			shown = mon;
 			jump();
+		}
+		else if (!animated.getAsBoolean())
+		{
+			boolean levelUp = shownLevel < mon.getLevel();
+			jump();
+			if (levelUp)
+			{
+				onLevelUp.run();
+			}
 		}
 		xpPerFrame = Math.max((mon.getXp() - shownXp) * FRAME_MS * speed / RUN_MS, 0.01);
 		update();

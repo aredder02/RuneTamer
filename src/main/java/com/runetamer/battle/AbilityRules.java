@@ -3,6 +3,7 @@ package com.runetamer.battle;
 import com.runetamer.model.MonsterInstance;
 import com.runetamer.model.MonsterSpecies;
 import com.runetamer.model.Move;
+import com.runetamer.model.MoveTrait;
 import com.runetamer.model.MoveCategory;
 import com.runetamer.model.PassiveAbility;
 import com.runetamer.model.RuneType;
@@ -113,7 +114,8 @@ final class AbilityRules
 
 	static boolean isOwnType(Move move, MonsterSpecies species)
 	{
-		return move.getType() == species.getPrimaryType() || move.getType() == species.getSecondaryType();
+		return !move.has(MoveTrait.LAST_EFFORT)
+			&& (move.getType() == species.getPrimaryType() || move.getType() == species.getSecondaryType());
 	}
 
 	private static double getHpShare(MonsterInstance mon, MonsterSpecies species)

@@ -9,7 +9,7 @@ public enum Nature
 	BRUTAL("Brutal", StatType.ATK, StatType.DEF),
 	FIERCE("Fierce", StatType.ATK, StatType.MAG_DEF),
 	HEAVY("Heavy", StatType.ATK, StatType.SPEED),
-	STURDY("Sturdy", StatType.DEF, StatType.ATK),
+	STURDY("Stout", StatType.DEF, StatType.ATK),
 	GUARDED("Guarded", StatType.DEF, StatType.MAG_ATK),
 	STOIC("Stoic", StatType.DEF, StatType.SPEED),
 	MYSTIC("Mystic", StatType.MAG_ATK, StatType.ATK),
@@ -17,10 +17,10 @@ public enum Nature
 	FOCUSED("Focused", StatType.MAG_ATK, StatType.SPEED),
 	WARDED("Warded", StatType.MAG_DEF, StatType.ATK),
 	SERENE("Serene", StatType.MAG_DEF, StatType.MAG_ATK),
-	STEADFAST("Steadfast", StatType.MAG_DEF, StatType.SPEED),
+	STEADFAST("Resolute", StatType.MAG_DEF, StatType.SPEED),
 	SWIFT("Swift", StatType.SPEED, StatType.DEF),
 	NIMBLE("Nimble", StatType.SPEED, StatType.ATK),
-	HASTY("Hasty", StatType.SPEED, StatType.MAG_DEF);
+	HASTY("Restless", StatType.SPEED, StatType.MAG_DEF);
 
 	private final String displayName;
 	private final StatType boosted;

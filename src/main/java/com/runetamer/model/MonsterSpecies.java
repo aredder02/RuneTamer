@@ -22,7 +22,6 @@ public class MonsterSpecies
 	private final List<PassiveAbility> possibleAbilities;
 	private final boolean starter;
 	private final boolean legendary;
-	private final boolean roaming;
 	private final List<String> osrsNpcNames;
 	private final int coinDropMin;
 	private final int coinDropMax;
@@ -45,7 +44,6 @@ public class MonsterSpecies
 		List<PassiveAbility> possibleAbilities,
 		boolean starter,
 		boolean legendary,
-		boolean roaming,
 		List<String> osrsNpcNames,
 		int coinDropMin,
 		int coinDropMax,
@@ -67,7 +65,6 @@ public class MonsterSpecies
 		this.possibleAbilities = possibleAbilities == null ? Collections.singletonList(PassiveAbility.PROTECT_MELEE) : possibleAbilities;
 		this.starter = starter;
 		this.legendary = legendary;
-		this.roaming = roaming;
 		this.osrsNpcNames = osrsNpcNames == null ? Collections.emptyList() : osrsNpcNames;
 		this.coinDropMin = coinDropMin;
 		this.coinDropMax = coinDropMax;
@@ -187,11 +184,6 @@ public class MonsterSpecies
 	public boolean isLegendary()
 	{
 		return legendary;
-	}
-
-	public boolean isRoaming()
-	{
-		return roaming;
 	}
 
 	public List<String> getOsrsNpcNames()

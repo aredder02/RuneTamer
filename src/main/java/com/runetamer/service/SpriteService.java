@@ -14,13 +14,17 @@ import java.awt.Image;
 import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
-import java.io.InputStream;
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
 import javax.imageio.ImageIO;
 import javax.inject.Inject;
 import javax.inject.Singleton;
@@ -29,16 +33,22 @@ import javax.swing.SwingUtilities;
 import lombok.extern.slf4j.Slf4j;
 import okhttp3.Call;
 import okhttp3.Callback;
+import okhttp3.HttpUrl;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import okhttp3.Response;
+import okhttp3.ResponseBody;
 
 @Slf4j
 @Singleton
 public class SpriteService
 {
 	private static final String USER_AGENT = "RuneTamer-RuneLite-Plugin/1.0";
-	private static final String WIKI_API = "https://oldschool.runescape.wiki/api.php?action=query&prop=pageimages&pithumbsize=96&format=json&redirects=1&titles=";
+	private static final HttpUrl WIKI_API = HttpUrl.get(
+		"https://oldschool.runescape.wiki/api.php?action=query&prop=pageimages&pithumbsize=96&pilimit=50&format=json&redirects=1");
+	/** How many pages the wiki allows in one request. */
+	private static final int LOOKUP_SIZE = 50;
+	private static final long RETRY_MILLIS = 30_000;
 
 	private final OkHttpClient httpClient;
 	private final Gson gson;
@@ -46,8 +56,17 @@ public class SpriteService
 
 	private final Map<String, ImageIcon> cache = new ConcurrentHashMap<>();
 	private final Map<String, BufferedImage> rawCache = new ConcurrentHashMap<>();
-	private final Set<String> inFlight = ConcurrentHashMap.newKeySet();
-	private final Set<String> failed = ConcurrentHashMap.newKeySet();
+
+	/** Guards everything below, which are all by species id. */
+	private final Object lock = new Object();
+	/** Where the pictures are. An empty text means that the wiki has none. */
+	private final Map<String, String> pictureUrls = new HashMap<>();
+	/** The species whose pictures are being loaded, with those to tell about it. */
+	private final Map<String, List<Runnable>> waiting = new HashMap<>();
+	/** When to try again to load a picture, for those that failed. */
+	private final Map<String, Long> retryTimes = new HashMap<>();
+	private final Set<String> lookupQueue = new LinkedHashSet<>();
+	private final Set<String> lookingUp = new HashSet<>();
 
 	@Inject
 	public SpriteService(OkHttpClient httpClient, Gson gson, RuneTamerConfig config)
@@ -83,10 +102,7 @@ public class SpriteService
 			return icon;
 		}
 
-		if (config.loadWikiSprites() && !failed.contains(species.getId()) && inFlight.add(species.getId()))
-		{
-			fetchFromWiki(species, size, shiny, onLoaded);
-		}
+		request(species, onLoaded == null ? null : () -> onLoaded.accept(getSprite(species, size, shiny, null)));
 
 		return buildFallbackBadge(species, size, shiny);
 	}
@@ -96,146 +112,245 @@ public class SpriteService
 		return speciesId + "_" + size + (shiny ? "_shiny" : "");
 	}
 
-	private void fetchFromWiki(MonsterSpecies species, int size, boolean shiny, Consumer<ImageIcon> onLoaded)
+	/**
+	 * Starts to load the pictures of species that will be shown soon.
+	 */
+	public void preload(Collection<MonsterSpecies> species)
 	{
-		String encodedTitle;
-		try
+		species.forEach(s -> request(s, null));
+	}
+
+	/**
+	 * Loads a picture unless it is there or on its way. The listener may be null, and is called on the Swing thread.
+	 */
+	private void request(MonsterSpecies species, Runnable onLoaded)
+	{
+		if (!config.loadWikiSprites())
 		{
-			encodedTitle = URLEncoder.encode(SpeciesRegistry.getWikiTitle(species), StandardCharsets.UTF_8.name());
-		}
-		catch (Exception e)
-		{
-			inFlight.remove(species.getId());
-			failed.add(species.getId());
 			return;
 		}
+		String id = species.getId();
+		String url;
+		synchronized (lock)
+		{
+			if (rawCache.containsKey(id))
+			{
+				// It arrived just now
+				if (onLoaded != null)
+				{
+					SwingUtilities.invokeLater(onLoaded);
+				}
+				return;
+			}
+			url = pictureUrls.get(id);
+			if ("".equals(url) || System.currentTimeMillis() < retryTimes.getOrDefault(id, 0L))
+			{
+				return;
+			}
+			boolean loading = waiting.containsKey(id);
+			List<Runnable> listeners = waiting.computeIfAbsent(id, k -> new ArrayList<>());
+			if (onLoaded != null)
+			{
+				listeners.add(onLoaded);
+			}
+			if (loading)
+			{
+				return;
+			}
+			if (url == null)
+			{
+				if (!lookingUp.contains(id))
+				{
+					if (lookupQueue.isEmpty())
+					{
+						// Later, so that everything a window asks for at once goes into one request
+						SwingUtilities.invokeLater(this::lookUpQueued);
+					}
+					lookupQueue.add(id);
+				}
+				return;
+			}
+		}
+		downloadImage(id, url);
+	}
 
+	/**
+	 * Asks the wiki where the pictures of all queued species are, and of others in the same requests while there is room.
+	 */
+	private void lookUpQueued()
+	{
+		List<List<String>> batches = new ArrayList<>();
+		synchronized (lock)
+		{
+			List<String> ids = new ArrayList<>(lookupQueue);
+			lookupQueue.clear();
+			for (MonsterSpecies species : SpeciesRegistry.all())
+			{
+				if (ids.size() % LOOKUP_SIZE == 0)
+				{
+					break;
+				}
+				String id = species.getId();
+				if (!pictureUrls.containsKey(id) && !lookingUp.contains(id) && !ids.contains(id))
+				{
+					ids.add(id);
+				}
+			}
+			lookingUp.addAll(ids);
+			for (int i = 0; i < ids.size(); i += LOOKUP_SIZE)
+			{
+				batches.add(ids.subList(i, Math.min(ids.size(), i + LOOKUP_SIZE)));
+			}
+		}
+		batches.forEach(this::lookUp);
+	}
+
+	private void lookUp(List<String> ids)
+	{
+		HttpUrl url = WIKI_API.newBuilder()
+			.addQueryParameter("titles", ids.stream()
+				.map(id -> SpeciesRegistry.getWikiTitle(SpeciesRegistry.get(id)))
+				.distinct()
+				.collect(Collectors.joining("|")))
+			.build();
+		fetch(url, body ->
+		{
+			Map<String, String> found = findPictures(ids, gson.fromJson(body.charStream(), JsonObject.class));
+			List<String> wanted;
+			synchronized (lock)
+			{
+				pictureUrls.putAll(found);
+				lookingUp.removeAll(ids);
+				wanted = ids.stream().filter(waiting::containsKey).collect(Collectors.toList());
+				// The wiki has no picture of these
+				wanted.stream().filter(id -> found.get(id).isEmpty()).forEach(waiting::remove);
+			}
+			wanted.stream().filter(id -> !found.get(id).isEmpty()).forEach(id -> downloadImage(id, found.get(id)));
+		}, () ->
+		{
+			synchronized (lock)
+			{
+				lookingUp.removeAll(ids);
+				ids.stream().filter(waiting::containsKey).forEach(this::giveUpForNow);
+			}
+		});
+	}
+
+	/**
+	 * Reads where the pictures of the given species are from an answer of the wiki. The text is empty for those without one.
+	 */
+	private static Map<String, String> findPictures(List<String> ids, JsonObject answer)
+	{
+		JsonObject query = answer.getAsJsonObject("query");
+		// The wiki answers with the final title of each page, and lists how it got there
+		Map<String, String> normalized = readTitleChanges(query, "normalized");
+		Map<String, String> redirects = readTitleChanges(query, "redirects");
+		Map<String, String> urls = new HashMap<>();
+		for (Map.Entry<String, JsonElement> entry : query.getAsJsonObject("pages").entrySet())
+		{
+			JsonObject page = entry.getValue().getAsJsonObject();
+			if (page.has("title") && page.has("thumbnail"))
+			{
+				urls.put(page.get("title").getAsString(), page.getAsJsonObject("thumbnail").get("source").getAsString());
+			}
+		}
+
+		Map<String, String> found = new HashMap<>();
+		for (String id : ids)
+		{
+			String title = SpeciesRegistry.getWikiTitle(SpeciesRegistry.get(id));
+			title = normalized.getOrDefault(title, title);
+			title = redirects.getOrDefault(title, title);
+			found.put(id, urls.getOrDefault(title, ""));
+		}
+		return found;
+	}
+
+	private static Map<String, String> readTitleChanges(JsonObject query, String name)
+	{
+		Map<String, String> changes = new HashMap<>();
+		if (query.has(name))
+		{
+			for (JsonElement element : query.getAsJsonArray(name))
+			{
+				JsonObject change = element.getAsJsonObject();
+				changes.put(change.get("from").getAsString(), change.get("to").getAsString());
+			}
+		}
+		return changes;
+	}
+
+	private void downloadImage(String id, String url)
+	{
+		fetch(HttpUrl.get(url), body ->
+		{
+			BufferedImage raw = ImageIO.read(body.byteStream());
+			if (raw == null)
+			{
+				throw new IOException("Not a picture");
+			}
+			List<Runnable> listeners;
+			synchronized (lock)
+			{
+				rawCache.put(id, raw);
+				retryTimes.remove(id);
+				listeners = waiting.remove(id);
+			}
+			if (listeners != null)
+			{
+				SwingUtilities.invokeLater(() -> listeners.forEach(Runnable::run));
+			}
+		}, () ->
+		{
+			synchronized (lock)
+			{
+				giveUpForNow(id);
+			}
+		});
+	}
+
+	/**
+	 * Must be called with the lock.
+	 */
+	private void giveUpForNow(String id)
+	{
+		waiting.remove(id);
+		retryTimes.put(id, System.currentTimeMillis() + RETRY_MILLIS);
+	}
+
+	/**
+	 * Requests something from the wiki. Runs one of the two on an OkHttp thread.
+	 */
+	private void fetch(HttpUrl url, BodyReader onSuccess, Runnable onFailure)
+	{
 		Request request = new Request.Builder()
-			.url(WIKI_API + encodedTitle)
+			.url(url)
 			.header("User-Agent", USER_AGENT)
 			.build();
-
 		httpClient.newCall(request).enqueue(new Callback()
 		{
 			@Override
 			public void onFailure(Call call, IOException e)
 			{
-				log.debug("Failed to query OSRS Wiki for {}: {}", species.getName(), e.getMessage());
-				inFlight.remove(species.getId());
-				failed.add(species.getId());
+				log.debug("Failed to load {}: {}", url, e.getMessage());
+				onFailure.run();
 			}
 
 			@Override
-			public void onResponse(Call call, Response response) throws IOException
+			public void onResponse(Call call, Response response)
 			{
-				try (Response r = response)
+				try (ResponseBody body = response.body())
 				{
-					if (!r.isSuccessful() || r.body() == null)
+					if (!response.isSuccessful() || body == null)
 					{
-						failed.add(species.getId());
-						inFlight.remove(species.getId());
-						return;
+						throw new IOException("Status " + response.code());
 					}
-					String body = r.body().string();
-					String thumbUrl = extractThumbUrl(body);
-					if (thumbUrl == null)
-					{
-						failed.add(species.getId());
-						inFlight.remove(species.getId());
-						return;
-					}
-					downloadImage(species, thumbUrl, size, shiny, onLoaded);
+					onSuccess.read(body);
 				}
-				catch (Exception e)
+				catch (IOException | RuntimeException e)
 				{
-					log.debug("Failed to parse Wiki sprite JSON for {}: {}", species.getName(), e.getMessage());
-					failed.add(species.getId());
-					inFlight.remove(species.getId());
-				}
-			}
-		});
-	}
-
-	private String extractThumbUrl(String json)
-	{
-		JsonObject root = gson.fromJson(json, JsonObject.class);
-		if (root == null || !root.has("query"))
-		{
-			return null;
-		}
-		JsonObject query = root.getAsJsonObject("query");
-		if (!query.has("pages"))
-		{
-			return null;
-		}
-		JsonObject pages = query.getAsJsonObject("pages");
-		for (Map.Entry<String, JsonElement> entry : pages.entrySet())
-		{
-			JsonObject page = entry.getValue().getAsJsonObject();
-			if (page.has("thumbnail"))
-			{
-				JsonObject thumb = page.getAsJsonObject("thumbnail");
-				if (thumb.has("source"))
-				{
-					return thumb.get("source").getAsString();
-				}
-			}
-		}
-		return null;
-	}
-
-	private void downloadImage(MonsterSpecies species, String url, int size, boolean shiny, Consumer<ImageIcon> onLoaded)
-	{
-		Request imgReq = new Request.Builder()
-			.url(url)
-			.header("User-Agent", USER_AGENT)
-			.build();
-
-		httpClient.newCall(imgReq).enqueue(new Callback()
-		{
-			@Override
-			public void onFailure(Call call, IOException e)
-			{
-				log.debug("Failed to download Wiki image for {}: {}", species.getName(), e.getMessage());
-				failed.add(species.getId());
-				inFlight.remove(species.getId());
-			}
-
-			@Override
-			public void onResponse(Call call, Response response) throws IOException
-			{
-				try (Response r = response)
-				{
-					if (!r.isSuccessful() || r.body() == null)
-					{
-						failed.add(species.getId());
-						return;
-					}
-					try (InputStream is = r.body().byteStream())
-					{
-						BufferedImage raw = ImageIO.read(is);
-						if (raw == null)
-						{
-							failed.add(species.getId());
-							return;
-						}
-						rawCache.put(species.getId(), raw);
-						ImageIcon icon = buildIcon(species, raw, size, shiny);
-						cache.put(cacheKey(species.getId(), size, shiny), icon);
-						if (onLoaded != null)
-						{
-							SwingUtilities.invokeLater(() -> onLoaded.accept(icon));
-						}
-					}
-				}
-				catch (Exception e)
-				{
-					log.debug("Failed to decode Wiki image for {}: {}", species.getName(), e.getMessage());
-					failed.add(species.getId());
-				}
-				finally
-				{
-					inFlight.remove(species.getId());
+					log.debug("Failed to read {}: {}", url, e.getMessage());
+					onFailure.run();
 				}
 			}
 		});
@@ -274,11 +389,8 @@ public class SpriteService
 		return new ImageIcon(img);
 	}
 
-	public void clearCache()
+	private interface BodyReader
 	{
-		cache.clear();
-		rawCache.clear();
-		failed.clear();
-		inFlight.clear();
+		void read(ResponseBody body) throws IOException;
 	}
 }

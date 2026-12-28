@@ -2,21 +2,29 @@ package com.runetamer;
 
 import com.google.inject.Provides;
 import com.runetamer.battle.BattleEngine;
+import com.runetamer.battle.MonsterFactory;
 import com.runetamer.data.DropRegistry;
+import com.runetamer.data.EvolutionRegistry;
 import com.runetamer.data.HealerRegistry;
 import com.runetamer.data.NpcTrainerRegistry;
 import com.runetamer.data.ShopRegistry;
 import com.runetamer.data.ShopRegistry.ShopStock;
 import com.runetamer.data.SpeciesRegistry;
 import com.runetamer.model.BallTier;
+import com.runetamer.model.Evolution;
 import com.runetamer.model.GameSound;
+import com.runetamer.model.Loot;
+import com.runetamer.model.MonsterInstance;
 import com.runetamer.model.MonsterSpecies;
+import com.runetamer.model.PlayerSave;
 import com.runetamer.model.TrainerData;
 import com.runetamer.service.GameStateManager;
 import com.runetamer.service.SpriteService;
+import com.runetamer.ui.AlertOverlay;
+import com.runetamer.ui.AlertStyle;
 import com.runetamer.ui.BallPainter;
 import com.runetamer.ui.BattleWindow;
-import com.runetamer.ui.BossTokenOverlay;
+import com.runetamer.ui.DebugCommands;
 import com.runetamer.ui.RuneTamerPanel;
 import com.runetamer.ui.ShopWindow;
 import com.runetamer.ui.SlayerRewardsWindow;
@@ -24,8 +32,12 @@ import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.Window;
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -33,6 +45,7 @@ import java.util.Random;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import javax.inject.Inject;
 import javax.swing.JDialog;
 import javax.swing.SwingUtilities;
@@ -51,6 +64,7 @@ import net.runelite.api.SoundEffectVolume;
 import net.runelite.api.coords.WorldPoint;
 import net.runelite.api.events.ActorDeath;
 import net.runelite.api.events.ChatMessage;
+import net.runelite.api.events.CommandExecuted;
 import net.runelite.api.events.GameStateChanged;
 import net.runelite.api.events.GameTick;
 import net.runelite.api.events.HitsplatApplied;
@@ -87,13 +101,16 @@ public class RuneTamerPlugin extends Plugin
 {
 	/** Shopkeepers often stand behind a counter, so this is slightly more than one tile. */
 	private static final int MAX_INTERACT_DISTANCE = 3;
-	private static final int ROAMING_SPAWN_DENOMINATOR = 100;
+	/** The OSRS combat level from which kills can make a Wilderness boss roam. */
+	private static final int MIN_ROAMER_KILL_LEVEL = 50;
 	private static final int BOSS_TOKEN_DENOMINATOR = 5;
+	private static final String DEBUG_COMMAND = "rt";
 	/** Raid bosses can die once per phase, so later deaths within 5 minutes count as the same kill. */
 	private static final int RAID_BOSS_KILL_TICKS = 500;
 	private static final int STATUS_TICKS = 100;
+	private static final int MAX_PRELOADED_SPRITES = 60;
 	/** The settings that change what the sidebar shows. */
-	private static final Set<String> REFRESH_KEYS = Set.of("healAnywhere", "trainerCooldown", "gymCooldown");
+	private static final Set<String> REFRESH_KEYS = Set.of("healAnywhere", "loadWikiSprites", "trainerCooldown", "gymCooldown");
 	private static final Pattern CLUE_COMPLETED_PATTERN =
 		Pattern.compile("You have completed [0-9,]+ ([a-z]+) Treasure Trails?\\.");
 
@@ -122,7 +139,7 @@ public class RuneTamerPlugin extends Plugin
 	private OverlayManager overlayManager;
 
 	@Inject
-	private BossTokenOverlay bossTokenOverlay;
+	private AlertOverlay alertOverlay;
 
 	@Inject
 	private Notifier notifier;
@@ -151,6 +168,7 @@ public class RuneTamerPlugin extends Plugin
 	protected void startUp() throws Exception
 	{
 		gameState.load();
+		preloadSprites(Collections.emptyList());
 
 		SwingUtilities.invokeLater(() ->
 		{
@@ -158,9 +176,7 @@ public class RuneTamerPlugin extends Plugin
 				gameState,
 				this::openBattle,
 				spriteService,
-				() -> Math.max(1, config.shinyOdds()),
-				() -> Math.max(1, config.eliteOdds()),
-				config::healAnywhere,
+				config,
 				this::playSound
 			);
 			navButton = NavigationButton.builder()
@@ -172,7 +188,7 @@ public class RuneTamerPlugin extends Plugin
 			clientToolbar.addNavigation(navButton);
 		});
 
-		overlayManager.add(bossTokenOverlay);
+		overlayManager.add(alertOverlay);
 
 		log.debug("RuneTamer started!");
 	}
@@ -182,13 +198,18 @@ public class RuneTamerPlugin extends Plugin
 	 */
 	private void openBattle(BattleEngine engine)
 	{
+		preloadSprites(engine.getEnemyTeamSpecies());
 		if (battleWindow == null)
 		{
 			Window owner = SwingUtilities.getWindowAncestor(client.getCanvas());
 			battleWindow = new BattleWindow(owner, gameState, spriteService,
-				(itemId, quantity) -> itemManager.getImage(itemId, quantity, quantity > 1), this::playSound);
+				(itemId, quantity) -> itemManager.getImage(itemId, quantity, quantity > 1), config, this::playSound, this::announceStored, this::announceEliteLoot);
 		}
 		battleWindow.openBattle(engine);
+		if (engine.isWildElite())
+		{
+			announceElite(engine.getEnemyMon());
+		}
 	}
 
 	/**
@@ -218,8 +239,8 @@ public class RuneTamerPlugin extends Plugin
 			panel.dispose();
 			panel = null;
 		}
-		overlayManager.remove(bossTokenOverlay);
-		bossTokenOverlay.hide();
+		overlayManager.remove(alertOverlay);
+		alertOverlay.hide();
 		SwingUtilities.invokeLater(() ->
 		{
 			if (battleWindow != null)
@@ -265,7 +286,7 @@ public class RuneTamerPlugin extends Plugin
 		if (event.getContainerId() == InventoryID.INV)
 		{
 			List<String> rewards = gameState.updateInventoryCache(event.getItemContainer());
-			if (config.chatNotifications() && !rewards.isEmpty())
+			if (config.chatNotifications() && config.bagChat() && !rewards.isEmpty())
 			{
 				client.addChatMessage(ChatMessageType.GAMEMESSAGE, "",
 					"<col=70d670>RuneTamer Bag:</col> " + String.join(", ", rewards), null);
@@ -296,16 +317,46 @@ public class RuneTamerPlugin extends Plugin
 	{
 		if ("runetamer".equals(event.getGroup()) && REFRESH_KEYS.contains(event.getKey()))
 		{
+			preloadSprites(Collections.emptyList());
 			gameState.notifyListeners();
 		}
 	}
 
 	/**
-	 * Plays a sound, even if the game's own sound effects are muted, as battles and evolutions have their own toggles.
+	 * Loads the pictures of the given species and of those the player is about to see, so that they show up at once.
+	 */
+	private void preloadSprites(List<MonsterSpecies> first)
+	{
+		PlayerSave save = gameState.getSave();
+		Set<MonsterSpecies> wanted = new LinkedHashSet<>(first);
+		if (!save.isStarterChosen())
+		{
+			wanted.addAll(SpeciesRegistry.getStarters());
+		}
+		for (MonsterInstance monster : new ArrayList<>(save.getParty()))
+		{
+			wanted.add(SpeciesRegistry.get(monster.getSpeciesId()));
+			Evolution evolution = EvolutionRegistry.getLevelEvolution(monster.getSpeciesId());
+			if (evolution != null)
+			{
+				wanted.add(SpeciesRegistry.get(evolution.getToId()));
+			}
+		}
+		wanted.add(SpeciesRegistry.get(save.getRoamingSpeciesId()));
+		List<String> banked = new ArrayList<>(save.getBankedOrder());
+		Collections.reverse(banked);
+		banked.forEach(id -> wanted.add(SpeciesRegistry.get(id)));
+		wanted.remove(null);
+		spriteService.preload(wanted.stream().limit(MAX_PRELOADED_SPRITES).collect(Collectors.toList()));
+	}
+
+	/**
+	 * Plays a sound, even if the game's own sound effects are muted, as RuneTamer has its own volume.
 	 */
 	private void playSound(GameSound sound)
 	{
-		if (sound.isEvolution() && !config.evolutionSound())
+		int volume = SoundEffectVolume.HIGH * config.soundVolume() / 100;
+		if (volume <= 0 || !isSoundOn(sound.getKind()))
 		{
 			return;
 		}
@@ -313,9 +364,28 @@ public class RuneTamerPlugin extends Plugin
 		{
 			if (client.getGameState() == GameState.LOGGED_IN)
 			{
-				client.playSoundEffect(sound.getSoundId(), SoundEffectVolume.MEDIUM_LOW);
+				client.playSoundEffect(sound.getSoundId(), volume);
 			}
 		});
+	}
+
+	private boolean isSoundOn(GameSound.Kind kind)
+	{
+		switch (kind)
+		{
+			case MOVES:
+				return config.moveSound();
+			case DEATHS:
+				return config.deathSound();
+			case ORBS:
+				return config.orbSound();
+			case REWARDS:
+				return config.rewardSound();
+			case EVOLUTION:
+				return config.evolutionSound();
+			default:
+				return config.alertSound();
+		}
 	}
 
 	/**
@@ -511,7 +581,7 @@ public class RuneTamerPlugin extends Plugin
 	private void passMinute()
 	{
 		List<String> messages = gameState.passMinute();
-		if (config.chatNotifications() && !messages.isEmpty())
+		if (config.chatNotifications() && config.statusChat() && !messages.isEmpty())
 		{
 			clientThread.invoke(() -> messages.forEach(this::sendMessage));
 		}
@@ -640,7 +710,12 @@ public class RuneTamerPlugin extends Plugin
 					sendMessage(trainer.getName() + " only battles players with these levels: " + trainer.getRequirementText() + ".");
 					return;
 				}
-				TrainerData first = gameState.getEliteFourToBeatFirst(trainer);
+				if (gameState.isInBattle())
+				{
+					sendMessage("Finish your battle first.");
+					return;
+				}
+				TrainerData first = gameState.getTrainerToBeatFirst(trainer);
 				if (first != null)
 				{
 					sendMessage("You have to beat " + first.getName() + " before you can challenge " + trainer.getName() + ".");
@@ -748,23 +823,11 @@ public class RuneTamerPlugin extends Plugin
 			}
 			creditKill(matched, actor.getCombatLevel());
 		}
-
-		// Rare roaming encounter spawn across Gielinor
-		if (gameState.getSave().getRoamingSpeciesId() == null && rng.nextInt(ROAMING_SPAWN_DENOMINATOR) == 0)
-		{
-			gameState.rollRoamingSpawn();
-			String roamerId = gameState.getSave().getRoamingSpeciesId();
-			MonsterSpecies roamer = SpeciesRegistry.get(roamerId);
-			if (roamer != null && config.chatNotifications())
-			{
-				client.addChatMessage(ChatMessageType.GAMEMESSAGE, "",
-					"<col=55ccff>RuneTamer:</col> A rare roaming " + roamer.getName() + " has appeared!", null);
-			}
-		}
 	}
 
 	/**
-	 * Banks an encounter token for a kill. Bosses only have a chance to drop one.
+	 * Banks an encounter token for a kill. Bosses only have a chance to drop one, and other strong monsters may make a
+	 * Wilderness boss roam instead.
 	 */
 	private void creditKill(MonsterSpecies species, int combatLevel)
 	{
@@ -779,41 +842,212 @@ public class RuneTamerPlugin extends Plugin
 			raidBossKillTicks.put(id, client.getTickCount());
 		}
 
-		if (SpeciesRegistry.isBoss(id) && rng.nextInt(BOSS_TOKEN_DENOMINATOR) != 0)
+		boolean boss = SpeciesRegistry.isBoss(id);
+		if (boss && rng.nextInt(BOSS_TOKEN_DENOMINATOR) != 0)
 		{
 			gameState.recordKill(id);
 			return;
 		}
-
-		gameState.grantBankedEncounter(id, combatLevel);
-		if (SpeciesRegistry.isBoss(id))
+		if (!boss && isRoamerDue(combatLevel))
 		{
-			announceBossToken(species);
+			gameState.recordKill(id);
+			announceRoamer(gameState.spawnRoamer());
 			return;
 		}
-		if (config.chatNotifications())
+
+		spriteService.preload(Collections.singletonList(species));
+		gameState.grantBankedEncounter(id, combatLevel);
+		if (boss)
 		{
-			client.addChatMessage(ChatMessageType.GAMEMESSAGE, "",
-				"<col=e6b840>RuneTamer:</col> Banked 1 " + species.getName() + " encounter token!", null);
+			announceBossToken(species);
+		}
+		else if (config.chatNotifications() && config.tokenChat())
+		{
+			sendMessage("Banked 1 " + species.getName() + " encounter token!");
 		}
 	}
 
-	/**
-	 * Boss tokens are rare, so they get more than a line in the chat.
-	 */
+	private boolean isRoamerDue(int combatLevel)
+	{
+		return config.wildernessRoamers()
+			&& combatLevel >= MIN_ROAMER_KILL_LEVEL
+			&& gameState.getSave().getRoamingSpeciesId() == null
+			&& rng.nextInt(Math.max(1, config.roamerOdds())) == 0;
+	}
+
 	private void announceBossToken(MonsterSpecies boss)
+	{
+		if (config.tokenChat())
+		{
+			sendAlert(AlertStyle.BOSS_TOKEN, "BOSS TOKEN!", boss.getName(), "awaits you in the Battle tab.");
+		}
+		if (config.bossTokenAlert())
+		{
+			showBanner(AlertStyle.BOSS_TOKEN, boss, false, "Boss encounter token!", boss.getName() + " awaits you in the Battle tab");
+		}
+		notifier.notify(config.bossTokenNotification(), "RuneTamer: you received a " + boss.getName() + " encounter token!");
+	}
+
+	private void announceRoamer(MonsterSpecies roamer)
+	{
+		if (config.roamerChat())
+		{
+			sendAlert(AlertStyle.ROAMER, "ROAMING BOSS!", roamer.getName(), "roams in the Battle tab until you fight it.");
+		}
+		if (config.roamerAlert())
+		{
+			showBanner(AlertStyle.ROAMER, roamer, false, "Roaming Wilderness boss!", roamer.getName() + " awaits you in the Battle tab");
+		}
+		notifier.notify(config.roamerNotification(), "RuneTamer: " + roamer.getName() + " is roaming!");
+	}
+
+	/**
+	 * Tells the player that a caught monster went to the storage because the party was full. May be called from any thread.
+	 */
+	private void announceStored(MonsterInstance monster)
+	{
+		clientThread.invoke(() ->
+		{
+			MonsterSpecies species = SpeciesRegistry.get(monster.getSpeciesId());
+			String name = monster.getDisplayName(species);
+			if (config.storageChat())
+			{
+				sendAlert(AlertStyle.STORAGE, "Party full!", name, "was sent to your storage. Visit a bank to swap monsters.");
+			}
+			if (config.storageAlert())
+			{
+				showBanner(AlertStyle.STORAGE, species, monster.isShiny(), "Your party is full", name + " was sent to your storage");
+			}
+			notifier.notify(config.storageNotification(), "RuneTamer: your party is full, so " + name + " was sent to your storage.");
+		});
+	}
+
+	/**
+	 * May be called from any thread.
+	 */
+	private void announceElite(MonsterInstance elite)
+	{
+		clientThread.invoke(() ->
+		{
+			MonsterSpecies species = SpeciesRegistry.get(elite.getSpeciesId());
+			String name = species.getName() + " Lv." + elite.getLevel();
+			if (config.eliteChat())
+			{
+				sendAlert(AlertStyle.ELITE, "ELITE ENCOUNTER!", name, "is much stronger than others of its kind.");
+			}
+			if (config.eliteAlert())
+			{
+				showBanner(AlertStyle.ELITE, species, elite.isShiny(), "Elite encounter!", name + " is much stronger than others");
+			}
+		});
+	}
+
+	/**
+	 * May be called from any thread.
+	 */
+	private void announceEliteLoot(MonsterInstance elite, List<Loot> loot)
+	{
+		String drops = loot.stream()
+			.map(drop -> Loot.COINS.equals(drop.getItemId()) ? drop.getAmount() + " coins" : drop.getAmount() + "x " + drop.getName())
+			.collect(Collectors.joining(", "));
+		clientThread.invoke(() ->
+		{
+			if (config.chatNotifications() && config.eliteChat())
+			{
+				client.addChatMessage(ChatMessageType.GAMEMESSAGE, "", "<col=" + AlertStyle.ELITE.getChatColor() + ">RuneTamer:</col> The elite "
+					+ SpeciesRegistry.get(elite.getSpeciesId()).getName() + " dropped <col=e6b840>" + drops + "</col>.", null);
+			}
+		});
+	}
+
+	private void showBanner(AlertStyle style, MonsterSpecies species, boolean radiant, String title, String text)
+	{
+		alertOverlay.show(style, species, radiant, title, text);
+		playSound(style.getSound());
+	}
+
+	/**
+	 * Rare events stand out from the other lines in the chat.
+	 */
+	private void sendAlert(AlertStyle style, String title, String monsterName, String text)
 	{
 		if (config.chatNotifications())
 		{
 			client.addChatMessage(ChatMessageType.GAMEMESSAGE, "",
-				"<col=ff3b3b>RuneTamer: BOSS TOKEN!</col> <col=e6b840>" + boss.getName() + "</col> awaits you in the Battle tab.", null);
+				"<col=" + style.getChatColor() + ">RuneTamer: " + title + "</col> <col=e6b840>" + monsterName + "</col> " + text, null);
 		}
-		if (config.bossTokenAlert())
+	}
+
+	/**
+	 * Runs the ::rt commands of the debug mode.
+	 */
+	@Subscribe
+	public void onCommandExecuted(CommandExecuted event)
+	{
+		if (!config.debugMode() || !DEBUG_COMMAND.equalsIgnoreCase(event.getCommand()))
 		{
-			bossTokenOverlay.show(boss);
-			playSound(GameSound.BOSS_TOKEN);
+			return;
 		}
-		notifier.notify(config.bossTokenNotification(), "RuneTamer: you received a " + boss.getName() + " encounter token!");
+		String[] words = event.getArguments();
+		String first = words.length == 0 ? "" : words[0].toLowerCase(Locale.ROOT);
+		if ("kill".equals(first) || "alert".equals(first))
+		{
+			String rest = String.join(" ", Arrays.copyOfRange(words, 1, words.length));
+			sendMessage("kill".equals(first) ? simulateKill(rest) : simulateAlert(rest));
+			return;
+		}
+		SwingUtilities.invokeLater(() ->
+		{
+			if (panel == null)
+			{
+				return;
+			}
+			List<String> answers = new DebugCommands(gameState, this::openBattle, panel::showEvolution).run(words);
+			clientThread.invoke(() -> answers.forEach(this::sendMessage));
+		});
+	}
+
+	private String simulateKill(String nameAndLevel)
+	{
+		if (!isStarterChosen())
+		{
+			return "No kill was simulated.";
+		}
+		String name = nameAndLevel.replaceAll("\\s+\\d{1,4}$", "");
+		MonsterSpecies species = DebugCommands.findSpecies(name);
+		if (species == null)
+		{
+			return "There is no monster called " + name + ".";
+		}
+		int combatLevel = name.length() == nameAndLevel.length()
+			? SpeciesRegistry.getCombatLevel(species.getId())
+			: Integer.parseInt(nameAndLevel.substring(name.length()).trim());
+		raidBossKillTicks.remove(species.getId());
+		creditKill(species, combatLevel);
+		return "Simulated a kill of " + species.getName() + " (level " + combatLevel + ").";
+	}
+
+	private String simulateAlert(String kind)
+	{
+		MonsterSpecies example = SpeciesRegistry.get("king_black_dragon");
+		switch (kind.toLowerCase(Locale.ROOT))
+		{
+			case "token":
+				announceBossToken(example);
+				break;
+			case "elite":
+				announceElite(MonsterFactory.create(example.getId(), 50, false, true));
+				break;
+			case "roamer":
+				announceRoamer(example);
+				break;
+			case "storage":
+				announceStored(MonsterFactory.create(example.getId(), 50, false, false));
+				break;
+			default:
+				return "Choose token, elite, roamer or storage.";
+		}
+		return "This was only a test.";
 	}
 
 	@Subscribe
@@ -860,7 +1094,7 @@ public class RuneTamerPlugin extends Plugin
 			return;
 		}
 		gameState.awardBall(tier);
-		if (config.chatNotifications())
+		if (config.chatNotifications() && config.bagChat())
 		{
 			client.addChatMessage(ChatMessageType.GAMEMESSAGE, "",
 				"<col=ff55ff>RuneTamer:</col> You received a " + tier.getDisplayName() + " from " + source + "!", null);

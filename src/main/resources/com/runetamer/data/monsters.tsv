@@ -1,4 +1,4 @@
-# id	name	wikiPage (if different)	type1	type2	combatLevel	hp	atk	def	magAtk	magDef	speed	catchRate	flags (R=raid boss, B=boss, S=slayer)
+# id	name	wiki page or file with its picture (if not the name)	type1	type2	combatLevel	hp	atk	def	magAtk	magDef	speed	catchRate	flags (R=raid boss, B=boss, S=slayer)
 ice_demon	Ice demon		WATER	CHAOS	0	97	126	102	126	145	120	15	RB
 muttadile	Muttadile		EARTH		0	109	121	118	121	145	106	15	RB
 tekton	Tekton		EARTH		0	111	133	110	110	110	120	15	RB
@@ -99,7 +99,7 @@ shipyard_worker	Shipyard worker		NORMAL		11	54	62	62	33	54	62	173
 dungeon_rat	Dungeon rat		EARTH		12	56	62	62	34	55	59	172	
 enraged_boar	Enraged Boar		NATURE		12	61	64	59	39	53	59	172	
 grave_scorpion	Grave scorpion		DEATH	NATURE	12	52	61	63	34	56	62	172	
-small_lizard	Small Lizard		NATURE		12	57	62	62	34	55	62	172	S
+small_lizard	Small Lizard	File:Small Lizard.png	NATURE		12	57	62	62	34	55	62	172	S
 spindel_s_spiderling	Spindel's Spiderling		NATURE		12	50	66	34	57	50	62	172	
 unicorn_foal	Unicorn Foal		NATURE		12	57	62	62	34	55	59	172	
 venenatis_spiderling	Venenatis' Spiderling	Venenatis' Spiderling (monster)	NATURE		12	50	66	34	57	50	62	172	
@@ -182,7 +182,7 @@ weaponsmaster	Weaponsmaster		NORMAL		23	60	67	67	36	55	63	159
 alexis	Alexis		NORMAL		24	69	67	67	36	47	67	159	
 boris	Boris		NORMAL		24	69	67	67	36	47	67	159	
 cave_goblin_guard	Cave goblin guard		NORMAL		24	62	67	69	36	58	59	159	
-desert_lizard	Desert Lizard		NATURE		24	62	68	67	36	59	64	159	S
+desert_lizard	Desert Lizard	File:Desert Lizard (green).png	NATURE		24	62	68	67	36	59	64	159	S
 eduard	Eduard		NORMAL		24	69	67	67	36	47	67	159	
 galina	Galina		NORMAL		24	69	67	67	36	47	67	159	
 georgy	Georgy		NORMAL		24	69	67	67	36	47	67	159	
@@ -238,7 +238,7 @@ jal_nib	Jal-Nib		FIRE		32	55	38	70	70	56	70	152
 king_scorpion	King Scorpion		NATURE		32	64	72	68	38	59	67	152	
 outlaw	Outlaw		NORMAL		32	61	72	68	38	59	70	152	
 tribesman	Tribesman		NORMAL		32	66	70	71	38	61	70	152	
-tribeswoman	Tribeswoman		NORMAL		32	66	70	71	38	61	70	152	
+tribeswoman	Tribeswoman	File:Tribeswoman (light brown).png	NORMAL		32	66	70	71	38	61	70	152	
 billy_goat	Billy Goat		NORMAL		33	63	71	70	38	61	70	151	
 black_knight	Black Knight		NORMAL		33	67	71	71	38	54	66	151	
 corrupted_rat	Corrupted Rat		CHAOS	EARTH	33	57	78	43	49	47	67	151	
@@ -287,12 +287,12 @@ fear_reaper	Fear reaper		DEATH		42	63	73	73	39	63	69	145
 ghoul	Ghoul		DEATH		42	69	74	72	39	62	73	145	
 goblin_guard	Goblin guard		NORMAL		42	67	73	74	39	64	73	145	
 grizzly_bear	Grizzly bear		NATURE		42	66	74	73	39	63	69	145	
-lizard	Lizard		NATURE		42	67	74	73	39	63	66	145	S
+lizard	Lizard	File:Lizard.png	NATURE		42	67	74	73	39	63	66	145	S
 magic_axe	Magic axe		MIND		42	68	75	71	39	64	73	145	
 skeletal_miner	Skeletal miner		DEATH		42	67	73	74	39	65	73	145	
 spidine	Spidine		NORMAL		42	66	74	73	39	63	73	145	
 ugthanki	Ugthanki		NORMAL		42	68	73	73	39	63	69	145	
-crypt_rat	Crypt rat		DEATH	EARTH	43	66	78	66	39	57	73	145	
+crypt_rat	Crypt rat	File:Crypt rat.png	DEATH	EARTH	43	66	78	66	39	57	73	145	
 guardian_of_armadyl	Guardian of Armadyl		AIR	EARTH	43	67	73	73	39	55	68	145	
 penance_ranger	Penance Ranger		AIR		43	67	73	74	39	64	73	145	
 eagle_ray	Eagle ray		WATER	AIR	44	70	83	40	40	40	70	144	
@@ -342,7 +342,7 @@ moonlight_cockatrice	Moonlight Cockatrice		NATURE		49	69	75	74	40	73	67	141	S
 river_troll	River troll		EARTH		49	71	75	75	40	65	74	141	
 tree_spirit	Tree spirit		NATURE	MIND	49	71	75	75	40	65	74	141	
 wall_beast	Wall beast		NORMAL		49	75	79	69	40	60	74	141	S
-animated_spade	Animated spade		AIR		50	67	76	74	40	67	75	141	
+animated_spade	Animated spade	File:Animated spade.png	AIR		50	67	76	74	40	67	75	141	
 body_golem	Body Golem		EARTH		50	71	74	76	40	67	66	141	
 grimy_lizard	Grimy Lizard		NATURE		50	72	77	54	68	79	71	141	S
 possessed_pickaxe	Possessed pickaxe		NORMAL		50	67	76	74	40	67	75	141	
@@ -532,7 +532,7 @@ kraka	Kraka		AIR		91	79	86	79	44	85	68	122
 pee_hat	Pee Hat		AIR		91	79	86	79	44	85	68	122	
 animated_mithril_armour	Animated Mithril Armour		EARTH		92	75	83	83	44	89	82	122	
 ranalph_devere	Ranalph Devere		DEATH		92	80	83	83	44	71	82	122	
-scarabs	Scarabs		NATURE		92	65	93	50	44	51	98	122	
+scarabs	Scarabs	File:Scarabs.png	NATURE		92	65	93	50	44	51	98	122	
 stingray	Stingray		WATER		92	78	90	68	44	57	78	122	
 dust_devil	Dust devil		EARTH		93	78	88	75	44	64	82	121	S
 juvenile_custodian_stalker	Juvenile custodian stalker		NORMAL		93	80	83	75	65	89	82	121	S
@@ -600,7 +600,7 @@ yt_hurkot	Yt-HurKot		FIRE		108	73	81	69	81	95	84	116
 ancient_zygomite	Ancient Zygomite		NATURE		109	82	78	78	78	98	81	116	S
 experiment_no_2	Experiment No.2		NORMAL		109	77	86	84	46	90	81	116	
 giant_snail	Giant snail		WATER	EARTH	109	82	86	79	63	73	77	116	
-swamp_snake	Swamp snake		WATER	NATURE	109	80	83	81	64	75	73	116	
+swamp_snake	Swamp snake	File:Swamp snake.png	WATER	NATURE	109	80	83	81	64	75	73	116	
 albatross	Albatross		WATER		110	81	89	81	46	69	81	115	
 sir_bedivere	Sir Bedivere		NORMAL		110	77	85	85	46	74	79	115	
 tyras_guard	Tyras guard		NORMAL		110	79	84	86	46	67	79	115	

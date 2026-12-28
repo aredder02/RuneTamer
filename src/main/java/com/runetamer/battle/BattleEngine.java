@@ -1,13 +1,13 @@
 package com.runetamer.battle;
 
 import com.runetamer.battle.BattleLogEntry.Kind;
-import com.runetamer.data.EvolutionRegistry;
-import com.runetamer.data.GymRegistry;
+import com.runetamer.data.HeldItemRegistry;
 import com.runetamer.data.ItemRegistry;
 import com.runetamer.data.MoveRegistry;
 import com.runetamer.data.SpeciesRegistry;
 import com.runetamer.model.BallTier;
-import com.runetamer.model.Evolution;
+import com.runetamer.model.Combo;
+import com.runetamer.model.ComboCondition;
 import com.runetamer.model.EvolutionEvent;
 import com.runetamer.model.FieldEffect;
 import com.runetamer.model.HeldEffect;
@@ -32,6 +32,7 @@ import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
@@ -49,11 +50,10 @@ public class BattleEngine
 	}
 
 	private static final double ELITE_HELD_ITEM_CHANCE = 0.5;
-	/** Leaders heal a monster once it falls below this share of its HP, by half of its maximum. */
-	private static final double LEADER_HEAL_THRESHOLD = 0.3;
-	private static final int LEADER_STATUS_MOVE_PERCENT = 35;
-	/** Leaders stop changing a stat once it is this many stages up or down. */
-	private static final int LEADER_MAX_STAGE = 2;
+	/** Leaders only think of healing a monster below this share of its HP. They heal half of its maximum. */
+	private static final double LEADER_HEAL_THRESHOLD = 0.5;
+	private static final int GRANDMASTER_HEALS = 4;
+	private static final int GYM_LEVELS_PER_HEAL = 25;
 	public static final int EV_GAIN = 2;
 	public static final int ELITE_EV_GAIN = 4;
 	private static final double ELITE_COIN_FACTOR = 2.5;
@@ -61,10 +61,12 @@ public class BattleEngine
 	private static final double MIN_COIN_SHARE = 0.4;
 	private static final int MIN_COIN_LEVEL = 10;
 	private static final int FULL_COIN_LEVEL = 60;
+	/** Fleeing succeeds if a roll below this comes out lower than the odds. */
+	private static final int FLEE_ROLL = 256;
+	private static final int FLEE_ODDS_PER_ATTEMPT = 30;
 	/** The share of its reward that a leader pays for another win. */
 	private static final double REMATCH_COIN_SHARE = 0.25;
 	private static final double TRAINER_XP_FACTOR = 1.5;
-	private static final double SLAYER_MASTER_XP_FACTOR = 2.0;
 	/** How many times the usual Slayer points the first win against a Slayer master gives. */
 	public static final int FIRST_WIN_POINT_FACTOR = 5;
 	private static final double SERUM_CHANCE = 0.15;
@@ -73,6 +75,15 @@ public class BattleEngine
 	/** What a monster takes of all damage while it gathers power for a move. */
 	private static final double CHARGING_DAMAGE = 0.75;
 	private static final double WARD_DAMAGE = 0.75;
+	private static final double VEIL_DAMAGE = 0.85;
+	private static final double VINES_DAMAGE = 0.85;
+	private static final double BANNER_DAMAGE = 1.2;
+	private static final double WIND_SPEED = 1.5;
+	private static final double ICE_SPEED = 0.67;
+	private static final int SHROUD_DODGE_PERCENT = 15;
+	/** Critical hits land 1 in this many times after a move that studies the foe. */
+	private static final int FOCUSED_CRIT_ODDS = 3;
+	private static final int MAX_REPEATS = 4;
 	private static final int MAX_LOG_ENTRIES = 80;
 	private static final StatType[] BATTLE_STATS = {StatType.ATK, StatType.DEF, StatType.MAG_ATK, StatType.MAG_DEF, StatType.SPEED};
 
@@ -92,8 +103,20 @@ public class BattleEngine
 	private boolean enemyHitFlash;
 	private BattleAction lastAction;
 	private final List<EvolutionEvent> evolutions = new ArrayList<>();
-	/** Monsters whose held item already saved them from being knocked out this battle. */
-	private final Set<MonsterInstance> endured = new HashSet<>();
+	/** The caught monster that went to the storage because the party was full, or null. */
+	private MonsterInstance stored;
+	/** The effects of held items that work once per battle, with the monsters that used them up. */
+	private final Map<HeldEffect, Set<MonsterInstance>> usedEffects = new EnumMap<>(HeldEffect.class);
+	/** Monsters that block the move of their foe this turn. */
+	private final Set<MonsterInstance> guarding = new HashSet<>();
+	/** Monsters that were hit this turn. */
+	private final Set<MonsterInstance> hitThisTurn = new HashSet<>();
+	/** Monsters whose moves crit more often until they leave the battle. */
+	private final Set<MonsterInstance> focused = new HashSet<>();
+	/** The only move that a monster can use because of its held item. */
+	private final Map<MonsterInstance, MoveSlot> lockedMoves = new HashMap<>();
+	/** How many times in a row a monster repeated its latest move. */
+	private final Map<MonsterInstance, Integer> repeats = new HashMap<>();
 	/** Monsters whose Undying ability already saved them this battle. */
 	private final Set<MonsterInstance> undying = new HashSet<>();
 	/** How many stages the stats of the monsters in battle are raised or lowered. */
@@ -103,7 +126,9 @@ public class BattleEngine
 	/** The turns that the effects on each side of the field still last. */
 	private final Map<FieldEffect, Integer> playerField = new EnumMap<>(FieldEffect.class);
 	private final Map<FieldEffect, Integer> enemyField = new EnumMap<>(FieldEffect.class);
+	private int fleeAttempts;
 	private Runnable pendingAction;
+	private final LeaderStrategy strategy = new LeaderStrategy(this, rng);
 
 	public BattleEngine(PlayerSave save, MonsterInstance wildEnemy)
 	{
@@ -131,7 +156,7 @@ public class BattleEngine
 		this.playerMon = findFirstAlivePlayerMon();
 		markSeen(getEnemyMon());
 		addLog(trainer.getName() + " (" + trainer.getTitle() + ") challenges you!");
-		addLog(trainer.getName() + " sent out " + getEnemyMon().getDisplayName(getEnemySpecies()) + " (Lv." + getEnemyMon().getLevel() + ")!");
+		addLog(trainer.getName() + " called on " + getEnemyMon().getDisplayName(getEnemySpecies()) + " (Lv." + getEnemyMon().getLevel() + ")!");
 		enterBattle(getEnemyMon(), playerMon);
 		enterBattle(playerMon, getEnemyMon());
 	}
@@ -171,22 +196,28 @@ public class BattleEngine
 	 */
 	public boolean beginMoveTurn(int moveSlotIndex)
 	{
-		clearFlashes();
-		pendingAction = null;
+		startTurn();
 		if (outcome != Outcome.ONGOING || playerMon == null || playerMon.isFainted())
 		{
 			return false;
 		}
-		if (moveSlotIndex < 0 || moveSlotIndex >= playerMon.getMoves().size())
+		boolean exhausted = isExhausted(playerMon);
+		if (!exhausted && (moveSlotIndex < 0 || moveSlotIndex >= playerMon.getMoves().size()))
 		{
 			return false;
 		}
 
 		MoveSlot charged = charging.get(playerMon);
-		MoveSlot playerSlot = charged != null ? charged : playerMon.getMoves().get(moveSlotIndex);
-		if (charged == null && playerSlot.getCurrentPp() <= 0)
+		MoveSlot playerSlot = charged != null ? charged : exhausted ? createLastEffort() : playerMon.getMoves().get(moveSlotIndex);
+		if (charged == null && isLockedOut(playerMon, playerSlot))
 		{
-			addLog(Kind.FAILED, "No PP left for " + MoveRegistry.get(playerSlot.getMoveId()).getName() + "!");
+			addLog(Kind.FAILED, getName(playerMon) + " can only use " + MoveRegistry.get(lockedMoves.get(playerMon).getMoveId()).getName()
+				+ " because of its " + HeldItemRules.getItem(playerMon).getName() + "!");
+			return false;
+		}
+		if (charged == null && !exhausted && playerSlot.getCurrentPp() <= 0)
+		{
+			addLog(Kind.FAILED, "No RP left for " + MoveRegistry.get(playerSlot.getMoveId()).getName() + "!");
 			return false;
 		}
 		Move playerMove = MoveRegistry.get(playerSlot.getMoveId());
@@ -223,6 +254,36 @@ public class BattleEngine
 			};
 			return true;
 		}
+	}
+
+	private void startTurn()
+	{
+		clearFlashes();
+		pendingAction = null;
+		guarding.clear();
+		hitThisTurn.clear();
+	}
+
+	/**
+	 * Whether a monster has no RP left for any of its moves, so that all it can use is {@link MoveRegistry#LAST_EFFORT}.
+	 */
+	public boolean isExhausted(MonsterInstance mon)
+	{
+		return !charging.containsKey(mon) && mon.getMoves().stream().allMatch(slot -> slot.getCurrentPp() <= 0);
+	}
+
+	private static MoveSlot createLastEffort()
+	{
+		return new MoveSlot(MoveRegistry.LAST_EFFORT.getId(), 0);
+	}
+
+	/**
+	 * Whether the held item of a monster keeps it from using this move, because it already used another one.
+	 */
+	public boolean isLockedOut(MonsterInstance mon, MoveSlot slot)
+	{
+		MoveSlot locked = lockedMoves.get(mon);
+		return locked != null && locked != slot && locked.getCurrentPp() > 0 && HeldItemRules.has(mon, HeldEffect.MOVE_LOCK);
 	}
 
 	public boolean hasPendingAction()
@@ -271,6 +332,8 @@ public class BattleEngine
 	 */
 	private boolean checkFainted()
 	{
+		useEmergencyItem(playerMon);
+		useEmergencyItem(getEnemyMon());
 		boolean enemyFainted = checkEnemyFainted();
 		boolean playerFainted = outcome == Outcome.ONGOING && checkPlayerFainted();
 		return enemyFainted || playerFainted;
@@ -287,14 +350,15 @@ public class BattleEngine
 			return;
 		}
 		int maxHp = mon.getMaxHp(species);
-		if (field.containsKey(FieldEffect.SEEDS) && !mon.isFainted() && foe != null && !foe.isFainted())
+		boolean safe = HeldItemRules.has(mon, HeldEffect.FIELD_GUARD);
+		if (!safe && field.containsKey(FieldEffect.SEEDS) && !mon.isFainted() && foe != null && !foe.isFainted())
 		{
 			int drained = Math.min(mon.getCurrentHp(), Math.max(1, maxHp / 12));
 			hurt(mon, drained, isPlayer);
 			addLog(Kind.STATUS, getName(mon) + " lost " + drained + " HP to the parasitic seeds!");
 			heal(foe, foeSpecies, drained, FieldEffect.SEEDS.getDisplayName());
 		}
-		if (field.containsKey(FieldEffect.BURNING_GROUND) && !mon.isFainted())
+		if (!safe && field.containsKey(FieldEffect.BURNING_GROUND) && !mon.isFainted())
 		{
 			int damage = Math.max(1, maxHp / 10);
 			hurt(mon, damage, isPlayer);
@@ -342,13 +406,32 @@ public class BattleEngine
 		return charging.get(mon);
 	}
 
+	private boolean hasField(MonsterInstance mon, FieldEffect effect)
+	{
+		return getField(mon).containsKey(effect) && !(effect.isOnFoe() && HeldItemRules.has(mon, HeldEffect.FIELD_GUARD));
+	}
+
+	/**
+	 * Removes what harms the side of a monster. Returns false if there is nothing.
+	 */
+	private boolean clearField(MonsterInstance mon)
+	{
+		if (!getField(mon).keySet().removeIf(FieldEffect::isOnFoe))
+		{
+			return false;
+		}
+		addLog(Kind.HEAL, getName(mon) + " cleared the ground around it!");
+		return true;
+	}
+
 	/**
 	 * Lets a move leave its effect on the field. Returns false if it is already there.
 	 */
 	private boolean placeField(FieldEffect effect, MonsterInstance user, MonsterInstance foe)
 	{
 		MonsterInstance target = effect.isOnFoe() ? foe : user;
-		if (getField(target).putIfAbsent(effect, effect.getTurns()) != null)
+		int turns = effect.getTurns() == 0 ? 0 : effect.getTurns() + HeldItemRules.getStrength(user, HeldEffect.FIELD_DURATION);
+		if (getField(target).putIfAbsent(effect, turns) != null)
 		{
 			return false;
 		}
@@ -358,15 +441,14 @@ public class BattleEngine
 
 	public boolean executeThrowBall(BallTier ball)
 	{
-		clearFlashes();
-		pendingAction = null;
+		startTurn();
 		if (outcome != Outcome.ONGOING)
 		{
 			return false;
 		}
 		if (trainerBattle)
 		{
-			addLog(Kind.FAILED, "You can't catch a trainer's monster!");
+			addLog(Kind.FAILED, "You can't catch a tamer's monster!");
 			return false;
 		}
 		MonsterInstance enemy = getEnemyMon();
@@ -385,7 +467,8 @@ public class BattleEngine
 		int maxHp = enemy.getMaxHp(enemySpecies);
 		int currentHp = enemy.getCurrentHp();
 
-		double ballBonus = ball.getEffectiveMultiplier(enemySpecies.getCatchRate(), SpeciesRegistry.isSlayerMonster(enemy.getSpeciesId()));
+		double ballBonus = ball.getEffectiveMultiplier(enemySpecies.getCatchRate(), SpeciesRegistry.isSlayerMonster(enemy.getSpeciesId()))
+			* (playerMon == null ? 1.0 : HeldItemRules.getBonus(playerMon, HeldEffect.CATCH_BONUS));
 		double statusBonus = enemy.getStatus().getCatchBonus();
 		// Exact Catch Score Formula from GDD:
 		// CatchScore = ((3 * MaxHP - 2 * CurrentHP) * SpeciesCatchRate * BallBonus * StatusBonus) / (3 * MaxHP)
@@ -412,7 +495,8 @@ public class BattleEngine
 			else
 			{
 				save.getStorage().add(enemy);
-				addLog(Kind.CAUGHT, "Success! " + enemy.getDisplayName(enemySpecies) + " was sent to storage!");
+				stored = enemy;
+				addLog(Kind.CAUGHT, "Success! Your party is full, so " + enemy.getDisplayName(enemySpecies) + " was sent to storage!");
 			}
 			grantVictoryRewards(enemy, enemySpecies, true);
 			return false;
@@ -447,10 +531,18 @@ public class BattleEngine
 		return shakes;
 	}
 
+	/**
+	 * Whether using an item on the monster in battle would do anything.
+	 */
+	public boolean canUseItem(ItemDefinition item)
+	{
+		return playerMon != null && !playerMon.isFainted() && item.getXpPercent() == 0 && (ItemUse.hasEffect(item, playerMon, getPlayerSpecies())
+			|| item.getBoosts().stream().anyMatch(boost -> getStage(playerMon, boost.getStat()) < StatChange.MAX_STAGE));
+	}
+
 	public boolean executeUseItem(String itemId)
 	{
-		clearFlashes();
-		pendingAction = null;
+		startTurn();
 		if (outcome != Outcome.ONGOING || playerMon == null || playerMon.isFainted())
 		{
 			return false;
@@ -462,7 +554,7 @@ public class BattleEngine
 			return false;
 		}
 		MonsterSpecies species = getPlayerSpecies();
-		if (!ItemUse.hasEffect(def, playerMon, species))
+		if (!canUseItem(def))
 		{
 			addLog(Kind.FAILED, def.getName() + " would do nothing for " + playerMon.getDisplayName(species) + " now.");
 			return false;
@@ -474,6 +566,7 @@ public class BattleEngine
 		}
 		addLog(Kind.PLAYER_MOVE, "You used " + def.getName() + ".");
 		ItemUse.apply(def, playerMon, species).forEach(effect -> addLog(Kind.HEAL, effect));
+		def.getBoosts().forEach(boost -> changeStat(playerMon, boost.getStat(), boost.getStages(), false));
 
 		// Queue enemy's turn after a short delay
 		pendingAction = () -> finishTurn(chooseEnemyMoveSlot());
@@ -482,8 +575,7 @@ public class BattleEngine
 
 	public boolean executeSwitchMonster(int partyIndex)
 	{
-		clearFlashes();
-		pendingAction = null;
+		startTurn();
 		if (outcome != Outcome.ONGOING)
 		{
 			return false;
@@ -500,9 +592,11 @@ public class BattleEngine
 		boolean forcedSwitch = playerMon == null || playerMon.isFainted();
 		statStages.remove(playerMon);
 		charging.remove(playerMon);
+		focused.remove(playerMon);
+		lockedMoves.remove(playerMon);
 		playerMon = target;
 		playerMon.setVengeanceUsed(false);
-		addLog(Kind.PLAYER_MOVE, "You sent out " + playerMon.getDisplayName(getPlayerSpecies()) + "!");
+		addLog(Kind.PLAYER_MOVE, "You called on " + playerMon.getDisplayName(getPlayerSpecies()) + "!");
 		enterBattle(playerMon, getEnemyMon());
 
 		if (!forcedSwitch)
@@ -513,55 +607,86 @@ public class BattleEngine
 		return false;
 	}
 
-	public void executeFlee()
+	/**
+	 * Tries to flee. Returns true if that failed and the enemy gets to act, see {@link #beginMoveTurn}.
+	 */
+	public boolean executeFlee()
 	{
-		clearFlashes();
+		startTurn();
 		if (outcome != Outcome.ONGOING)
 		{
-			return;
+			return false;
 		}
 		if (trainerBattle)
 		{
-			addLog(Kind.FAILED, "You can't flee from another trainer!");
-			return;
+			addLog(Kind.FAILED, "You can't flee from another tamer!");
+			return false;
 		}
-		outcome = Outcome.FLED;
-		addLog("You safely fled from the encounter.");
-	}
-
-	private static int heldStrength(MonsterInstance mon, HeldEffect effect)
-	{
-		ItemDefinition held = mon.getHeldItemId() == null ? null : ItemRegistry.get(mon.getHeldItemId());
-		return held == null ? 0 : held.getHeldStrength(effect);
-	}
-
-	private static double heldBonus(MonsterInstance mon, HeldEffect effect)
-	{
-		return 1.0 + heldStrength(mon, effect) / 100.0;
+		int odds = getFleeOdds();
+		fleeAttempts++;
+		if (rng.nextInt(FLEE_ROLL) < odds)
+		{
+			outcome = Outcome.FLED;
+			addLog("You safely fled from the encounter.");
+			return false;
+		}
+		addLog(Kind.FAILED, "You couldn't get away!");
+		pendingAction = () -> finishTurn(chooseEnemyMoveSlot());
+		return true;
 	}
 
 	/**
-	 * The damage bonus of the attacker's held item for the given move.
+	 * How likely the next attempt to flee works, in percent.
 	 */
-	private static double heldPower(MonsterInstance attacker, Move move, MonsterInstance defender)
+	public int getFleeChance()
 	{
-		double bonus = heldBonus(attacker, HeldEffect.ALL_POWER)
-			* heldBonus(attacker, move.getCategory() == MoveCategory.PHYSICAL ? HeldEffect.PHYSICAL_POWER : HeldEffect.MAGIC_POWER);
-		if (SpeciesRegistry.isSlayerMonster(defender.getSpeciesId()))
-		{
-			bonus *= heldBonus(attacker, HeldEffect.SLAYER_POWER);
-		}
-		int typeStrength = heldStrength(attacker, HeldEffect.TYPE_POWER);
-		if (typeStrength > 0 && ItemRegistry.get(attacker.getHeldItemId()).getHeldType() == move.getType())
-		{
-			bonus *= 1.0 + typeStrength / 100.0;
-		}
-		return bonus;
+		return trainerBattle ? 0 : getFleeOdds() * 100 / FLEE_ROLL;
 	}
 
-	private int effectiveSpeed(MonsterInstance mon, MonsterSpecies species)
+	/**
+	 * A monster that is at least as fast as the enemy always gets away. Slower ones have better odds with every attempt.
+	 */
+	private int getFleeOdds()
 	{
-		return (int) (getBattleStat(mon, species, StatType.SPEED) * heldBonus(mon, HeldEffect.SPEED) * AbilityRules.getSpeedMultiplier(mon));
+		if (playerMon == null || playerMon.isFainted())
+		{
+			return FLEE_ROLL;
+		}
+		int speed = effectiveSpeed(playerMon, getPlayerSpecies());
+		int enemySpeed = effectiveSpeed(getEnemyMon(), getEnemySpecies());
+		if (speed >= enemySpeed || enemySpeed < 4)
+		{
+			return FLEE_ROLL;
+		}
+		return Math.min(FLEE_ROLL, speed * 32 / (enemySpeed / 4) + FLEE_ODDS_PER_ATTEMPT * (fleeAttempts + 1));
+	}
+
+	/**
+	 * Uses up an effect of the monster's held item that works once per battle. Returns false if it has none left.
+	 */
+	private boolean useOnce(MonsterInstance mon, HeldEffect effect)
+	{
+		return HeldItemRules.has(mon, effect) && usedEffects.computeIfAbsent(effect, e -> new HashSet<>()).add(mon);
+	}
+
+	private void useEmergencyItem(MonsterInstance mon)
+	{
+		if (mon == null || mon.isFainted())
+		{
+			return;
+		}
+		MonsterSpecies species = SpeciesRegistry.get(mon.getSpeciesId());
+		int maxHp = mon.getMaxHp(species);
+		if (mon.getCurrentHp() < maxHp / 2 && useOnce(mon, HeldEffect.EMERGENCY_HEAL))
+		{
+			healFromItem(mon, species, maxHp * HeldItemRules.getStrength(mon, HeldEffect.EMERGENCY_HEAL) / 100);
+		}
+	}
+
+	int effectiveSpeed(MonsterInstance mon, MonsterSpecies species)
+	{
+		return (int) (getBattleStat(mon, species, StatType.SPEED) * HeldItemRules.getBonus(mon, HeldEffect.SPEED) * AbilityRules.getSpeedMultiplier(mon)
+			* (hasField(mon, FieldEffect.SWIFT_WIND) ? WIND_SPEED : 1.0) * (hasField(mon, FieldEffect.SLIPPERY_ICE) ? ICE_SPEED : 1.0));
 	}
 
 	/**
@@ -572,7 +697,7 @@ public class BattleEngine
 		return mon.getStat(species, stat) * StatChange.getMultiplier(getStage(mon, stat));
 	}
 
-	private int getStage(MonsterInstance mon, StatType stat)
+	int getStage(MonsterInstance mon, StatType stat)
 	{
 		return getStatStages(mon).getOrDefault(stat, 0);
 	}
@@ -590,16 +715,17 @@ public class BattleEngine
 	 */
 	private boolean changeStat(MonsterInstance target, StatType stat, int stages, boolean byFoe)
 	{
-		if (byFoe && stages < 0 && AbilityRules.preventsStatLoss(target))
+		if (byFoe && stages < 0 && preventsStatLoss(target))
 		{
-			addLog(Kind.ABILITY, getName(target) + "'s " + target.getAbility().getDisplayName() + " kept its " + stat.getDisplayName() + " up!");
+			addLog(Kind.ABILITY, getName(target) + "'s "
+				+ (AbilityRules.preventsStatLoss(target) ? target.getAbility().getDisplayName() : HeldItemRules.getItem(target).getName()) + " kept its " + stat.getDisplayName() + " up!");
 			return false;
 		}
 		int before = getStage(target, stat);
 		int after = Math.max(-StatChange.MAX_STAGE, Math.min(StatChange.MAX_STAGE, before + stages));
 		if (after == before)
 		{
-			addLog(Kind.FAILED, getName(target) + "'s " + stat.getDisplayName() + " can't go any " + (stages > 0 ? "higher!" : "lower!"));
+			addLog(Kind.FAILED, getName(target) + "'s " + stat.getDisplayName() + " is already at its " + (stages > 0 ? "highest!" : "lowest!"));
 			return false;
 		}
 		Map<StatType, Integer> changed = statStages.computeIfAbsent(target, mon -> new EnumMap<>(StatType.class));
@@ -611,12 +737,23 @@ public class BattleEngine
 		{
 			changed.put(stat, after);
 		}
-		addLog(stages > 0 ? Kind.STAT_UP : Kind.STAT_DOWN, getName(target) + "'s " + stat.getDisplayName() + (stages > 0 ? " rose" : " fell") + (Math.abs(stages) > 1 ? " sharply!" : "!"));
+		addLog(stages > 0 ? Kind.STAT_UP : Kind.STAT_DOWN, getName(target) + "'s " + stat.getDisplayName() + (stages > 0 ? " rose" : " fell") + (Math.abs(stages) > 1 ? " a lot!" : "!"));
 		return true;
 	}
 
+	static boolean preventsStatLoss(MonsterInstance mon)
+	{
+		return AbilityRules.preventsStatLoss(mon) || HeldItemRules.has(mon, HeldEffect.STAT_GUARD);
+	}
+
+	private static StatType getBestAttack(MonsterInstance mon)
+	{
+		MonsterSpecies species = SpeciesRegistry.get(mon.getSpeciesId());
+		return species.getBaseAtk() >= species.getBaseMagAtk() ? StatType.ATK : StatType.MAG_ATK;
+	}
+
 	/**
-	 * Applies the field and the ability of a monster that enters the battle.
+	 * Applies the field, the held item and the ability of a monster that enters the battle.
 	 */
 	private void enterBattle(MonsterInstance mon, MonsterInstance foe)
 	{
@@ -624,9 +761,24 @@ public class BattleEngine
 		{
 			return;
 		}
+		mon.setLastMoveUsedId(null);
 		// The seeds left with the monster they grew on
 		getField(mon).remove(FieldEffect.SEEDS);
-		if (getField(mon).containsKey(FieldEffect.CALTROPS))
+		if (hasField(mon, FieldEffect.TOXIC_SPORES))
+		{
+			inflictStatus(mon, StatusCondition.POISON);
+		}
+		if (useOnce(mon, HeldEffect.ENTRY_ATTACK))
+		{
+			logItem(mon);
+			changeStat(mon, getBestAttack(mon), 1, false);
+		}
+		if (useOnce(mon, HeldEffect.ENTRY_SPEED))
+		{
+			logItem(mon);
+			changeStat(mon, StatType.SPEED, 1, false);
+		}
+		if (hasField(mon, FieldEffect.CALTROPS))
 		{
 			// Never enough to knock it out
 			int damage = Math.min(mon.getCurrentHp() - 1, mon.getMaxHp(SpeciesRegistry.get(mon.getSpeciesId())) / 6);
@@ -673,15 +825,20 @@ public class BattleEngine
 		addLog(Kind.ABILITY, getName(mon) + "'s " + mon.getAbility().getDisplayName() + "!");
 	}
 
+	private void logItem(MonsterInstance mon)
+	{
+		addLog(Kind.ABILITY, getName(mon) + "'s " + HeldItemRules.getItem(mon).getName() + "!");
+	}
+
 	private static String getName(MonsterInstance mon)
 	{
 		return mon.getDisplayName(SpeciesRegistry.get(mon.getSpeciesId()));
 	}
 
-	private static boolean canInflictStatus(MonsterInstance target, StatusCondition status)
+	boolean canInflictStatus(MonsterInstance target, StatusCondition status)
 	{
 		return !target.isFainted() && target.getStatus() == StatusCondition.NONE
-			&& heldStrength(target, HeldEffect.STATUS_GUARD) == 0 && !AbilityRules.preventsStatus(target, status);
+			&& !HeldItemRules.has(target, HeldEffect.STATUS_GUARD) && !hasField(target, FieldEffect.SANCTUARY) && !AbilityRules.preventsStatus(target, status);
 	}
 
 	private boolean inflictStatus(MonsterInstance target, StatusCondition status)
@@ -692,7 +849,23 @@ public class BattleEngine
 		}
 		target.setStatus(status);
 		addLog(Kind.STATUS, getName(target) + " became " + status.getDisplayName() + "!");
+		if (useOnce(target, HeldEffect.CURE_ONCE))
+		{
+			logItem(target);
+			cure(target);
+		}
 		return true;
+	}
+
+	private void cure(MonsterInstance mon)
+	{
+		addLog(Kind.HEAL, getName(mon) + " is no longer " + mon.getStatus().getDisplayName().toLowerCase(Locale.ROOT) + ".");
+		mon.setStatus(StatusCondition.NONE);
+	}
+
+	private boolean isQuick(MonsterInstance mon)
+	{
+		return rng.nextInt(100) < HeldItemRules.getStrength(mon, HeldEffect.QUICK);
 	}
 
 	private boolean determinePlayerFirst(Move playerMove, Move enemyMove)
@@ -700,6 +873,13 @@ public class BattleEngine
 		if (playerMove.getPriority() != enemyMove.getPriority())
 		{
 			return playerMove.getPriority() > enemyMove.getPriority();
+		}
+		boolean playerQuick = isQuick(playerMon);
+		boolean enemyQuick = isQuick(getEnemyMon());
+		if (playerQuick != enemyQuick)
+		{
+			logItem(playerQuick ? playerMon : getEnemyMon());
+			return playerQuick;
 		}
 		int pSpeed = effectiveSpeed(playerMon, getPlayerSpecies());
 		int eSpeed = effectiveSpeed(getEnemyMon(), getEnemySpecies());
@@ -716,8 +896,8 @@ public class BattleEngine
 		{
 			return 0;
 		}
-		int level = trainer.getTeam().get(0).getLevel();
-		return level < 25 ? 1 : level < 60 ? 2 : 3;
+		int level = trainer.getHighestLevel();
+		return trainer.isEliteFour() ? GRANDMASTER_HEALS : trainer.isSlayerMaster() ? 1 : 1 + level / GYM_LEVELS_PER_HEAL;
 	}
 
 	/**
@@ -728,7 +908,8 @@ public class BattleEngine
 		MonsterInstance enemy = getEnemyMon();
 		MonsterSpecies species = getEnemySpecies();
 		int maxHp = enemy.getMaxHp(species);
-		if (leaderHealsLeft > 0 && !enemy.isFainted() && enemy.getCurrentHp() < maxHp * LEADER_HEAL_THRESHOLD)
+		if (leaderHealsLeft > 0 && !enemy.isFainted() && enemy.getCurrentHp() < maxHp * LEADER_HEAL_THRESHOLD
+			&& strategy.shouldHeal(enemy, playerMon, slot, maxHp / 2, countReserve(true)))
 		{
 			leaderHealsLeft--;
 			enemy.setCurrentHp(enemy.getCurrentHp() + maxHp / 2);
@@ -759,11 +940,11 @@ public class BattleEngine
 			if (rng.nextInt(100) < 25)
 			{
 				attacker.setStatus(StatusCondition.NONE);
-				addLog(Kind.STATUS, attacker.getDisplayName(atkSpecies) + " thawed out!");
+				addLog(Kind.STATUS, attacker.getDisplayName(atkSpecies) + " broke free of the ice!");
 			}
 			else
 			{
-				addLog(Kind.STATUS, attacker.getDisplayName(atkSpecies) + " is frozen solid!");
+				addLog(Kind.STATUS, attacker.getDisplayName(atkSpecies) + " is frozen and can't move!");
 				return;
 			}
 		}
@@ -776,7 +957,7 @@ public class BattleEngine
 			}
 			else
 			{
-				addLog(Kind.STATUS, attacker.getDisplayName(atkSpecies) + " is fast asleep!");
+				addLog(Kind.STATUS, attacker.getDisplayName(atkSpecies) + " is sound asleep!");
 				return;
 			}
 		}
@@ -789,11 +970,21 @@ public class BattleEngine
 		MoveSlot charged = charging.remove(attacker);
 		MoveSlot used = charged != null ? charged : slot;
 		Move move = used != null ? MoveRegistry.get(used.getMoveId()) : MoveRegistry.get("slash");
-		boolean startsCharging = charged == null && used != null && move.has(MoveTrait.CHARGING);
 		if (used != null && charged == null)
 		{
-			used.drain(1);
+			if (rng.nextInt(100) >= HeldItemRules.getStrength(attacker, HeldEffect.PP_SAVE))
+			{
+				used.drain(1);
+			}
+			if (HeldItemRules.has(attacker, HeldEffect.MOVE_LOCK) && !move.has(MoveTrait.LAST_EFFORT))
+			{
+				lockedMoves.putIfAbsent(attacker, used);
+			}
+			boolean repeated = move.getId().equals(attacker.getLastMoveUsedId());
+			repeats.put(attacker, repeated ? Math.min(MAX_REPEATS, repeats.getOrDefault(attacker, 0) + 1) : 0);
 		}
+		boolean startsCharging = charged == null && used != null && move.has(MoveTrait.CHARGING) && !useOnce(attacker, HeldEffect.QUICK_CHARGE);
+		boolean guardedBefore = attacker.getLastMoveUsedId() != null && MoveRegistry.get(attacker.getLastMoveUsedId()).has(MoveTrait.GUARDING);
 		attacker.setLastMoveUsedId(move.getId());
 		lastAction = new BattleAction(move, attackerIsPlayer, startsCharging);
 		if (startsCharging)
@@ -804,16 +995,26 @@ public class BattleEngine
 			return;
 		}
 
+		if (move.has(MoveTrait.LAST_EFFORT))
+		{
+			addLog(Kind.FAILED, attacker.getDisplayName(atkSpecies) + " has no RP left!");
+		}
 		addLog(attackerIsPlayer ? Kind.PLAYER_MOVE : Kind.ENEMY_MOVE, attacker.getDisplayName(atkSpecies) + " used " + move.getName() + "!");
 
 		// Accuracy check
-		if (move.getAccuracy() < 100 && rng.nextInt(100) >= move.getAccuracy())
+		if (rng.nextDouble() * 100.0 >= getHitChance(attacker, move))
 		{
 			addLog(Kind.FAILED, "...but it missed!");
 			return;
 		}
 
-		if (!move.isSelfOnly() && defender.getAbility() == PassiveAbility.EVASIVE && rng.nextInt(100) < 10)
+		if (!move.isSelfOnly() && guarding.contains(defender))
+		{
+			addLog(Kind.ABILITY, defender.getDisplayName(defSpecies) + " blocked it!");
+			return;
+		}
+
+		if (!move.isSelfOnly() && rng.nextInt(100) < getDodgeChance(defender))
 		{
 			addLog(Kind.ABILITY, defender.getDisplayName(defSpecies) + " dodged it!");
 			return;
@@ -822,7 +1023,7 @@ public class BattleEngine
 		// Status-only move
 		if (move.getCategory() == MoveCategory.STATUS)
 		{
-			int cost = move.has(MoveTrait.RECOIL) ? attacker.getMaxHp(atkSpecies) / RECOIL_DIVISOR : 0;
+			int cost = move.has(MoveTrait.RECOIL) && !HeldItemRules.has(attacker, HeldEffect.RECOIL_GUARD) ? attacker.getMaxHp(atkSpecies) / RECOIL_DIVISOR : 0;
 			if (cost >= attacker.getCurrentHp())
 			{
 				addLog(Kind.FAILED, "But it is too weak for that!");
@@ -831,52 +1032,42 @@ public class BattleEngine
 			boolean changed = applyStatChanges(move, attacker, defender);
 			boolean inflicted = inflictStatus(defender, move.getInflictsStatus());
 			boolean placed = move.getFieldEffect() != null && placeField(move.getFieldEffect(), attacker, defender);
+			boolean helped = applyStatusTraits(move, attacker, atkSpecies, guardedBefore);
 			if (changed && cost > 0)
 			{
 				hurt(attacker, cost, attackerIsPlayer);
 				addLog(Kind.DAMAGE, attacker.getDisplayName(atkSpecies) + " gave up " + cost + " HP!");
 			}
-			if (!changed && !inflicted && !placed)
+			if (!changed && !inflicted && !placed && !helped)
 			{
 				addLog(Kind.FAILED, "But it had no effect!");
 			}
 			return;
 		}
 
-		// Exact Battle Damage Formula from GDD:
-		// Damage = (((2 * Level / 5 + 2) * Power * (Atk / Def)) / 50 + 2) * SameType * TypeMult * Crit * Random(0.85..1.00)
-		int level = attacker.getLevel();
-		double power = move.getPower();
-		boolean isPhysical = move.getCategory() == MoveCategory.PHYSICAL;
-
-		double atkStat = getBattleStat(attacker, atkSpecies, isPhysical ? StatType.ATK : StatType.MAG_ATK);
-		double defStat = Math.max(1.0, getBattleStat(defender, defSpecies, isPhysical ? StatType.DEF : StatType.MAG_DEF));
-
-		atkStat *= heldPower(attacker, move, defender);
-		defStat *= heldBonus(defender, isPhysical ? HeldEffect.DEFENCE : HeldEffect.MAGIC_DEFENCE);
-
-		double sameType = AbilityRules.isOwnType(move, atkSpecies) ? 1.5 : 1.0;
-		double typeMult = RuneType.getEffectiveness(move.getType(), defSpecies.getPrimaryType(), defSpecies.getSecondaryType());
-
+		double typeMult = move.getEffectiveness(defSpecies);
 		if (typeMult == 0.0)
 		{
 			addLog(Kind.FAILED, "It has no effect on " + defender.getDisplayName(defSpecies) + "!");
 			return;
 		}
 
-		boolean crit = defender.getAbility() != PassiveAbility.CHITIN_SHELL && rng.nextInt(getCritOdds(attacker, move)) == 0;
-		double critMult = crit ? 1.5 : 1.0;
-
-		double randFactor = 0.85 + (rng.nextDouble() * 0.15);
-
-		double rawDamage = (((2.0 * level / 5.0 + 2.0) * power * (atkStat / defStat)) / 50.0 + 2.0)
-			* sameType * typeMult * critMult * randFactor
-			* AbilityRules.getAttackMultiplier(attacker, atkSpecies, move, defender, defSpecies)
-			* AbilityRules.getDefenceMultiplier(defender, defSpecies, move, typeMult)
-			* getFieldMultiplier(defender);
-
-		int damage = Math.max(1, (int) Math.floor(rawDamage));
-		boolean savedByItem = damage >= defender.getCurrentHp() && heldStrength(defender, HeldEffect.ENDURE) > 0 && endured.add(defender);
+		Combo combo = move.getCombo();
+		boolean comboActive = combo != null && isComboReady(combo, attacker, atkSpecies, defender, defSpecies);
+		int hits = move.has(MoveTrait.MULTI_HIT) ? Move.MIN_HITS + rng.nextInt(Move.MAX_HITS - Move.MIN_HITS + 1)
+			: move.has(MoveTrait.DOUBLE_HIT) ? Move.MIN_HITS : 1;
+		double hitDamage = calculateDamage(attacker, atkSpecies, move, defender, defSpecies, comboActive);
+		double critChance = getCritChance(attacker, move, defender);
+		boolean crit = false;
+		int damage = 0;
+		for (int i = 0; i < hits; i++)
+		{
+			boolean hitCrits = rng.nextDouble() < critChance;
+			crit |= hitCrits;
+			damage += Math.max(1, (int) Math.floor(hitDamage * (hitCrits ? getCritMultiplier(attacker) : 1.0) * (0.85 + rng.nextDouble() * 0.15)));
+		}
+		comboActive |= combo != null && combo.getCondition() == ComboCondition.CRIT && crit;
+		boolean savedByItem = damage >= defender.getCurrentHp() && useOnce(defender, HeldEffect.ENDURE);
 		if (savedByItem)
 		{
 			damage = defender.getCurrentHp() - 1;
@@ -890,6 +1081,7 @@ public class BattleEngine
 		lastAction.setHit(typeMult);
 		int hpBefore = defender.getCurrentHp();
 		defender.setCurrentHp(Math.max(0, hpBefore - damage));
+		hitThisTurn.add(defender);
 
 		if (attackerIsPlayer)
 		{
@@ -902,6 +1094,10 @@ public class BattleEngine
 
 		StringBuilder msg = new StringBuilder();
 		msg.append("Dealt ").append(damage).append(" damage");
+		if (hits > 1)
+		{
+			msg.append(" in ").append(hits).append(" hits");
+		}
 		if (crit)
 		{
 			msg.append(" (Critical Hit!)");
@@ -924,13 +1120,28 @@ public class BattleEngine
 		applyHeldHitEffects(attacker, atkSpecies, defender, defSpecies, damage, savedByItem);
 		if (move.has(MoveTrait.DRAINING))
 		{
-			heal(attacker, atkSpecies, damage / 2, move.getName());
+			heal(attacker, atkSpecies, (int) (damage / 2 * HeldItemRules.getBonus(attacker, HeldEffect.DRAIN_POWER)), move.getName());
 		}
-		if (move.has(MoveTrait.RECOIL) && !attacker.isFainted())
+		if (comboActive)
+		{
+			applyCombo(combo, attacker, atkSpecies, defender);
+		}
+		if (move.has(MoveTrait.CLEARING))
+		{
+			clearField(attacker);
+		}
+		if (move.has(MoveTrait.RECOIL) && !attacker.isFainted() && !HeldItemRules.has(attacker, HeldEffect.RECOIL_GUARD))
 		{
 			int recoil = Math.max(1, damage / RECOIL_DIVISOR);
 			hurt(attacker, recoil, attackerIsPlayer);
 			addLog(Kind.DAMAGE, attacker.getDisplayName(atkSpecies) + " hurt itself for " + recoil + " damage!");
+		}
+
+		if (move.has(MoveTrait.LAST_EFFORT) && !attacker.isFainted())
+		{
+			int cost = Math.max(1, attacker.getMaxHp(atkSpecies) / RECOIL_DIVISOR);
+			hurt(attacker, cost, attackerIsPlayer);
+			addLog(Kind.DAMAGE, attacker.getDisplayName(atkSpecies) + " hurt itself for " + cost + " damage!");
 		}
 
 		// Passive Ability: Smite (drains 1 PP from opponent's last-used move)
@@ -941,7 +1152,7 @@ public class BattleEngine
 				if (defSlot.getMoveId().equals(defender.getLastMoveUsedId()) && defSlot.getCurrentPp() > 0)
 				{
 					defSlot.drain(1);
-					addLog(Kind.ABILITY, "Smite drained 1 PP from " + defender.getDisplayName(defSpecies) + "'s " + MoveRegistry.get(defSlot.getMoveId()).getName() + "!");
+					addLog(Kind.ABILITY, "Smite drained 1 RP from " + defender.getDisplayName(defSpecies) + "'s " + MoveRegistry.get(defSlot.getMoveId()).getName() + "!");
 					break;
 				}
 			}
@@ -958,6 +1169,11 @@ public class BattleEngine
 
 		applyAttackerAbility(attacker, atkSpecies, move, defender, damage);
 		applyDefenderAbility(attacker, atkSpecies, move, defender, damage, typeMult);
+		if (typeMult > 1.0 && !defender.isFainted() && useOnce(defender, HeldEffect.VENGEFUL))
+		{
+			logItem(defender);
+			changeStat(defender, getBestAttack(defender), 2, false);
+		}
 
 		// Secondary effects of the move
 		if (rng.nextInt(100) < move.getStatusChance())
@@ -968,22 +1184,155 @@ public class BattleEngine
 	}
 
 	/**
-	 * What a monster takes of the damage of a move because of the field and what it is doing.
+	 * What a hit deals if it is not critical, before the random part.
+	 * Damage = (((2 * Level / 5 + 2) * Power * (Atk / Def)) / 50 + 2) * SameType * TypeMult * everything else
 	 */
-	private double getFieldMultiplier(MonsterInstance defender)
+	double calculateDamage(MonsterInstance attacker, MonsterSpecies atkSpecies, Move move, MonsterInstance defender, MonsterSpecies defSpecies,
+		boolean comboActive)
 	{
-		return (getField(defender).containsKey(FieldEffect.ARCANE_WARD) ? WARD_DAMAGE : 1.0)
+		double effectiveness = move.getEffectiveness(defSpecies);
+		if (effectiveness == 0.0)
+		{
+			return 0.0;
+		}
+		boolean physical = move.getCategory() == MoveCategory.PHYSICAL;
+		StatType defenceStat = physical ? StatType.DEF : StatType.MAG_DEF;
+		boolean piercing = move.has(MoveTrait.PIERCING) || HeldItemRules.has(attacker, HeldEffect.PIERCE);
+		double attack = getBattleStat(attacker, atkSpecies, physical ? StatType.ATK : StatType.MAG_ATK);
+		double defence = defender.getStat(defSpecies, defenceStat)
+			* StatChange.getMultiplier(piercing ? Math.min(0, getStage(defender, defenceStat)) : getStage(defender, defenceStat));
+		double power = move.getPower() * (comboActive ? move.getCombo().getPowerFactor() : 1.0);
+		return (((2.0 * attacker.getLevel() / 5.0 + 2.0) * power * (attack / Math.max(1.0, defence))) / 50.0 + 2.0)
+			* (AbilityRules.isOwnType(move, atkSpecies) ? 1.5 : 1.0) * effectiveness
+			* HeldItemRules.getAttackMultiplier(attacker, atkSpecies, move, defender, effectiveness, repeats.getOrDefault(attacker, 0))
+			* HeldItemRules.getDefenceMultiplier(defender, defSpecies, move, effectiveness)
+			* AbilityRules.getAttackMultiplier(attacker, atkSpecies, move, defender, defSpecies)
+			* AbilityRules.getDefenceMultiplier(defender, defSpecies, move, effectiveness)
+			* getFieldMultiplier(attacker, defender, piercing);
+	}
+
+	/**
+	 * What the field and what the defender is doing multiply damage by.
+	 */
+	private double getFieldMultiplier(MonsterInstance attacker, MonsterInstance defender, boolean piercing)
+	{
+		return (hasField(attacker, FieldEffect.BATTLE_BANNER) ? BANNER_DAMAGE : 1.0)
+			* (hasField(attacker, FieldEffect.GRASPING_VINES) ? VINES_DAMAGE : 1.0)
+			* (!piercing && hasField(defender, FieldEffect.ARCANE_WARD) ? WARD_DAMAGE : 1.0)
+			* (!piercing && hasField(defender, FieldEffect.SHADOW_VEIL) ? VEIL_DAMAGE : 1.0)
 			* (charging.containsKey(defender) ? CHARGING_DAMAGE : 1.0);
+	}
+
+	/**
+	 * The chance in percent that a move does not miss.
+	 */
+	double getHitChance(MonsterInstance attacker, Move move)
+	{
+		return 100.0 - (100.0 - move.getAccuracy()) * (1.0 - HeldItemRules.getStrength(attacker, HeldEffect.ACCURACY) / 100.0);
+	}
+
+	int getDodgeChance(MonsterInstance defender)
+	{
+		return (defender.getAbility() == PassiveAbility.EVASIVE ? 10 : 0) + HeldItemRules.getStrength(defender, HeldEffect.EVASION)
+			+ (hasField(defender, FieldEffect.SHROUD) ? SHROUD_DODGE_PERCENT : 0);
 	}
 
 	/**
 	 * Critical hits land 1 in 16 times, or more often with some moves, held items and abilities.
 	 */
-	private static int getCritOdds(MonsterInstance attacker, Move move)
+	double getCritChance(MonsterInstance attacker, Move move, MonsterInstance defender)
 	{
-		int item = heldStrength(attacker, HeldEffect.CRIT);
-		int odds = attacker.getAbility() == PassiveAbility.KEEN_EYE ? 8 : 16;
-		return Math.min(move.isHighCrit() ? 4 : odds, item > 0 ? item : odds);
+		if (defender.getAbility() == PassiveAbility.CHITIN_SHELL || HeldItemRules.has(defender, HeldEffect.CRIT_GUARD)
+			|| hasField(defender, FieldEffect.SHADOW_VEIL))
+		{
+			return 0.0;
+		}
+		int item = HeldItemRules.getStrength(attacker, HeldEffect.CRIT);
+		int odds = move.isHighCrit() ? 4 : attacker.getAbility() == PassiveAbility.KEEN_EYE ? 8 : 16;
+		odds = item > 0 ? Math.min(item, odds) : odds;
+		return 1.0 / (focused.contains(attacker) ? Math.min(FOCUSED_CRIT_ODDS, odds) : odds);
+	}
+
+	static double getCritMultiplier(MonsterInstance attacker)
+	{
+		return 1.5 * HeldItemRules.getBonus(attacker, HeldEffect.CRIT_DAMAGE);
+	}
+
+	/**
+	 * Whether the condition of a combo is met before its move hits. Critical hits are only known afterwards.
+	 */
+	boolean isComboReady(Combo combo, MonsterInstance attacker, MonsterSpecies atkSpecies, MonsterInstance defender, MonsterSpecies defSpecies)
+	{
+		ComboCondition condition = combo.getCondition();
+		switch (condition)
+		{
+			case CRIT:
+				return false;
+			case LOWERED:
+				return getStatStages(defender).values().stream().anyMatch(stage -> stage < 0);
+			case WOUNDED:
+				return defender.getCurrentHp() * 2 < defender.getMaxHp(defSpecies);
+			case DESPERATE:
+				return attacker.getCurrentHp() * 3 < attacker.getMaxHp(atkSpecies);
+			case HURT:
+				return hitThisTurn.contains(attacker);
+			default:
+				return defender.getStatus() == condition.getStatus();
+		}
+	}
+
+	/**
+	 * Applies what a combo does besides its power.
+	 */
+	private void applyCombo(Combo combo, MonsterInstance attacker, MonsterSpecies atkSpecies, MonsterInstance defender)
+	{
+		addLog(Kind.ABILITY, "Combo!");
+		if (combo.getHealPercent() > 0)
+		{
+			heal(attacker, atkSpecies, attacker.getMaxHp(atkSpecies) * combo.getHealPercent() / 100, "combo");
+		}
+		if (defender.isFainted())
+		{
+			return;
+		}
+		if (combo.isEndingStatus())
+		{
+			cure(defender);
+		}
+		inflictStatus(defender, combo.getInflicts());
+		for (StatChange change : combo.getStatChanges())
+		{
+			changeStat(change.isSelf() ? attacker : defender, change.getStat(), change.getStages(), !change.isSelf());
+		}
+	}
+
+	/**
+	 * Applies the traits of a status move. Returns whether they did anything.
+	 */
+	private boolean applyStatusTraits(Move move, MonsterInstance user, MonsterSpecies species, boolean guardedBefore)
+	{
+		boolean helped = false;
+		if (move.has(MoveTrait.HEALING))
+		{
+			helped = heal(user, species, user.getMaxHp(species) / 2, move.getName());
+		}
+		if (move.has(MoveTrait.CLEANSING) && user.getStatus() != StatusCondition.NONE)
+		{
+			cure(user);
+			helped = true;
+		}
+		if (move.has(MoveTrait.GUARDING) && !guardedBefore)
+		{
+			guarding.add(user);
+			addLog(Kind.HEAL, getName(user) + " is protected this turn!");
+			helped = true;
+		}
+		if (move.has(MoveTrait.FOCUSING) && focused.add(user))
+		{
+			addLog(Kind.STAT_UP, getName(user) + " found a weak spot!");
+			helped = true;
+		}
+		return move.has(MoveTrait.CLEARING) && clearField(user) || helped;
 	}
 
 	/**
@@ -1089,13 +1438,51 @@ public class BattleEngine
 		{
 			addLog(Kind.ABILITY, defender.getDisplayName(defSpecies) + " held on with its " + ItemRegistry.get(defender.getHeldItemId()).getName() + "!");
 		}
-		int recoil = damage * heldStrength(defender, HeldEffect.RECOIL) / 100;
+		int recoil = damage * HeldItemRules.getStrength(defender, HeldEffect.RECOIL) / 100;
 		if (recoil > 0)
 		{
 			attacker.setCurrentHp(Math.max(0, attacker.getCurrentHp() - recoil));
 			addLog(Kind.DAMAGE, attacker.getDisplayName(atkSpecies) + " took " + recoil + " recoil damage!");
 		}
-		healFromItem(attacker, atkSpecies, damage * heldStrength(attacker, HeldEffect.LIFESTEAL) / 100);
+		healFromItem(attacker, atkSpecies, damage * HeldItemRules.getStrength(attacker, HeldEffect.LIFESTEAL) / 100);
+		int strain = attacker.isFainted() ? 0 : attacker.getMaxHp(atkSpecies) * HeldItemRules.getStrength(attacker, HeldEffect.STRAIN) / 100;
+		if (strain > 0)
+		{
+			hurt(attacker, strain, attacker == playerMon);
+			addLog(Kind.DAMAGE, attacker.getDisplayName(atkSpecies) + " lost " + strain + " HP to its " + HeldItemRules.getItem(attacker).getName() + ".");
+		}
+		if (defender.isFainted())
+		{
+			return;
+		}
+		inflictByItem(attacker, defender, HeldEffect.POISON_HIT, StatusCondition.POISON);
+		inflictByItem(attacker, defender, HeldEffect.BURN_HIT, StatusCondition.BURN);
+		inflictByItem(attacker, defender, HeldEffect.FREEZE_HIT, StatusCondition.FREEZE);
+		inflictByItem(attacker, defender, HeldEffect.STUN_HIT, StatusCondition.STUN);
+		lowerByItem(attacker, defender, HeldEffect.WEAKEN_HIT, StatType.ATK, StatType.MAG_ATK);
+		lowerByItem(attacker, defender, HeldEffect.BREAK_HIT, StatType.DEF, StatType.MAG_DEF);
+		lowerByItem(attacker, defender, HeldEffect.SLOW_HIT, StatType.SPEED);
+	}
+
+	private void inflictByItem(MonsterInstance attacker, MonsterInstance defender, HeldEffect effect, StatusCondition status)
+	{
+		if (rng.nextInt(100) < HeldItemRules.getStrength(attacker, effect) && canInflictStatus(defender, status))
+		{
+			logItem(attacker);
+			inflictStatus(defender, status);
+		}
+	}
+
+	private void lowerByItem(MonsterInstance attacker, MonsterInstance defender, HeldEffect effect, StatType... stats)
+	{
+		if (rng.nextInt(100) < HeldItemRules.getStrength(attacker, effect))
+		{
+			logItem(attacker);
+			for (StatType stat : stats)
+			{
+				changeStat(defender, stat, -1, true);
+			}
+		}
 	}
 
 	private void healFromItem(MonsterInstance mon, MonsterSpecies species, int amount)
@@ -1106,14 +1493,17 @@ public class BattleEngine
 		}
 	}
 
-	private void heal(MonsterInstance mon, MonsterSpecies species, int amount, String source)
+	private boolean heal(MonsterInstance mon, MonsterSpecies species, int amount, String source)
 	{
-		int healed = mon.isFainted() ? 0 : Math.min(amount, mon.getMaxHp(species) - mon.getCurrentHp());
-		if (healed > 0)
+		int possible = hasField(mon, FieldEffect.CURSED_GROUND) ? amount / 2 : amount;
+		int healed = mon.isFainted() ? 0 : Math.min(possible, mon.getMaxHp(species) - mon.getCurrentHp());
+		if (healed <= 0)
 		{
-			mon.setCurrentHp(mon.getCurrentHp() + healed);
-			addLog(Kind.HEAL, mon.getDisplayName(species) + " restored " + healed + " HP with its " + source + ".");
+			return false;
 		}
+		mon.setCurrentHp(mon.getCurrentHp() + healed);
+		addLog(Kind.HEAL, mon.getDisplayName(species) + " restored " + healed + " HP with its " + source + ".");
+		return true;
 	}
 
 	private void applyEndOfTurnStatus(MonsterInstance mon, MonsterSpecies species, boolean isPlayer)
@@ -1123,12 +1513,12 @@ public class BattleEngine
 			return;
 		}
 		int maxHp = mon.getMaxHp(species);
-		healFromItem(mon, species, maxHp * heldStrength(mon, HeldEffect.REGEN) / 100);
+		healFromItem(mon, species, maxHp * HeldItemRules.getStrength(mon, HeldEffect.REGEN) / 100);
 		heal(mon, species, AbilityRules.getRegeneration(mon, maxHp), mon.getAbility().getDisplayName());
 		if (mon.getAbility() == PassiveAbility.INVOCATION && rng.nextInt(100) < 30)
 		{
 			logAbility(mon);
-			changeStat(mon, species.getBaseAtk() >= species.getBaseMagAtk() ? StatType.ATK : StatType.MAG_ATK, 1, false);
+			changeStat(mon, getBestAttack(mon), 1, false);
 		}
 		StatusCondition status = mon.getStatus();
 		if (status.isDamaging())
@@ -1162,9 +1552,10 @@ public class BattleEngine
 		if (trainerBattle && enemyIndex + 1 < enemyTeam.size())
 		{
 			enemyIndex++;
+			chooseNextMonster();
 			MonsterInstance next = getEnemyMon();
 			markSeen(next);
-			addLog(trainer.getName() + " sent out " + next.getDisplayName(getEnemySpecies()) + " (Lv." + next.getLevel() + ")!");
+			addLog(trainer.getName() + " called on " + next.getDisplayName(getEnemySpecies()) + " (Lv." + next.getLevel() + ")!");
 			enterBattle(next, playerMon);
 			return true;
 		}
@@ -1177,6 +1568,38 @@ public class BattleEngine
 			grantTrainerRewards();
 		}
 		return true;
+	}
+
+	/**
+	 * Lets a skilled leader send out the monster that does best against yours. The strongest one always comes last.
+	 */
+	private void chooseNextMonster()
+	{
+		if (trainer.getSkill() < 1.0)
+		{
+			return;
+		}
+		int best = enemyIndex;
+		double bestScore = Double.NEGATIVE_INFINITY;
+		for (int i = enemyIndex; i < enemyTeam.size() - 1; i++)
+		{
+			double score = strategy.rateMatchup(enemyTeam.get(i), playerMon, countReserve(true));
+			if (score > bestScore)
+			{
+				bestScore = score;
+				best = i;
+			}
+		}
+		Collections.swap(enemyTeam, enemyIndex, best);
+	}
+
+	/**
+	 * How many monsters besides the one in battle can still fight.
+	 */
+	int countReserve(boolean player)
+	{
+		return (int) (player ? save.getParty() : enemyTeam).stream()
+			.filter(mon -> mon != (player ? playerMon : getEnemyMon()) && !mon.isFainted()).count();
 	}
 
 	/**
@@ -1200,7 +1623,7 @@ public class BattleEngine
 		if (firstWin && trainer.getBadgeName() != null)
 		{
 			save.getBadges().add(trainer.getBadgeName());
-			addLog(Kind.REWARD, "You earned the " + trainer.getBadgeName() + "!");
+			addLog(Kind.REWARD, "You earned the " + trainer.getCrestTitle() + "!");
 		}
 		else if (firstWin && trainer.isEliteFour())
 		{
@@ -1256,7 +1679,7 @@ public class BattleEngine
 			return true;
 		}
 		playerMon = next;
-		addLog("You sent out " + playerMon.getDisplayName(getPlayerSpecies()) + "!");
+		addLog("You called on " + playerMon.getDisplayName(getPlayerSpecies()) + "!");
 		enterBattle(playerMon, getEnemyMon());
 		return true;
 	}
@@ -1270,7 +1693,7 @@ public class BattleEngine
 			double coinShare = MIN_COIN_SHARE + (1.0 - MIN_COIN_SHARE)
 				* Math.max(0.0, Math.min(1.0, (double) (enemy.getLevel() - MIN_COIN_LEVEL) / (FULL_COIN_LEVEL - MIN_COIN_LEVEL)));
 			int coins = (int) Math.ceil((enemySpecies.getCoinDropMin() + rng.nextInt(coinSpan)) * coinShare
-				* (enemy.isElite() ? ELITE_COIN_FACTOR : 1.0));
+				* (enemy.isElite() ? ELITE_COIN_FACTOR : 1.0) * (playerMon == null ? 1.0 : HeldItemRules.getBonus(playerMon, HeldEffect.COIN_GAIN)));
 			dropCoins(coins);
 			addLog(Kind.REWARD, "Found " + coins + " coins.");
 		}
@@ -1283,7 +1706,7 @@ public class BattleEngine
 			// Trainers can be fought again and again, so only wild elites drop held items and serums
 			if (!trainerBattle && rng.nextDouble() < ELITE_HELD_ITEM_CHANCE)
 			{
-				dropEliteItem(ItemRegistry.rollEliteHeldItem(enemySpecies.getPrimaryType(), enemySpecies.getSecondaryType(), rng));
+				dropEliteItem(HeldItemRegistry.rollEliteDrop(enemySpecies.getPrimaryType(), enemySpecies.getSecondaryType(), rng));
 			}
 			if (!trainerBattle && rng.nextDouble() < SERUM_CHANCE)
 			{
@@ -1295,17 +1718,18 @@ public class BattleEngine
 		if (playerMon != null && !playerMon.isFainted())
 		{
 			int xpGain = calculateScaledXp(enemy, enemySpecies, playerMon, captured);
-			grantXpAndCheckLevelUp(playerMon, xpGain);
-			playerMon.addEv(SpeciesRegistry.getEvStat(enemySpecies), enemy.isElite() ? ELITE_EV_GAIN : EV_GAIN);
+			grantXp(playerMon, xpGain);
+			playerMon.addEv(SpeciesRegistry.getEvStat(enemySpecies), (enemy.isElite() ? ELITE_EV_GAIN : EV_GAIN)
+				+ HeldItemRules.getStrength(playerMon, HeldEffect.EV_GAIN));
 		}
 
 		// Some held items earn XP for a monster that did not fight
 		for (MonsterInstance member : save.getParty())
 		{
-			int share = heldStrength(member, HeldEffect.SHARED_XP);
+			int share = HeldItemRules.getStrength(member, HeldEffect.SHARED_XP);
 			if (share > 0 && member != playerMon && member != enemy && !member.isFainted())
 			{
-				grantXpAndCheckLevelUp(member, Math.max(1, calculateScaledXp(enemy, enemySpecies, member, captured) * share / 100));
+				grantXp(member, Math.max(1, calculateScaledXp(enemy, enemySpecies, member, captured) * share / 100));
 			}
 		}
 	}
@@ -1337,8 +1761,9 @@ public class BattleEngine
 
 		if (trainerBattle)
 		{
-			scaled *= trainer.isSlayerMaster() ? SLAYER_MASTER_XP_FACTOR : TRAINER_XP_FACTOR;
+			scaled *= TRAINER_XP_FACTOR;
 		}
+		scaled *= HeldItemRules.getBonus(player, HeldEffect.XP_GAIN);
 		if (captured)
 		{
 			scaled *= 0.75;
@@ -1346,76 +1771,22 @@ public class BattleEngine
 		return Math.max(5, (int) Math.floor(scaled));
 	}
 
-	private void grantXpAndCheckLevelUp(MonsterInstance mon, int xpGain)
+	/**
+	 * Gives XP to a party member, which may level up, learn moves and evolve.
+	 */
+	private void grantXp(MonsterInstance mon, int xpGain)
 	{
-		MonsterSpecies species = SpeciesRegistry.get(mon.getSpeciesId());
-		if (species == null)
+		EvolutionEvent evolution = Leveling.grantXp(save, mon, xpGain, text -> addLog(Kind.LEVEL_UP, text));
+		if (evolution != null)
 		{
-			return;
+			evolutions.add(evolution);
 		}
-		MonsterSpecies oldSpecies = species;
-		String oldName = mon.getDisplayName(species);
-		mon.setXp(mon.getXp() + xpGain);
-		addLog(Kind.LEVEL_UP, mon.getDisplayName(species) + " gained " + xpGain + " XP.");
-
-		int cap = save.isChallengeModeLevelCap() ? GymRegistry.getLevelCap(save.getBadges()) : MonsterInstance.MAX_LEVEL;
-		while (mon.getLevel() < cap && mon.getXp() >= MonsterInstance.xpForLevel(mon.getLevel() + 1))
-		{
-			mon.setLevel(mon.getLevel() + 1);
-			addLog(Kind.LEVEL_UP, mon.getDisplayName(species) + " leveled up to Lv." + mon.getLevel() + "!");
-
-			// Learnset check
-			String newMoveId = species.getLearnset().get(mon.getLevel());
-			if (newMoveId != null && !hasMove(mon, newMoveId))
-			{
-				Move move = MoveRegistry.get(newMoveId);
-				if (mon.getMoves().size() < 4)
-				{
-					mon.getMoves().add(new MoveSlot(move.getId(), move.getMaxPp()));
-					addLog(Kind.LEVEL_UP, mon.getDisplayName(species) + " learned " + move.getName() + "!");
-				}
-				else
-				{
-					addLog(Kind.LEVEL_UP, mon.getDisplayName(species) + " can learn " + move.getName() + " (inspect it in the Party tab to change its moves).");
-				}
-			}
-
-			// Level-based evolution check
-			Evolution evolution = EvolutionRegistry.getLevelEvolution(species.getId());
-			if (evolution != null && mon.getLevel() >= evolution.getLevel() && !mon.isEvolutionStopped())
-			{
-				MonsterSpecies evo = SpeciesRegistry.get(evolution.getToId());
-				addLog(Kind.LEVEL_UP, species.getName() + " evolved into " + evo.getName() + "!");
-				if (MonsterFactory.evolve(mon, evo))
-				{
-					addLog(Kind.LEVEL_UP, mon.getDisplayName(evo) + "'s ability is now " + mon.getAbility().getDisplayName() + ".");
-				}
-				save.recordCaught(evo.getId(), mon.isShiny());
-				species = evo;
-			}
-		}
-		if (species != oldSpecies)
-		{
-			evolutions.add(new EvolutionEvent(oldName, oldSpecies, species, mon.isShiny()));
-		}
-	}
-
-	private boolean hasMove(MonsterInstance mon, String moveId)
-	{
-		for (MoveSlot slot : mon.getMoves())
-		{
-			if (slot.getMoveId().equals(moveId))
-			{
-				return true;
-			}
-		}
-		return false;
 	}
 
 	private MoveSlot chooseEnemyMoveSlot()
 	{
 		MonsterInstance enemy = getEnemyMon();
-		if (enemy == null || enemy.getMoves().isEmpty())
+		if (enemy == null)
 		{
 			return null;
 		}
@@ -1426,103 +1797,18 @@ public class BattleEngine
 		List<MoveSlot> usable = new ArrayList<>();
 		for (MoveSlot slot : enemy.getMoves())
 		{
-			if (slot.getCurrentPp() > 0)
+			if (slot.getCurrentPp() > 0 && !isLockedOut(enemy, slot))
 			{
 				usable.add(slot);
 			}
 		}
 		if (usable.isEmpty())
 		{
-			return enemy.getMoves().get(0);
+			return createLastEffort();
 		}
 		return trainer != null && trainer.isLeader()
-			? chooseLeaderMoveSlot(enemy, usable)
+			? strategy.chooseMove(enemy, playerMon, usable, countReserve(true), trainer.getSkill())
 			: usable.get(rng.nextInt(usable.size()));
-	}
-
-	/**
-	 * Leaders use the move that should deal the most damage, and sometimes a status move first.
-	 */
-	private MoveSlot chooseLeaderMoveSlot(MonsterInstance enemy, List<MoveSlot> usable)
-	{
-		MoveSlot best = usable.get(0);
-		double bestDamage = -1;
-		for (MoveSlot slot : usable)
-		{
-			Move move = MoveRegistry.get(slot.getMoveId());
-			if (move.getCategory() == MoveCategory.STATUS)
-			{
-				if (isUsefulStatusMove(move, enemy) && rng.nextInt(100) < LEADER_STATUS_MOVE_PERCENT)
-				{
-					return slot;
-				}
-				continue;
-			}
-			double damage = estimateDamage(enemy, getEnemySpecies(), move, playerMon, getPlayerSpecies());
-			if (damage > bestDamage)
-			{
-				bestDamage = damage;
-				best = slot;
-			}
-		}
-		return best;
-	}
-
-	/**
-	 * Whether a status move would still do something for a leader's monster that is worth a turn.
-	 */
-	private boolean isUsefulStatusMove(Move move, MonsterInstance enemy)
-	{
-		if (move.getInflictsStatus() != StatusCondition.NONE)
-		{
-			return canInflictStatus(playerMon, move.getInflictsStatus());
-		}
-		if (move.getFieldEffect() != null)
-		{
-			return isUsefulField(move.getFieldEffect(), enemy);
-		}
-		if (enemy.getCurrentHp() < enemy.getMaxHp(getEnemySpecies()) / 2)
-		{
-			return false;
-		}
-		return move.getStatChanges().stream().anyMatch(change -> change.isSelf()
-			? change.getStages() > 0 && getStage(enemy, change.getStat()) < LEADER_MAX_STAGE
-			: !AbilityRules.preventsStatLoss(playerMon) && getStage(playerMon, change.getStat()) > -LEADER_MAX_STAGE);
-	}
-
-	private boolean isUsefulField(FieldEffect effect, MonsterInstance enemy)
-	{
-		if (getField(effect.isOnFoe() ? playerMon : enemy).containsKey(effect))
-		{
-			return false;
-		}
-		switch (effect)
-		{
-			case CALTROPS:
-				return save.getParty().stream().filter(mon -> mon != playerMon && !mon.isFainted()).count() >= 2;
-			case HEALING_POOL:
-				return enemy.getCurrentHp() < enemy.getMaxHp(getEnemySpecies()) * 3 / 4;
-			default:
-				return true;
-		}
-	}
-
-	/**
-	 * A number to compare moves by. It leaves out everything that is the same for all moves of a monster.
-	 */
-	private double estimateDamage(MonsterInstance attacker, MonsterSpecies atkSpecies, Move move,
-		MonsterInstance defender, MonsterSpecies defSpecies)
-	{
-		boolean physical = move.getCategory() == MoveCategory.PHYSICAL;
-		double effectiveness = RuneType.getEffectiveness(move.getType(), defSpecies.getPrimaryType(), defSpecies.getSecondaryType());
-		double attack = getBattleStat(attacker, atkSpecies, physical ? StatType.ATK : StatType.MAG_ATK) * heldPower(attacker, move, defender);
-		double defence = Math.max(1.0, getBattleStat(defender, defSpecies, physical ? StatType.DEF : StatType.MAG_DEF))
-			* heldBonus(defender, physical ? HeldEffect.DEFENCE : HeldEffect.MAGIC_DEFENCE);
-		// It takes two turns to hit once
-		double worth = move.has(MoveTrait.CHARGING) ? 0.5 : 1.0;
-		return worth * move.getPower() * move.getAccuracy() * attack / defence * (AbilityRules.isOwnType(move, atkSpecies) ? 1.5 : 1.0)
-			* effectiveness * AbilityRules.getAttackMultiplier(attacker, atkSpecies, move, defender, defSpecies)
-			* AbilityRules.getDefenceMultiplier(defender, defSpecies, move, effectiveness);
 	}
 
 	private void clearFlashes()
@@ -1624,6 +1910,16 @@ public class BattleEngine
 	}
 
 	/**
+	 * The monster that was sent to the storage since the last call, or null.
+	 */
+	public MonsterInstance takeStored()
+	{
+		MonsterInstance taken = stored;
+		stored = null;
+		return taken;
+	}
+
+	/**
 	 * The evolutions since the last call.
 	 */
 	public List<EvolutionEvent> takeEvolutions()
@@ -1641,6 +1937,22 @@ public class BattleEngine
 	public boolean isEnemyHitFlash()
 	{
 		return enemyHitFlash;
+	}
+
+	/**
+	 * Whether this is an encounter with an elite, and not one that belongs to a tamer.
+	 */
+	public boolean isWildElite()
+	{
+		return !trainerBattle && getEnemyMon() != null && getEnemyMon().isElite();
+	}
+
+	/**
+	 * The species of all monsters that the enemy brought.
+	 */
+	public List<MonsterSpecies> getEnemyTeamSpecies()
+	{
+		return enemyTeam.stream().map(mon -> SpeciesRegistry.get(mon.getSpeciesId())).collect(Collectors.toList());
 	}
 
 	public PlayerSave getSave()

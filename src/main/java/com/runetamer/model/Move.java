@@ -7,6 +7,9 @@ import java.util.StringJoiner;
 
 public class Move
 {
+	public static final int MIN_HITS = 2;
+	public static final int MAX_HITS = 4;
+
 	private final String id;
 	private final String name;
 	private final RuneType type;
@@ -23,6 +26,7 @@ public class Move
 	private final Set<MoveTrait> traits;
 	private final FieldEffect fieldEffect;
 	private final List<StatChange> statChanges;
+	private final Combo combo;
 
 	public Move(
 		String id,
@@ -40,7 +44,7 @@ public class Move
 		String description)
 	{
 		this(id, name, type, category, power, accuracy, maxPp, priority, highCrit, contact, inflictsStatus, statusChance,
-			description, Collections.emptySet(), null, Collections.emptyList());
+			description, Collections.emptySet(), null, Collections.emptyList(), null);
 	}
 
 	public Move(
@@ -59,7 +63,8 @@ public class Move
 		String description,
 		Set<MoveTrait> traits,
 		FieldEffect fieldEffect,
-		List<StatChange> statChanges)
+		List<StatChange> statChanges,
+		Combo combo)
 	{
 		this.id = id;
 		this.name = name;
@@ -77,6 +82,7 @@ public class Move
 		this.traits = Collections.unmodifiableSet(traits);
 		this.fieldEffect = fieldEffect;
 		this.statChanges = Collections.unmodifiableList(statChanges);
+		this.combo = combo;
 	}
 
 	public String getId()
@@ -92,6 +98,14 @@ public class Move
 	public RuneType getType()
 	{
 		return type;
+	}
+
+	/**
+	 * The damage multiplier of this move against a species.
+	 */
+	public double getEffectiveness(MonsterSpecies target)
+	{
+		return has(MoveTrait.LAST_EFFORT) ? 1.0 : RuneType.getEffectiveness(type, target.getPrimaryType(), target.getSecondaryType());
 	}
 
 	public MoveCategory getCategory()
@@ -163,6 +177,22 @@ public class Move
 	}
 
 	/**
+	 * What the move does on top if a condition is met, or null.
+	 */
+	public Combo getCombo()
+	{
+		return combo;
+	}
+
+	/**
+	 * How many times the move hits on average.
+	 */
+	public double getAverageHits()
+	{
+		return has(MoveTrait.MULTI_HIT) ? (MIN_HITS + MAX_HITS) / 2.0 : has(MoveTrait.DOUBLE_HIT) ? MIN_HITS : 1.0;
+	}
+
+	/**
 	 * Whether the move only affects its user.
 	 */
 	public boolean isSelfOnly()
@@ -176,7 +206,8 @@ public class Move
 	 */
 	public String describePower()
 	{
-		return fieldEffect != null ? "Field effect" : category == MoveCategory.STATUS ? describeEffects() : "Pwr " + power;
+		return fieldEffect != null ? "Field effect" : category == MoveCategory.STATUS ? describeEffects() : "Pwr " + power
+			+ (has(MoveTrait.MULTI_HIT) ? " x" + MIN_HITS + "-" + MAX_HITS : has(MoveTrait.DOUBLE_HIT) ? " x" + MIN_HITS : "");
 	}
 
 	/**
@@ -199,9 +230,17 @@ public class Move
 		{
 			effects.add("High crit");
 		}
-		if (priority > 0)
+		if (priority > 0 && !has(MoveTrait.GUARDING))
 		{
 			effects.add("Strikes first");
+		}
+		else if (priority < 0)
+		{
+			effects.add("Strikes last");
+		}
+		if (combo != null)
+		{
+			effects.add(combo.describe());
 		}
 		return effects.toString();
 	}

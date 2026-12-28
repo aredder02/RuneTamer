@@ -3,6 +3,7 @@ package com.runetamer.ui;
 import com.runetamer.model.MonsterInstance;
 import java.awt.Color;
 import java.awt.Graphics;
+import java.util.function.BooleanSupplier;
 import javax.swing.JProgressBar;
 import javax.swing.Timer;
 
@@ -22,6 +23,7 @@ class HealthBar extends JProgressBar
 	/** The bar is finer than HP, so that it runs smoothly. */
 	private static final int STEPS = 1000;
 
+	private final BooleanSupplier animated;
 	private final Timer timer = new Timer(FRAME_MS, e -> step());
 	private MonsterInstance shown;
 	private double shownHp;
@@ -29,9 +31,13 @@ class HealthBar extends JProgressBar
 	private int maxHp = 1;
 	private double hpPerFrame;
 
-	HealthBar()
+	/**
+	 * The bar jumps to its new value instead of running there whenever it should not be animated.
+	 */
+	HealthBar(BooleanSupplier animated)
 	{
 		super(0, STEPS);
+		this.animated = animated;
 		setStringPainted(true);
 	}
 
@@ -40,7 +46,7 @@ class HealthBar extends JProgressBar
 	 */
 	void show(MonsterInstance mon, int newHp, int newMaxHp, double speed)
 	{
-		if (mon != shown || newMaxHp != maxHp || !isShowing())
+		if (mon != shown || newMaxHp != maxHp || !isShowing() || !animated.getAsBoolean())
 		{
 			shownHp = newHp;
 		}
@@ -49,7 +55,7 @@ class HealthBar extends JProgressBar
 		maxHp = Math.max(1, newMaxHp);
 		hpPerFrame = Math.max(Math.abs(hp - shownHp) * FRAME_MS * speed / RUN_MS, 0.01);
 		update();
-		if (shownHp != hp || isLow())
+		if (shownHp != hp || isGlowing())
 		{
 			timer.start();
 		}
@@ -62,6 +68,14 @@ class HealthBar extends JProgressBar
 		update();
 	}
 
+	/**
+	 * Whether the bar pulses to warn of low HP.
+	 */
+	private boolean isGlowing()
+	{
+		return isLow() && animated.getAsBoolean();
+	}
+
 	private boolean isLow()
 	{
 		return hp > 0 && shownHp <= maxHp * LOW_SHARE;
@@ -71,7 +85,7 @@ class HealthBar extends JProgressBar
 	{
 		shownHp = shownHp < hp ? Math.min(hp, shownHp + hpPerFrame) : Math.max(hp, shownHp - hpPerFrame);
 		update();
-		if (shownHp == hp && !isLow())
+		if (shownHp == hp && !isGlowing())
 		{
 			timer.stop();
 		}
@@ -82,7 +96,7 @@ class HealthBar extends JProgressBar
 		double share = shownHp / maxHp;
 		setValue((int) Math.ceil(share * STEPS));
 		setString((int) Math.ceil(shownHp) + " / " + maxHp + " HP");
-		setForeground(share > 0.5 ? HIGH : share > LOW_SHARE ? MIDDLE : isLow() ? mix(LOW, LOW_BRIGHT, getPulse()) : LOW);
+		setForeground(share > 0.5 ? HIGH : share > LOW_SHARE ? MIDDLE : isGlowing() ? mix(LOW, LOW_BRIGHT, getPulse()) : LOW);
 		repaint();
 	}
 
@@ -106,7 +120,7 @@ class HealthBar extends JProgressBar
 	protected void paintComponent(Graphics g)
 	{
 		super.paintComponent(g);
-		if (isLow())
+		if (isGlowing())
 		{
 			g.setColor(new Color(255, 70, 60, (int) (60 + 195 * getPulse())));
 			g.drawRect(0, 0, getWidth() - 1, getHeight() - 1);

@@ -12,6 +12,9 @@ import lombok.Value;
 public class TrainerData
 {
 	private static final int MAX_SKILL_LEVEL = 99;
+	private static final double SLAYER_MASTER_SKILL = 0.35;
+	/** Gym leaders above this level always plan ahead. */
+	private static final double SKILLED_LEVEL = 45.0;
 
 	public enum Kind
 	{
@@ -37,6 +40,8 @@ public class TrainerData
 	/** The badge of a city gym, or null. */
 	String badgeName;
 	Kind kind;
+	/** How well a leader trains its monsters: 1 gives them the best IVs and half of all EVs. */
+	double training;
 	int coinReward;
 	/** The Slayer points a Slayer master gives. */
 	int slayerPoints;
@@ -90,6 +95,22 @@ public class TrainerData
 	public boolean isSlayerMaster()
 	{
 		return kind == Kind.SLAYER_GYM;
+	}
+
+	/**
+	 * What the badge is called in the game. The name of the badge itself is stored in saves.
+	 */
+	public String getCrestTitle()
+	{
+		return badgeName.replace(" Badge", " Crest");
+	}
+
+	/**
+	 * How often the trainer plans ahead rather than just using its strongest attack, from 0 to 1.
+	 */
+	public double getSkill()
+	{
+		return isEliteFour() ? 1.0 : isSlayerMaster() ? SLAYER_MASTER_SKILL : isLeader() ? Math.min(1.0, getHighestLevel() / SKILLED_LEVEL) : 0.0;
 	}
 
 	public int getAverageLevel()

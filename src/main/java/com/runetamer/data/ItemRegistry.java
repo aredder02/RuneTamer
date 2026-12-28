@@ -1,29 +1,23 @@
 package com.runetamer.data;
 
 import com.runetamer.model.BallTier;
-import com.runetamer.model.HeldEffect;
 import com.runetamer.model.ItemDefinition;
 import com.runetamer.model.Move;
 import com.runetamer.model.MoveCategory;
-import com.runetamer.model.RuneType;
+import com.runetamer.model.StatChange;
 import com.runetamer.model.StatusCondition;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Random;
 import java.util.Set;
 import net.runelite.api.gameval.ItemID;
 
 public final class ItemRegistry
 {
 	private static final Map<String, ItemDefinition> ITEMS = new LinkedHashMap<>();
-	private static final int TYPE_ITEM_POWER = 30;
-	private static final List<ItemDefinition> ELITE_HELD_ITEMS = new ArrayList<>();
-	private static final Map<RuneType, List<ItemDefinition>> TYPE_HELD_ITEMS = new EnumMap<>(RuneType.class);
 	private static final Map<Integer, BallTier> BAR_TO_BALL = new LinkedHashMap<>();
 	private static final Map<Integer, BallTier> ORE_TO_BALL = new LinkedHashMap<>();
 	private static final Map<Integer, String> OSRS_ITEM_TO_BAG_ITEM = new LinkedHashMap<>();
@@ -39,11 +33,11 @@ public final class ItemRegistry
 		food("cooked_swordfish", "Cooked Swordfish", 150, 55, 3);
 		food("cooked_monkfish", "Cooked Monkfish", 200, 70, 4);
 		food("cooked_karambwan", "Cooked Karambwan", 240, 82, 5);
-		food("shark_food", "Cooked Shark", 280, 95, 7);
-		food("cooked_sea_turtle", "Cooked Sea Turtle", 330, 110, 8);
-		food("cooked_manta_ray", "Cooked Manta Ray", 380, 125, 9);
-		food("cooked_dark_crab", "Cooked Dark Crab", 430, 140, 11);
-		food("cooked_anglerfish", "Cooked Anglerfish", 500, 160, 12);
+		food("shark_food", "Cooked Shark", 280, 105, 7);
+		food("cooked_sea_turtle", "Cooked Sea Turtle", 330, 135, 8);
+		food("cooked_manta_ray", "Cooked Manta Ray", 380, 165, 9);
+		food("cooked_dark_crab", "Cooked Dark Crab", 430, 195, 11);
+		food("cooked_anglerfish", "Cooked Anglerfish", 500, 230, 12);
 
 		// Potions
 		potion("anti_poison", "Antipoison", 90, 0, EnumSet.of(StatusCondition.POISON), false, 0, "Cures poison.");
@@ -52,58 +46,25 @@ public final class ItemRegistry
 		potion("curry", "Curry", 130, 20, EnumSet.of(StatusCondition.FREEZE), false, 1, "Thaws a frozen monster and heals 20 HP.");
 		potion("energy_potion", "Energy Potion", 110, 0, EnumSet.of(StatusCondition.SLEEP), false, 1, "Wakes a sleeping monster.");
 		potion("relicyms_balm", "Relicym's Balm", 110, 0, EnumSet.of(StatusCondition.STUN), false, 1, "Cures stuns.");
-		potion("prayer_potion", "Prayer Potion", 260, 0, Collections.emptySet(), true, 1, "Restores the PP of all moves.");
-		potion("super_restore", "Super Restore", 350, 30, Collections.emptySet(), true, 5, "Restores the PP of all moves and heals 30 HP.");
-		potion("saradomin_brew", "Saradomin Brew", 600, 200, Collections.emptySet(), false, 10, "Heals 200 HP.");
+		potion("prayer_potion", "Prayer Potion", 260, 0, Collections.emptySet(), true, 1, "Restores the RP of all moves.");
+		potion("super_restore", "Super Restore", 350, 30, Collections.emptySet(), true, 5, "Restores the RP of all moves and heals 30 HP.");
+		potion("saradomin_brew", "Saradomin Brew", 600, 280, Collections.emptySet(), false, 10, "Heals 280 HP.");
+		// Potions that only work in battle
+		boost("strength_potion", "Strength Potion", 120, 0, "self:ATK:1:100");
+		boost("magic_potion", "Magic Potion", 120, 0, "self:MAG_ATK:1:100");
+		boost("defence_potion", "Defence Potion", 140, 1, "self:DEF:1:100,self:MAG_DEF:1:100");
+		boost("stamina_potion", "Stamina Potion", 150, 3, "self:SPEED:1:100");
+		boost("super_strength", "Super Strength", 300, 6, "self:ATK:2:100");
+		boost("forgotten_brew", "Forgotten Brew", 300, 6, "self:MAG_ATK:2:100");
+		boost("super_combat_potion", "Super Combat Potion", 400, 8, "self:ATK:1:100,self:DEF:1:100,self:MAG_DEF:1:100");
+		boost("battlemage_potion", "Battlemage Potion", 400, 8, "self:MAG_ATK:1:100,self:DEF:1:100,self:MAG_DEF:1:100");
+		boost("overload", "Overload", 500, 11, "self:ATK:1:100,self:MAG_ATK:1:100,self:SPEED:1:100");
 		// Only from wild elites and Slayer masters
 		potion("sanfew_serum", "Sanfew Serum", 0, 30, EnumSet.complementOf(EnumSet.of(StatusCondition.NONE)), true, 0,
-			"Cures every status condition, restores the PP of all moves and heals 30 HP.");
+			"Cures every status condition, restores the RP of all moves and heals 30 HP.");
+		reg(ItemDefinition.xp("beer_of_wisdom", "Beer of Wisdom", 25));
 
-		// Held items sold in shops
-		held("ring_of_recoil", "Ring of Recoil", 700, 1, HeldEffect.RECOIL, 10, "Returns 10% of the damage taken.");
-		held("amulet_of_magic", "Amulet of Magic", 800, 1, HeldEffect.MAGIC_POWER, 12, "Magic moves deal 12% more damage.");
-		held("amulet_of_strength", "Amulet of Strength", 800, 1, HeldEffect.PHYSICAL_POWER, 12, "Physical moves deal 12% more damage.");
-		held("steel_kiteshield", "Steel Kiteshield", 900, 2, HeldEffect.DEFENCE, 15, "Raises Defence by 15%.");
-		held("mystic_robes", "Mystic Robes", 900, 2, HeldEffect.MAGIC_DEFENCE, 15, "Raises Magic Defence by 15%.");
-		held("snakeskin_boots", "Snakeskin Boots", 950, 3, HeldEffect.SPEED, 15, "Raises Speed by 15%.");
-		held("amulet_of_power", "Amulet of Power", 1000, 3, HeldEffect.ALL_POWER, 15, "All moves deal 15% more damage.");
-		held("ring_of_wealth", "Ring of Wealth", 1200, 4, HeldEffect.CRIT, 4, "Boosts critical-hit chance to 1/4 (25%).");
-		held("regen_bracelet", "Regen Bracelet", 1600, 5, HeldEffect.REGEN, 5, "Restores 5% of max HP every turn.");
-		held("phoenix_necklace", "Phoenix Necklace", 2400, 8, HeldEffect.ENDURE, 1, "Survives one lethal hit per battle with 1 HP.");
-
-		// Held items dropped by any elite
-		eliteHeld("berserker_ring", "Berserker Ring", HeldEffect.PHYSICAL_POWER, 25, "Physical moves deal 25% more damage.");
-		eliteHeld("seers_ring", "Seers Ring", HeldEffect.MAGIC_POWER, 25, "Magic moves deal 25% more damage.");
-		eliteHeld("amulet_of_fury", "Amulet of Fury", HeldEffect.ALL_POWER, 20, "All moves deal 20% more damage.");
-		eliteHeld("dragonfire_shield", "Dragonfire Shield", HeldEffect.DEFENCE, 30, "Raises Defence by 30%.");
-		eliteHeld("spirit_shield", "Spirit Shield", HeldEffect.MAGIC_DEFENCE, 30, "Raises Magic Defence by 30%.");
-		eliteHeld("pegasian_boots", "Pegasian Boots", HeldEffect.SPEED, 30, "Raises Speed by 30%.");
-		eliteHeld("blood_fury", "Amulet of Blood Fury", HeldEffect.LIFESTEAL, 20, "Heals for 20% of the damage dealt.");
-		eliteHeld("ring_of_suffering", "Ring of Suffering", HeldEffect.RECOIL, 25, "Returns 25% of the damage taken.");
-		eliteHeld("serpentine_helm", "Serpentine Helm", HeldEffect.STATUS_GUARD, 1, "Blocks new status conditions.");
-		eliteHeld("antique_lamp", "Antique Lamp", HeldEffect.SHARED_XP, 50, "Earns half the XP of battles its holder sits out.");
-		eliteHeld("hydra_heart", "Hydra Heart", HeldEffect.REGEN, 10, "Restores 10% of max HP every turn.");
-
-		// Held items dropped by elites of one type
-		typeHeld("dragon_scimitar", "Dragon Scimitar", RuneType.NORMAL);
-		typeHeld("armadyl_crossbow", "Armadyl Crossbow", RuneType.AIR);
-		typeHeld("trident_of_the_seas", "Trident of the Seas", RuneType.WATER);
-		typeHeld("granite_ring", "Granite Ring", RuneType.EARTH);
-		typeHeld("infernal_cape", "Infernal Cape", RuneType.FIRE);
-		typeHeld("toxic_blowpipe", "Toxic Blowpipe", RuneType.NATURE);
-		typeHeld("occult_necklace", "Occult Necklace", RuneType.MIND);
-		typeHeld("zamorakian_hasta", "Zamorakian Hasta", RuneType.CHAOS);
-		typeHeld("abyssal_whip", "Abyssal Whip", RuneType.CHAOS);
-		typeHeld("amulet_of_the_damned", "Amulet of the Damned", RuneType.DEATH);
-		typeHeld("sanguinesti_staff", "Sanguinesti Staff", RuneType.BLOOD);
-
-		// Held items that only the Grandmasters, their champion and Slayer masters give
-		held("dragon_defender", "Dragon Defender", 0, 0, HeldEffect.PHYSICAL_POWER, 30, "Physical moves deal 30% more damage.");
-		held("ancestral_hat", "Ancestral Hat", 0, 0, HeldEffect.MAGIC_POWER, 30, "Magic moves deal 30% more damage.");
-		held("oziachs_platebody", "Oziach's Rune Platebody", 0, 0, HeldEffect.DEFENCE, 40, "Raises Defence by 40%.");
-		held("blue_partyhat", "Blue Partyhat", 0, 0, HeldEffect.ALL_POWER, 25, "All moves deal 25% more damage.");
-		held("grim_reaper_hood", "Grim Reaper Hood", 0, 0, HeldEffect.LIFESTEAL, 35, "Heals for 35% of the damage dealt.");
-		held("slayer_helm", "Slayer Helm", 0, 0, HeldEffect.SLAYER_POWER, 35, "All moves deal 35% more damage to Slayer monsters.");
+		HeldItemRegistry.getItems().values().forEach(ItemRegistry::reg);
 
 		// Teachable scrolls & tomes
 		scroll("scroll_quick_attack", 500, 0);
@@ -149,6 +110,34 @@ public final class ItemRegistry
 		scroll("tome_shadow_barrage", 2000, 10);
 		scroll("tome_wild_rift", 2200, 11);
 		scroll("tome_blood_barrage", 2200, 11);
+		scroll("scroll_pommel_strike", 500, 0);
+		scroll("scroll_feather_blade", 500, 0);
+		scroll("scroll_stone_throw", 500, 0);
+		scroll("scroll_ember_jab", 500, 0);
+		scroll("scroll_sunder_armour", 900, 2);
+		scroll("tome_thin_ice", 1000, 2);
+		scroll("tome_smoke_rush", 900, 2);
+		scroll("scroll_ignite", 1000, 3);
+		scroll("scroll_sweep_aside", 1000, 3);
+		scroll("tome_swift_wind", 1300, 4);
+		scroll("scroll_deadeye", 1300, 4);
+		scroll("scroll_battle_banner", 1400, 5);
+		scroll("tome_toxic_spores", 1300, 5);
+		scroll("scroll_overhead_prayer", 1500, 6);
+		scroll("tome_sanctuary", 1300, 6);
+		scroll("tome_shatter", 1400, 6);
+		scroll("tome_virulence", 1400, 6);
+		scroll("tome_detonate", 1400, 6);
+		scroll("tome_cursed_ground", 1500, 7);
+		scroll("tome_shadow_veil", 1500, 7);
+		scroll("scroll_executioners_swing", 1500, 7);
+		scroll("scroll_second_wind", 2200, 8);
+		scroll("tome_clarity", 1900, 8);
+		scroll("tome_wind_surge", 2200, 11);
+		scroll("tome_water_surge", 2200, 11);
+		scroll("tome_fire_surge", 2300, 12);
+		scroll("tome_ice_barrage", 2500, 13);
+		scroll("tome_smoke_barrage", 2500, 13);
 
 		// Elite drops
 		reg(new ItemDefinition("gilded_shard", "Gilded Shard", ItemDefinition.Category.ELITE_DROP, 0, 0, Collections.emptySet(), false, null, "Dropped by every elite you defeat. Triggers Hidden Evolutions.", 0));
@@ -189,6 +178,14 @@ public final class ItemRegistry
 		OSRS_ITEM_TO_BAG_ITEM.put(ItemID.DARK_CRAB, "cooked_dark_crab");
 		OSRS_ITEM_TO_BAG_ITEM.put(ItemID.ANGLERFISH, "cooked_anglerfish");
 
+		OSRS_ITEM_TO_BAG_ITEM.put(ItemID.STRENGTH4, "strength_potion");
+		OSRS_ITEM_TO_BAG_ITEM.put(ItemID._4DOSE1MAGIC, "magic_potion");
+		OSRS_ITEM_TO_BAG_ITEM.put(ItemID._4DOSE1DEFENSE, "defence_potion");
+		OSRS_ITEM_TO_BAG_ITEM.put(ItemID._4DOSESTAMINA, "stamina_potion");
+		OSRS_ITEM_TO_BAG_ITEM.put(ItemID._4DOSE2STRENGTH, "super_strength");
+		OSRS_ITEM_TO_BAG_ITEM.put(ItemID._4DOSEFORGOTTENBREW, "forgotten_brew");
+		OSRS_ITEM_TO_BAG_ITEM.put(ItemID._4DOSE2COMBAT, "super_combat_potion");
+		OSRS_ITEM_TO_BAG_ITEM.put(ItemID._4DOSEBATTLEMAGE, "battlemage_potion");
 		OSRS_ITEM_TO_BAG_ITEM.put(ItemID._4DOSE1ANTIDRAGON, "antifire_potion");
 		OSRS_ITEM_TO_BAG_ITEM.put(ItemID.CURRY, "curry");
 		OSRS_ITEM_TO_BAG_ITEM.put(ItemID._4DOSE1ENERGY, "energy_potion");
@@ -216,22 +213,9 @@ public final class ItemRegistry
 		reg(new ItemDefinition(id, name, ItemDefinition.Category.CONSUMABLE, price, heal, cures, restoresPp, null, description, badges));
 	}
 
-	private static void held(String id, String name, int price, int badges, HeldEffect effect, int strength, String description)
+	private static void boost(String id, String name, int price, int badges, String statChanges)
 	{
-		reg(ItemDefinition.held(id, name, price, badges, effect, strength, null, description));
-	}
-
-	private static void eliteHeld(String id, String name, HeldEffect effect, int strength, String description)
-	{
-		held(id, name, 0, 0, effect, strength, description);
-		ELITE_HELD_ITEMS.add(ITEMS.get(id));
-	}
-
-	private static void typeHeld(String id, String name, RuneType type)
-	{
-		reg(ItemDefinition.held(id, name, 0, 0, HeldEffect.TYPE_POWER, TYPE_ITEM_POWER, type,
-			type.getDisplayName() + " moves deal " + TYPE_ITEM_POWER + "% more damage."));
-		TYPE_HELD_ITEMS.computeIfAbsent(type, t -> new ArrayList<>()).add(ITEMS.get(id));
+		reg(ItemDefinition.boost(id, name, price, badges, StatChange.parse(statChanges)));
 	}
 
 	/**
@@ -281,37 +265,6 @@ public final class ItemRegistry
 			}
 		}
 		return list;
-	}
-
-	/**
-	 * Rolls the held item an elite drops: half the time one tied to its type, otherwise one any elite can drop.
-	 */
-	public static ItemDefinition rollEliteHeldItem(RuneType primary, RuneType secondary, Random rng)
-	{
-		if (rng.nextBoolean())
-		{
-			List<ItemDefinition> items = TYPE_HELD_ITEMS.get(secondary != null && rng.nextBoolean() ? secondary : primary);
-			return items.get(rng.nextInt(items.size()));
-		}
-		return ELITE_HELD_ITEMS.get(rng.nextInt(ELITE_HELD_ITEMS.size()));
-	}
-
-	/**
-	 * The first item that boosts moves of the type.
-	 */
-	public static ItemDefinition getTypeHeldItem(RuneType type)
-	{
-		return TYPE_HELD_ITEMS.get(type).get(0);
-	}
-
-	/**
-	 * The held items that wild elites drop.
-	 */
-	public static List<ItemDefinition> getEliteDrops()
-	{
-		List<ItemDefinition> drops = new ArrayList<>(ELITE_HELD_ITEMS);
-		TYPE_HELD_ITEMS.values().forEach(drops::addAll);
-		return drops;
 	}
 
 	public static BallTier getBallForBar(int osrsItemId)

@@ -8,6 +8,7 @@ public class MonsterInstance
 {
 	public static final int MAX_LEVEL = 100;
 	private static final int OUT_OF_BATTLE_DAMAGE_DIVISOR = 20;
+	public static final int MAX_EV = 100;
 	public static final int MAX_IV = 31;
 	/** The highest IV of monsters from before MAX_IV was raised. */
 	private static final int OLD_MAX_IV = 15;
@@ -19,6 +20,8 @@ public class MonsterInstance
 	private int xp;
 	private boolean shiny;
 	private boolean elite;
+	/** How much higher all stats are than those of others like it, in percent. */
+	private int statBonus;
 	private Nature nature;
 	private PassiveAbility ability;
 	private int[] ivs = new int[6]; // 0-31
@@ -94,7 +97,7 @@ public class MonsterInstance
 		int iv = ivs[StatType.HP.ordinal()];
 		int ev = evs[StatType.HP.ordinal()];
 		int eliteBonus = elite ? 10 : 0;
-		return (int) Math.floor(((2.0 * (base + eliteBonus) + iv + ev) * level) / 100.0) + level + 10;
+		return withBonus(Math.floor(((2.0 * (base + eliteBonus) + iv + ev) * level) / 100.0) + level + 10);
 	}
 
 	/**
@@ -113,13 +116,23 @@ public class MonsterInstance
 		int eliteBonus = elite ? 10 : 0;
 		double inner = Math.floor(((2.0 * (base + eliteBonus) + iv + ev) * level) / 100.0) + 5.0;
 		double mod = nature == null ? 1.0 : nature.getModifier(stat);
-		return Math.max(1, (int) Math.floor(inner * mod));
+		return Math.max(1, withBonus(Math.floor(inner * mod)));
+	}
+
+	private int withBonus(double stat)
+	{
+		return (int) Math.floor(stat * (100 + statBonus) / 100.0);
+	}
+
+	public void setStatBonus(int statBonus)
+	{
+		this.statBonus = statBonus;
 	}
 
 	public void addEv(StatType stat, int amount)
 	{
 		int idx = stat.ordinal();
-		evs[idx] = Math.max(0, Math.min(100, evs[idx] + amount));
+		evs[idx] = Math.max(0, Math.min(MAX_EV, evs[idx] + amount));
 	}
 
 	/**

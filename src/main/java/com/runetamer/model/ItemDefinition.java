@@ -1,7 +1,11 @@
 package com.runetamer.model;
 
 import java.util.Collections;
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.StringJoiner;
+import java.util.stream.Collectors;
 
 public class ItemDefinition
 {
@@ -27,9 +31,11 @@ public class ItemDefinition
 	private final String teachesMoveId;
 	private final String description;
 	private final int requiredBadges;
-	private final HeldEffect heldEffect;
-	private final int heldStrength;
+	private final Map<HeldEffect, Integer> heldEffects;
 	private final RuneType heldType;
+	private final String heldFamily;
+	private final List<StatChange> boosts;
+	private final int xpPercent;
 
 	public ItemDefinition(
 		String id,
@@ -44,7 +50,7 @@ public class ItemDefinition
 		int requiredBadges)
 	{
 		this(id, name, category, shopPrice, healAmount, cures, restoresPp, teachesMoveId, description,
-			requiredBadges, null, 0, null);
+			requiredBadges, Collections.emptyMap(), null, null, Collections.emptyList(), 0);
 	}
 
 	private ItemDefinition(
@@ -58,9 +64,11 @@ public class ItemDefinition
 		String teachesMoveId,
 		String description,
 		int requiredBadges,
-		HeldEffect heldEffect,
-		int heldStrength,
-		RuneType heldType)
+		Map<HeldEffect, Integer> heldEffects,
+		RuneType heldType,
+		String heldFamily,
+		List<StatChange> boosts,
+		int xpPercent)
 	{
 		this.id = id;
 		this.name = name;
@@ -72,19 +80,43 @@ public class ItemDefinition
 		this.teachesMoveId = teachesMoveId;
 		this.description = description;
 		this.requiredBadges = requiredBadges;
-		this.heldEffect = heldEffect;
-		this.heldStrength = heldStrength;
+		this.heldEffects = Collections.unmodifiableMap(heldEffects);
 		this.heldType = heldType;
+		this.heldFamily = heldFamily;
+		this.boosts = Collections.unmodifiableList(boosts);
+		this.xpPercent = xpPercent;
 	}
 
 	/**
-	 * Creates a held item. A price of 0 means shops never sell it.
+	 * Creates a held item. A price of 0 means shops never sell it. The type and the family are those that some effects are about, or null.
 	 */
 	public static ItemDefinition held(String id, String name, int shopPrice, int requiredBadges,
-		HeldEffect effect, int strength, RuneType type, String description)
+		Map<HeldEffect, Integer> effects, RuneType type, String family)
 	{
-		return new ItemDefinition(id, name, Category.HELD_ITEM, shopPrice, 0, Collections.emptySet(), false, null, description,
-			requiredBadges, effect, strength, type);
+		StringJoiner description = new StringJoiner(" ");
+		effects.forEach((effect, strength) -> description.add(effect.describe(strength, type, family)));
+		return new ItemDefinition(id, name, Category.HELD_ITEM, shopPrice, 0, Collections.emptySet(), false, null, description.toString(),
+			requiredBadges, effects, type, family, Collections.emptyList(), 0);
+	}
+
+	/**
+	 * Creates a potion that raises stats until the monster leaves the battle.
+	 */
+	public static ItemDefinition boost(String id, String name, int shopPrice, int requiredBadges, List<StatChange> boosts)
+	{
+		String description = boosts.stream().map(StatChange::describe).collect(Collectors.joining(", ", "", " until it leaves the battle."));
+		return new ItemDefinition(id, name, Category.CONSUMABLE, shopPrice, 0, Collections.emptySet(), false, null, description,
+			requiredBadges, Collections.emptyMap(), null, null, boosts, 0);
+	}
+
+	/**
+	 * Creates a drink that gives a share of the XP between two levels. It can't be used in battle, and shops never sell it.
+	 */
+	public static ItemDefinition xp(String id, String name, int xpPercent)
+	{
+		return new ItemDefinition(id, name, Category.CONSUMABLE, 0, 0, Collections.emptySet(), false, null,
+			"Gives " + xpPercent + "% of the XP between a monster's level and the next. Not for use in battle.",
+			0, Collections.emptyMap(), null, null, Collections.emptyList(), xpPercent);
 	}
 
 	/**
@@ -108,15 +140,23 @@ public class ItemDefinition
 	 */
 	public int getHeldStrength(HeldEffect effect)
 	{
-		return heldEffect == effect ? heldStrength : 0;
+		return heldEffects.getOrDefault(effect, 0);
 	}
 
 	/**
-	 * The type of the moves a type item boosts and of the elites that drop it, or null.
+	 * The type that a held item is about, or null.
 	 */
 	public RuneType getHeldType()
 	{
 		return heldType;
+	}
+
+	/**
+	 * The family of monsters that a held item is made against, or null.
+	 */
+	public String getHeldFamily()
+	{
+		return heldFamily;
 	}
 
 	public String getId()
@@ -150,6 +190,22 @@ public class ItemDefinition
 	public Set<StatusCondition> getCures()
 	{
 		return cures;
+	}
+
+	/**
+	 * How a potion changes the stats of the monster in battle.
+	 */
+	public List<StatChange> getBoosts()
+	{
+		return boosts;
+	}
+
+	/**
+	 * How much of the XP between two levels a monster gets from this item, or 0 if it gives none.
+	 */
+	public int getXpPercent()
+	{
+		return xpPercent;
 	}
 
 	public boolean isRestoresPp()

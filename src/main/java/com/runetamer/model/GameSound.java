@@ -9,59 +9,65 @@ import net.runelite.api.gameval.SoundEffectID;
  */
 public final class GameSound
 {
-	private static final GameSound WEAK_HIT = battle("WEAK_HIT", SoundEffectID.WOOD_SWORD_CRUSH);
-	private static final GameSound HIT = battle("HIT", SoundEffectID.UNARMED_PUNCH);
-	private static final GameSound STRONG_HIT = battle("STRONG_HIT", SoundEffectID.GRANITE_MAUL);
-	public static final GameSound RAISE_STATS = battle("RAISE_STATS", SoundEffectID.PRAYER_BOOST);
-	private static final GameSound LOWER_STATS = battle("LOWER_STATS", SoundEffectID.CURSE_ALL);
-	private static final GameSound AFFLICT = battle("AFFLICT", SoundEffectID.CONFUSE_ALL);
+	/**
+	 * What a sound belongs to. Each can be turned off in the settings.
+	 */
+	public enum Kind
+	{
+		MOVES,
+		DEATHS,
+		ORBS,
+		REWARDS,
+		EVOLUTION,
+		ALERTS
+	}
 
-	public static final GameSound THROW_BALL = battle("THROW_BALL", SoundEffectID.THROW);
-	public static final GameSound BALL_CLOSE = battle("BALL_CLOSE", SoundEffectID.HUNTING_BOXTRAP);
-	public static final GameSound BALL_SHAKE = battle("BALL_SHAKE", SoundEffectID.HUNTING_LAYBOXTRAP);
-	public static final GameSound BROKE_FREE = battle("BROKE_FREE", SoundEffectID.HUNTING_SMOKEPUFF_ESCAPE);
-	public static final GameSound CAUGHT = battle("CAUGHT", SoundEffectID.FANFARE);
-	public static final GameSound FLEE = battle("FLEE", SoundEffectID.RUNONSPOT);
-	public static final GameSound LOOT = battle("LOOT", SoundEffectID.COINS_JINGLE_1);
-	public static final GameSound LEVEL_UP = battle("LEVEL_UP", SoundEffectID.TRAILBLAZER_UNLOCK_TWUNKLES);
+	private static final GameSound WEAK_HIT = new GameSound(Kind.MOVES, "WEAK_HIT", SoundEffectID.WOOD_SWORD_CRUSH);
+	private static final GameSound HIT = new GameSound(Kind.MOVES, "HIT", SoundEffectID.UNARMED_PUNCH);
+	private static final GameSound STRONG_HIT = new GameSound(Kind.MOVES, "STRONG_HIT", SoundEffectID.GRANITE_MAUL);
+	public static final GameSound RAISE_STATS = new GameSound(Kind.MOVES, "RAISE_STATS", SoundEffectID.PRAYER_BOOST);
+	private static final GameSound LOWER_STATS = new GameSound(Kind.MOVES, "LOWER_STATS", SoundEffectID.CURSE_ALL);
+	private static final GameSound AFFLICT = new GameSound(Kind.MOVES, "AFFLICT", SoundEffectID.CONFUSE_ALL);
 
-	/** The encounter token of a boss. */
-	public static final GameSound BOSS_TOKEN = battle("BOSS_TOKEN", SoundEffectID.TRAILBLAZER_UNLOCK_POWER);
+	public static final GameSound THROW_BALL = new GameSound(Kind.ORBS, "THROW_BALL", SoundEffectID.THROW);
+	public static final GameSound BALL_CLOSE = new GameSound(Kind.ORBS, "BALL_CLOSE", SoundEffectID.HUNTING_BOXTRAP);
+	public static final GameSound BALL_SHAKE = new GameSound(Kind.ORBS, "BALL_SHAKE", SoundEffectID.HUNTING_LAYBOXTRAP);
+	public static final GameSound BROKE_FREE = new GameSound(Kind.ORBS, "BROKE_FREE", SoundEffectID.HUNTING_SMOKEPUFF_ESCAPE);
+	public static final GameSound CAUGHT = new GameSound(Kind.ORBS, "CAUGHT", SoundEffectID.FANFARE);
+	public static final GameSound FLEE = new GameSound(Kind.MOVES, "FLEE", SoundEffectID.RUNONSPOT);
+	public static final GameSound LOOT = new GameSound(Kind.REWARDS, "LOOT", SoundEffectID.COINS_JINGLE_1);
+	public static final GameSound LEVEL_UP = new GameSound(Kind.REWARDS, "LEVEL_UP", SoundEffectID.TRAILBLAZER_UNLOCK_TWUNKLES);
 
-	public static final GameSound EVOLUTION_START = evolution("EVOLUTION_START", SoundEffectID.SPIRIT_TRANSFORM_START);
-	public static final GameSound EVOLUTION_END = evolution("EVOLUTION_END", SoundEffectID.FANFARE);
-	public static final GameSound EVOLUTION_SPARKLE = evolution("EVOLUTION_SPARKLE", SoundEffectID.TRAILBLAZER_UNLOCK_TWUNKLES);
+	/** The banners over the game. */
+	public static final GameSound TOKEN_ALERT = new GameSound(Kind.ALERTS, "TOKEN_ALERT", SoundEffectID.TRAILBLAZER_UNLOCK_POWER);
+	public static final GameSound ELITE_ALERT = new GameSound(Kind.ALERTS, "ELITE_ALERT", SoundEffectID.GODWARS_GONG);
+	public static final GameSound ROAMER_ALERT = new GameSound(Kind.ALERTS, "ROAMER_ALERT", SoundEffectID.HOWL1);
+	public static final GameSound STORAGE_ALERT = new GameSound(Kind.ALERTS, "STORAGE_ALERT", SoundEffectID.BANK_BELL);
+
+	public static final GameSound EVOLUTION_START = new GameSound(Kind.EVOLUTION, "EVOLUTION_START", SoundEffectID.SPIRIT_TRANSFORM_START);
+	public static final GameSound EVOLUTION_END = new GameSound(Kind.EVOLUTION, "EVOLUTION_END", SoundEffectID.FANFARE);
+	public static final GameSound EVOLUTION_SPARKLE = new GameSound(Kind.EVOLUTION, "EVOLUTION_SPARKLE", SoundEffectID.TRAILBLAZER_UNLOCK_TWUNKLES);
 	/** A rising scale for while a monster changes its shape. */
 	public static final List<GameSound> EVOLUTION_NOTES = Arrays.asList(
-		evolution("NOTE_1", SoundEffectID.CHARMFLUTE_LOW_C),
-		evolution("NOTE_2", SoundEffectID.CHARMFLUTE_LOW_E),
-		evolution("NOTE_3", SoundEffectID.CHARMFLUTE_LOW_G),
-		evolution("NOTE_4", SoundEffectID.CHARMFLUTE_LOW_A),
-		evolution("NOTE_5", SoundEffectID.CHARMFLUTE_C),
-		evolution("NOTE_6", SoundEffectID.CHARMFLUTE_D),
-		evolution("NOTE_7", SoundEffectID.CHARMFLUTE_E),
-		evolution("NOTE_8", SoundEffectID.CHARMFLUTE_G),
-		evolution("NOTE_9", SoundEffectID.CHARMFLUTE_A));
+		new GameSound(Kind.EVOLUTION, "NOTE_1", SoundEffectID.CHARMFLUTE_LOW_C),
+		new GameSound(Kind.EVOLUTION, "NOTE_2", SoundEffectID.CHARMFLUTE_LOW_E),
+		new GameSound(Kind.EVOLUTION, "NOTE_3", SoundEffectID.CHARMFLUTE_LOW_G),
+		new GameSound(Kind.EVOLUTION, "NOTE_4", SoundEffectID.CHARMFLUTE_LOW_A),
+		new GameSound(Kind.EVOLUTION, "NOTE_5", SoundEffectID.CHARMFLUTE_C),
+		new GameSound(Kind.EVOLUTION, "NOTE_6", SoundEffectID.CHARMFLUTE_D),
+		new GameSound(Kind.EVOLUTION, "NOTE_7", SoundEffectID.CHARMFLUTE_E),
+		new GameSound(Kind.EVOLUTION, "NOTE_8", SoundEffectID.CHARMFLUTE_G),
+		new GameSound(Kind.EVOLUTION, "NOTE_9", SoundEffectID.CHARMFLUTE_A));
 
+	private final Kind kind;
 	private final String name;
 	private final int soundId;
-	private final boolean evolution;
 
-	private GameSound(String name, int soundId, boolean evolution)
+	private GameSound(Kind kind, String name, int soundId)
 	{
+		this.kind = kind;
 		this.name = name;
 		this.soundId = soundId;
-		this.evolution = evolution;
-	}
-
-	private static GameSound battle(String name, int soundId)
-	{
-		return new GameSound(name, soundId, false);
-	}
-
-	private static GameSound evolution(String name, int soundId)
-	{
-		return new GameSound(name, soundId, true);
 	}
 
 	/**
@@ -69,7 +75,7 @@ public final class GameSound
 	 */
 	public static GameSound forDeath(int soundId)
 	{
-		return battle("DEATH", soundId);
+		return new GameSound(Kind.DEATHS, "DEATH", soundId);
 	}
 
 	/**
@@ -81,7 +87,7 @@ public final class GameSound
 		{
 			return move.isSelfOnly() ? RAISE_STATS : move.getInflictsStatus() == StatusCondition.NONE && move.getFieldEffect() == null ? LOWER_STATS : AFFLICT;
 		}
-		return battle("MOVE_" + move.getType(),
+		return new GameSound(Kind.MOVES, "MOVE_" + move.getType(),
 			move.getCategory() == MoveCategory.PHYSICAL ? getSwingSound(move.getType()) : getCastSound(move.getType()));
 	}
 
@@ -150,7 +156,7 @@ public final class GameSound
 			return STRONG_HIT;
 		}
 		return move.getCategory() == MoveCategory.MAGIC
-			? battle("MAGIC_HIT_" + move.getType(), getMagicHitSound(move.getType()))
+			? new GameSound(Kind.MOVES, "MAGIC_HIT_" + move.getType(), getMagicHitSound(move.getType()))
 			: effectiveness < 1.0 ? WEAK_HIT : HIT;
 	}
 
@@ -186,12 +192,9 @@ public final class GameSound
 		return soundId;
 	}
 
-	/**
-	 * Whether the sound belongs to an evolution rather than to a battle.
-	 */
-	public boolean isEvolution()
+	public Kind getKind()
 	{
-		return evolution;
+		return kind;
 	}
 
 	@Override

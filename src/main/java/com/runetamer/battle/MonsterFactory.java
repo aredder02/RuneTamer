@@ -20,6 +20,8 @@ public final class MonsterFactory
 	/** The lowest IV of shinies and elites. */
 	private static final int MIN_SPECIAL_IV = 20;
 	private static final int MAX_MOVES = 4;
+	/** Together with their higher level and IVs, it makes wild elites about 60% stronger than others. */
+	private static final int ELITE_STAT_BONUS = 25;
 	private static final Random RNG = new Random();
 
 	private MonsterFactory()
@@ -68,6 +70,10 @@ public final class MonsterFactory
 
 		List<MoveSlot> moves = buildStartingMoves(species, level);
 		MonsterInstance instance = new MonsterInstance(species.getId(), level, shiny, elite, nature, ability, ivs, moves);
+		if (elite)
+		{
+			instance.setStatBonus(ELITE_STAT_BONUS);
+		}
 		instance.healFull(species);
 		return instance;
 	}

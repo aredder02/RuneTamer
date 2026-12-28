@@ -54,7 +54,7 @@ public final class ItemUse
 		if (item.isRestoresPp() && mon.lacksPp())
 		{
 			mon.getMoves().forEach(MoveSlot::restore);
-			effects.add("The PP of all moves of " + name + " were restored.");
+			effects.add("The RP of all moves of " + name + " were restored.");
 		}
 		return effects;
 	}

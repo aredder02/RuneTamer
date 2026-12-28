@@ -1,4 +1,4 @@
-# species	move name	type	P=physical M=magic	power	accuracy	PP	flags (C=high crit, +=strikes first)	status	status chance	description	stat changes as in moves.tsv
+# species	move name	type	P=physical M=magic	power	accuracy	RP	flags (C=high crit, +=strikes first)	status	status chance	description	stat changes as in moves.tsv
 hespori	Flower Burst	NATURE	M	95	95	5		STUN	20	Explosive pollen from its blooming flowers.	
 chaos_elemental	Confusion Orb	CHAOS	M	105	90	5	C	STUN	30	Scrambles the foe's gear and senses.	
 kraken	Whirlpool Grasp	WATER	M	105	95	5		STUN	20	Tentacles drag the foe beneath the cove.	
@@ -21,7 +21,7 @@ moss_guardian	Mossy Fist	EARTH	P	85	95	5		POISON	15	A heavy fist wrapped in livi
 ahrim_the_blighted	Blighted Aura	DEATH	M	90	95	5		STUN	25	Saps the foe's strength with dark magic.	foe:ATK:-1:50
 karil_the_tainted	Tainted Shot	DEATH	P	85	100	5	+		0	A bolt rack loosed before the foe can move.	foe:SPEED:-1:50
 dharok_the_wretched	Wretched Strength	DEATH	P	110	80	5	C		0	All of Dharok's pain in one greataxe swing.	self:ATK:1:50
-guthan_the_infested	Infestation	DEATH	P	90	95	5		POISON	30	A spear thrust that festers.	
+guthan_the_infested	Infested Spear	DEATH	P	90	95	5		POISON	30	A spear thrust that festers.	
 torag_the_corrupted	Corrupted Hammers	DEATH	P	90	95	5		STUN	25	Twin hammers that sap all energy.	foe:SPEED:-1:50
 verac_the_defiled	Defiled Flail	DEATH	P	90	100	5	C		0	No armour or prayer stops this flail.	
 obor	Giant's Club	EARTH	P	90	90	5		STUN	30	Knocks the foe across the lair.	
