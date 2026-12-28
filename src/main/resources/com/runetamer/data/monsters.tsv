@@ -262,7 +262,7 @@ flesh_crawler	Flesh Crawler		NORMAL		35	63	78	58	38	56	72	150
 ocelot	Ocelot		NORMAL		35	66	71	72	38	62	68	150	
 archer	Archer	Archer (Ardougne)	NORMAL		37	68	76	66	39	63	62	148	
 cave_lizard	Cave lizard		NATURE		37	61	72	71	39	62	71	148	
-chaos_druid_warrior	Chaos druid warrior		CHAOS	NATURE	37	67	74	70	39	58	67	148	
+chaos_druid_warrior	Chaos druid warrior		CHAOS	NATURE	37	82	88	80	50	68	74	148	
 cockatrice	Cockatrice		NATURE		37	66	70	73	39	70	68	148	S
 growthling	Growthling		NORMAL		37	55	72	72	39	62	71	148	
 ice_elemental	Ice elemental	Ice elemental (Royal Titans)	WATER		37	67	66	66	66	66	71	148	
@@ -391,7 +391,7 @@ vampyre_juvinate	Vampyre Juvinate		BLOOD	FIRE	59	70	72	69	71	70	76	136
 baby_sea_kraken	Baby sea kraken		WATER		60	70	41	79	75	58	72	135	
 broodoo_victim	Broodoo victim		MIND		60	75	41	69	82	77	67	135	
 phrin_shade	Phrin Shade		DEATH		60	71	79	75	41	64	77	135	
-pyrelord	Pyrelord		FIRE	CHAOS	60	74	81	73	41	62	73	135	S
+pyrelord	Pyrelord		FIRE	CHAOS	60	84	88	82	46	70	78	135	S
 revenant_hobgoblin	Revenant hobgoblin		DEATH		60	73	73	67	72	88	77	135	
 basilisk	Basilisk		NATURE		61	73	71	82	41	85	73	135	S
 corrupted_unicorn	Corrupted Unicorn		CHAOS	NATURE	61	67	81	59	64	62	73	135	
@@ -552,7 +552,7 @@ ice_wolf	Ice wolf		WATER		96	74	86	80	45	69	79	120
 warped_terrorbird	Warped Terrorbird		AIR		96	81	83	61	79	72	79	120	S
 armadylean_guard	Armadylean guard		AIR		97	80	78	76	76	78	79	120	
 corrupted_wolf	Corrupted Wolf		CHAOS		97	68	91	57	61	59	79	120	
-flaming_pyrelord	Flaming pyrelord		FIRE	CHAOS	97	79	87	79	45	68	79	120	S
+flaming_pyrelord	Flaming pyrelord		FIRE	CHAOS	97	90	94	86	50	74	84	120	S
 wyrm	Wyrm		NATURE	AIR	97	79	77	77	77	96	75	120	S
 ahrim_the_blighted	Ahrim the Blighted		DEATH		98	77	45	84	84	105	72	83	B
 ancient_wizard	Ancient Wizard		MIND		98	75	87	53	76	68	83	119	
@@ -668,7 +668,7 @@ skeleton_warlord	Skeleton warlord		DEATH		132	81	88	88	47	73	87	108
 tar_monster	Tar Monster		NORMAL		132	85	91	84	47	72	83	108	
 manta_ray	Manta ray	Manta ray (monster)	WATER		133	85	95	76	47	64	79	108	
 tzhaar_xil	TzHaar-Xil		FIRE		133	81	87	83	67	77	87	108	
-infernal_pyrelord	Infernal pyrelord		FIRE	CHAOS	134	85	92	83	47	71	83	108	S
+infernal_pyrelord	Infernal pyrelord		FIRE	CHAOS	134	92	98	88	50	76	86	108	S
 monstrous_basilisk	Monstrous basilisk		NATURE		135	84	85	91	47	99	80	108	S
 revenant_dragon	Revenant dragon		DEATH	AIR	135	83	84	74	84	100	66	108	
 undead_binder	Undead binder		DEATH		135	78	75	92	65	67	82	108	

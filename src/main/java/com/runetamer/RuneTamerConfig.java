@@ -3,7 +3,9 @@ package com.runetamer;
 import net.runelite.client.config.Config;
 import net.runelite.client.config.ConfigGroup;
 import net.runelite.client.config.ConfigItem;
+import net.runelite.client.config.Notification;
 import net.runelite.client.config.Range;
+import net.runelite.client.config.Units;
 
 @ConfigGroup("runetamer")
 public interface RuneTamerConfig extends Config
@@ -11,7 +13,7 @@ public interface RuneTamerConfig extends Config
 	@ConfigItem(
 		keyName = "trackNpcKills",
 		name = "Bank Encounters on Kills",
-		description = "Bank a RuneTamer encounter token when defeating OSRS monsters. Bosses and raid bosses have a 1/5 chance per kill."
+		description = "Bank a RuneTamer encounter token when defeating OSRS monsters, and earn back free heals. Bosses and raid bosses have a 1/5 chance per kill."
 	)
 	default boolean trackNpcKills()
 	{
@@ -21,7 +23,7 @@ public interface RuneTamerConfig extends Config
 	@ConfigItem(
 		keyName = "npcTrainers",
 		name = "NPC Trainer Challenges",
-		description = "Add a right-click Challenge option to townsfolk/NPCs to fight their team for high XP & coins."
+		description = "Add right-click options to NPCs: Challenge for trainers, and the shops and rewards of RuneTamer."
 	)
 	default boolean npcTrainers()
 	{
@@ -29,9 +31,33 @@ public interface RuneTamerConfig extends Config
 	}
 
 	@ConfigItem(
+		keyName = "trainerCooldown",
+		name = "Trainer Cooldown",
+		description = "How long NPC trainers rest after you beat them. 0 lets you challenge them again at once. Slayer masters never rest."
+	)
+	@Range(max = 1440)
+	@Units(Units.MINUTES)
+	default int trainerCooldown()
+	{
+		return 10;
+	}
+
+	@ConfigItem(
+		keyName = "gymCooldown",
+		name = "Gym Cooldown",
+		description = "How long gym leaders, the Grandmasters and the champion rest after you beat them. 0 lets you challenge them again at once."
+	)
+	@Range(max = 1440)
+	@Units(Units.MINUTES)
+	default int gymCooldown()
+	{
+		return 10;
+	}
+
+	@ConfigItem(
 		keyName = "healAnywhere",
 		name = "Heal Anywhere",
-		description = "Allow healing from the sidebar instead of only at altars, priests and other healers."
+		description = "Allow healing from the sidebar instead of only at altars, priests and other healers. It uses free heals or coins as well."
 	)
 	default boolean healAnywhere()
 	{
@@ -52,7 +78,7 @@ public interface RuneTamerConfig extends Config
 	@ConfigItem(
 		keyName = "chatNotifications",
 		name = "Chat Notifications",
-		description = "Show RuneTamer chat notifications for banked encounters, roaming spawns, and rare balls."
+		description = "Show RuneTamer chat notifications for banked encounters, roaming spawns, rare balls and status conditions that wear off."
 	)
 	default boolean chatNotifications()
 	{
@@ -60,9 +86,29 @@ public interface RuneTamerConfig extends Config
 	}
 
 	@ConfigItem(
+		keyName = "bossTokenAlert",
+		name = "Boss Token Alert",
+		description = "Show a banner over the game and play a sound when a boss gives an encounter token."
+	)
+	default boolean bossTokenAlert()
+	{
+		return true;
+	}
+
+	@ConfigItem(
+		keyName = "bossTokenNotification",
+		name = "Boss Token Notification",
+		description = "Send a RuneLite notification when a boss gives an encounter token."
+	)
+	default Notification bossTokenNotification()
+	{
+		return Notification.ON;
+	}
+
+	@ConfigItem(
 		keyName = "evolutionSound",
 		name = "Evolution Sound",
-		description = "Play a sound when a monster evolves. Battle sounds have their own button in the battle window."
+		description = "Play sounds while a monster evolves. Battle sounds have their own button in the battle window."
 	)
 	default boolean evolutionSound()
 	{

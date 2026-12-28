@@ -7,6 +7,10 @@ import java.util.UUID;
 public class MonsterInstance
 {
 	public static final int MAX_LEVEL = 100;
+	private static final int OUT_OF_BATTLE_DAMAGE_DIVISOR = 20;
+	public static final int MAX_IV = 31;
+	/** The highest IV of monsters from before MAX_IV was raised. */
+	private static final int OLD_MAX_IV = 15;
 
 	private String uid;
 	private String speciesId;
@@ -17,10 +21,14 @@ public class MonsterInstance
 	private boolean elite;
 	private Nature nature;
 	private PassiveAbility ability;
-	private int[] ivs = new int[6]; // 0-15
+	private int[] ivs = new int[6]; // 0-31
+	/** The maximum the IVs were rolled with, or 0 in saves that do not have it yet. */
+	private int ivScale;
 	private int[] evs = new int[6]; // 0-100
 	private int currentHp;
 	private StatusCondition status = StatusCondition.NONE;
+	/** How long the monster has had its status condition outside of battle. */
+	private int statusMinutes;
 	private List<MoveSlot> moves = new ArrayList<>();
 	private String heldItemId;
 	private boolean evolutionStopped;
@@ -42,6 +50,7 @@ public class MonsterInstance
 		List<MoveSlot> moves)
 	{
 		this.uid = UUID.randomUUID().toString();
+		this.ivScale = MAX_IV;
 		this.speciesId = speciesId;
 		this.level = Math.max(1, Math.min(MAX_LEVEL, level));
 		this.xp = xpForLevel(this.level);
@@ -53,11 +62,26 @@ public class MonsterInstance
 		{
 			for (int i = 0; i < 6; i++)
 			{
-				this.ivs[i] = Math.max(0, Math.min(15, ivs[i]));
+				this.ivs[i] = Math.max(0, Math.min(MAX_IV, ivs[i]));
 			}
 		}
 		this.moves = moves == null ? new ArrayList<>() : new ArrayList<>(moves);
-		this.status = StatusCondition.NONE;
+		setStatus(StatusCondition.NONE);
+	}
+
+	/**
+	 * Raises the IVs of a monster from an older save to the current maximum.
+	 */
+	void convertOldIvs()
+	{
+		if (ivScale == 0)
+		{
+			for (int i = 0; i < ivs.length; i++)
+			{
+				ivs[i] = Math.round((float) Math.min(OLD_MAX_IV, ivs[i]) * MAX_IV / OLD_MAX_IV);
+			}
+			ivScale = MAX_IV;
+		}
 	}
 
 	/**
@@ -98,10 +122,23 @@ public class MonsterInstance
 		evs[idx] = Math.max(0, Math.min(100, evs[idx] + amount));
 	}
 
+	/**
+	 * Whether the monster lacks HP or PP or has a status condition.
+	 */
+	public boolean needsHealing(MonsterSpecies species)
+	{
+		return currentHp < getMaxHp(species) || status != StatusCondition.NONE || lacksPp();
+	}
+
+	public boolean lacksPp()
+	{
+		return moves != null && moves.stream().anyMatch(slot -> slot.getCurrentPp() < slot.getMaxPp());
+	}
+
 	public void healFull(MonsterSpecies species)
 	{
 		this.currentHp = getMaxHp(species);
-		this.status = StatusCondition.NONE;
+		setStatus(StatusCondition.NONE);
 		this.vengeanceUsed = false;
 		if (moves != null)
 		{
@@ -300,6 +337,31 @@ public class MonsterInstance
 	public void setStatus(StatusCondition status)
 	{
 		this.status = status == null ? StatusCondition.NONE : status;
+		this.statusMinutes = 0;
+	}
+
+	/**
+	 * Lets a minute outside of battle pass. Poison and burns hurt, but never knock the monster out, and all conditions
+	 * except poison wear off. Returns the condition that wore off, or NONE.
+	 */
+	public StatusCondition passMinute(MonsterSpecies species)
+	{
+		StatusCondition current = getStatus();
+		if (current == StatusCondition.NONE || isFainted())
+		{
+			return StatusCondition.NONE;
+		}
+		if (current.isDamaging())
+		{
+			currentHp = Math.max(1, currentHp - Math.max(1, getMaxHp(species) / OUT_OF_BATTLE_DAMAGE_DIVISOR));
+		}
+		statusMinutes++;
+		if (current.getMinutes() == 0 || statusMinutes < current.getMinutes())
+		{
+			return StatusCondition.NONE;
+		}
+		setStatus(StatusCondition.NONE);
+		return current;
 	}
 
 	public List<MoveSlot> getMoves()

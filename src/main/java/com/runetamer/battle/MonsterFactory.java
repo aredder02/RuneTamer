@@ -11,12 +11,14 @@ import com.runetamer.model.PassiveAbility;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Random;
 
 public final class MonsterFactory
 {
-	private static final int MAX_IV = 15;
-	private static final int MIN_SPECIAL_IV = 10;
+	private static final int MAX_IV = MonsterInstance.MAX_IV;
+	/** The lowest IV of shinies and elites. */
+	private static final int MIN_SPECIAL_IV = 20;
 	private static final int MAX_MOVES = 4;
 	private static final Random RNG = new Random();
 
@@ -68,6 +70,34 @@ public final class MonsterFactory
 		MonsterInstance instance = new MonsterInstance(species.getId(), level, shiny, elite, nature, ability, ivs, moves);
 		instance.healFull(species);
 		return instance;
+	}
+
+	/**
+	 * Turns a monster into another species and heals it. It only keeps its ability if the new species can have it too.
+	 * Returns whether its ability changed.
+	 */
+	public static boolean evolve(MonsterInstance monster, MonsterSpecies target)
+	{
+		monster.setSpeciesId(target.getId());
+		boolean changed = fitAbility(monster, target);
+		monster.healFull(target);
+		return changed;
+	}
+
+	/**
+	 * Gives a monster one of the abilities of its species if it has one that the species can't have.
+	 * Returns whether its ability changed.
+	 */
+	public static boolean fitAbility(MonsterInstance monster, MonsterSpecies species)
+	{
+		List<PassiveAbility> abilities = species.getPossibleAbilities();
+		if (abilities.contains(monster.getAbility()))
+		{
+			return false;
+		}
+		// Always the same one for a monster, so there is nothing to gain from trying again
+		monster.setAbility(abilities.get(Math.floorMod(Objects.hashCode(monster.getUid()), abilities.size())));
+		return true;
 	}
 
 	public static List<MoveSlot> buildStartingMoves(MonsterSpecies species, int level)

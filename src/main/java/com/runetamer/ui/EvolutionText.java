@@ -44,7 +44,7 @@ final class EvolutionText
 	/**
 	 * The name of a species, or ??? until the player has seen or caught it.
 	 */
-	private static String formatName(String speciesId, PlayerSave save)
+	static String formatName(String speciesId, PlayerSave save)
 	{
 		return save.getRuneDexSeen().contains(speciesId) || save.getRuneDexCaught().contains(speciesId)
 			? SpeciesRegistry.get(speciesId).getName()

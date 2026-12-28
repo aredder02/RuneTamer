@@ -44,8 +44,8 @@ class SpeciesDialog extends JDialog
 
 	SpeciesDialog(Component parent, PlayerSave save, SpriteService spriteService, MonsterSpecies species, boolean shiny)
 	{
+		super(WindowOwner.of(parent));
 		setTitle("Runepedia - " + species.getName());
-		setAlwaysOnTop(true);
 		setDefaultCloseOperation(DISPOSE_ON_CLOSE);
 
 		JLabel header = new JLabel("<html><body style='width:430px'><b>#" + species.getDexNumber() + " " + species.getName() + "</b> &nbsp; "

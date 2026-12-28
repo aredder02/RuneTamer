@@ -1,0 +1,102 @@
+# npc names (the first is shown, a leading * also matches it as a word in a longer name)	title	team (species:level)	where to find them
+*Man	Townsfolk	goblin:5, cow:6	Most towns
+*Woman	Townsfolk	giant_frog:5, goblin:6	Most towns
+Hans	Lumbridge Guide	goblin:6, cow:7	Lumbridge Castle
+*Cook	Chef	lobster:7, cow:8	Kitchens, such as in Lumbridge Castle
+Romeo	Lovesick Poet	bird:6, duck:7	Varrock Square
+Juliet	Romeo's Beloved	unicorn_foal:7, seagull:8	West of Varrock
+Fred the Farmer	Sheep Farmer	chicken:7, cow:8, large_chicken:10	North of Lumbridge
+*Farmer	Local Farmer	cow:8, giant_spider:9	Farms
+Bob	Axe Seller	goblin:9, small_lizard:9, giant_rat:10	Lumbridge
+Ned	Rope Maker	seagull:9, crab:10	Draynor Village
+Morgan	Vampyre Victim	bat:9, zombie:11	Draynor Village
+Leela	Desert Spy	jackal:10, desert_lizard:11	East of Draynor Village
+Aris	Fortune Teller	bat:9, imp:10, wizard:11	Varrock Square
+Reldo	Librarian	dark_wizard:10, wizard:11	Varrock Palace
+Thessalia	Fashion Expert	monkey:10, unicorn:12	Varrock
+*Shopkeeper|*Shop keeper|*Shop assistant	Merchant	imp:9, terrorbird:10	General stores
+*Monk	Monastery Monk	monk:10, giant_frog:11	Monastery west of Edgeville
+Town Crier	Bringer of News	duck:10, rooster:11, bird:12	Large towns
+*Beggar	Down on His Luck	rat:9, giant_rat:11, crypt_rat:12	Pollnivneach and other towns
+*Student	Archaeology Student	skeleton:11, zombie:12	Digsite
+*Digsite workman	Excavator	rock_crab:12, golem:14	Digsite
+Curator Haig Halen	Museum Curator	mummy:16, animated_bronze_armour:17, skeleton:18	Varrock Museum
+Party Pete	Party Host	rooster:12, imp:13, unicorn:15	Falador Party Room
+Doric	Dwarven Smith	dwarf:12, rockslug:14	North of Falador
+Hatius Cosaintus	Diary Keeper	cow:12, giant_rat:13, goblin:14	Lumbridge
+Oracle	Voice of the Mountain	ice_wolf:15, ice_giant:18	Ice Mountain
+Heskel	Tree Gardener	giant_spider:13, tree_spirit:15	Falador Park
+Professor Oddenstein	Mad Scientist	chicken:12, evil_chicken:18	Draynor Manor
+*Master Farmer	Seed Collector	giant_wasp:14, giant_snail:15, giant_ant:16	Draynor Village market
+*Gardener	Gardener	giant_wasp:12, giant_snail:13	Falador and Ardougne
+*Guard	City Guard	guard:13, barbarian:14	Most cities
+*Thief	Pickpocket	thief:14, rat:14, head_thief:16	Varrock and Ardougne
+*Mugger	Street Robber	thief:13, wild_dog:15	Dark alleys
+*Highwayman	Road Robber	thief:14, black_unicorn:16	Roads near Port Sarim
+*Warrior	Desert Warrior	al_kharid_warrior:14, skeleton:15	Al Kharid Palace
+*Barbarian	Village Brawler	barbarian:15, rock_crab:16	Barbarian Village and the Outpost
+*Sailor	Deckhand	seagull:14, crab:15, lobster:17	Harbours
+Captain Tobias	Karamja Ferryman	albatross:15, lobster:17	Port Sarim
+*Wizard	Tower Mage	wizard:16, pyrefiend:18	Wizards' Tower
+Wizard Mizgog	Bead Collector	imp:15, imp:16, imp:17, pyrefiend:18	Wizards' Tower
+Wizard Traiborn	Absent-minded Mage	wizard:17, chaos_druid:18, animated_iron_armour:19	Wizards' Tower
+Ali the Camel Man	Camel Trader	jackal:16, desert_wolf:17, desert_lizard:18	Al Kharid
+Ali the Snake Charmer	Snake Charmer	scarab:17, desert_lizard:18, scorpion:19	Pollnivneach
+*Villager	Desert Villager	jackal:15, scorpion:17	Pollnivneach
+*Bedabin Nomad	Desert Nomad	desert_wolf:18, scorpion:19, mummy:21	Bedabin Camp
+*Druid	Nature Druid	druid:18, zygomite:20	Taverley
+*Dwarf	Mountain Miner	dwarf:16, chaos_dwarf:19	Dwarven Mine and Keldagrim
+Nulodion	Cannon Engineer	dwarf:19, chaos_dwarf:20, animated_steel_armour:21	South of Ice Mountain
+Thurgo	Last of the Imcando	dwarf:20, pyrefiend:21, animated_mithril_armour:23	South of Port Sarim
+*Squire	Squire	black_unicorn:18, white_knight:20	White Knights' Castle
+*Rogue	Outlaw	thief:19, wild_dog:20, head_thief:21	Varrock and the Wilderness
+*Bandit	Wilderness Bandit	lesser_demon:20, werewolf:21	Wilderness and desert camps
+*Pirate	Karamja Pirate	pirate:20, lobster:22	Brimhaven and Mos Le'Harmless
+*Black Knight	Follower of Zamorak	black_knight:21, black_unicorn:22, lesser_demon:24	Black Knights' Fortress
+*White Knight	Follower of Saradomin	white_knight:22, unicorn:23, white_knight:25	White Knights' Castle
+Sir Amik Varze	Leader of the White Knights	white_knight:25, animated_steel_armour:26, knight_of_saradomin:32	White Knights' Castle
+*H.A.M. Member|*H.A.M. Guard	Monster Hater	h_a_m_guard:18, goblin:19, thief:20	H.A.M. Hideout near Lumbridge
+*Tribesman	Jungle Hunter	tribesman:22, jungle_spider:23, jogre:25	Karamja
+*Zoo keeper	Animal Keeper	penguin:22, wolf:23, monkey:24, cyclops:27	Ardougne Zoo
+Hunting expert	Master Trapper	jaguar:23, wolf:24, grizzly_bear:26	Feldip Hills
+*Monkey Child	Banana Thief	monkey:20, monkey:22, monkey_archer:25	Ape Atoll
+*Estate agent	House Seller	animated_spade:21, golem:23, gargoyle:26	Falador, Varrock and other towns
+*Tool Leprechaun	Tool Keeper	giant_ant:20, plague_frog:22, zygomite:25	Farming patches
+Zahur	Master Herbalist	scorpion:24, cockatrice:25, basilisk:27	Nardah
+*Black Guard	Keldagrim Guard	black_guard:26, chaos_dwarf:27, black_guard:28	Keldagrim
+*Rowdy dwarf	Tavern Regular	dwarf:24, dwarf:25, black_guard_berserker:28	Keldagrim
+*Gnome|*Gnome child	Tree Gnome	gnome:22, gnome_mage:24, terrorbird:25	Tree Gnome Stronghold
+*Gnome trainer	Agility Trainer	gnome:26, mounted_terrorbird_gnome:28, bat:28	Tree Gnome Stronghold
+*Gnome guard	Stronghold Guard	gnome_guard:27, terrorbird:28, ent:30	Tree Gnome Stronghold
+Captain Errdo	Glider Pilot	gnome:27, giant_bat:28, aviancie:31	Tree Gnome Stronghold
+*Mercenary|*Guard Captain	Desert Mercenary	al_kharid_warrior:25, desert_wolf:27, scorpion:28	Desert Mining Camp
+*Watchman	Yanille Watch	ogre:28, watchman:29, guard_dog:30	Yanille
+*Khazard Guard	Soldier of Khazard	khazard_guard:26, guard_dog:28, khazard_guard:29	Fight Arena
+*Jail guard	Draynor Jailer	jail_guard:22, guard_dog:24	Draynor Village jail
+*Knight of Ardougne	Ardougne Knight	knight_of_ardougne:25, white_wolf:27, knight_of_ardougne:28	Ardougne Market
+Wizard Cromperty	Teleport Researcher	wizard:28, battle_mage:30, ice_elemental:32	Ardougne
+Martin the Master Gardener	Garden Master	ent:28, giant_wasp:29, zygomite:31	Draynor Village
+*Seer	Fremennik-taught Seer	wizard:28, infernal_mage:30, banshee:31	Seers' Village
+*Paladin	Holy Paladin	paladin:30, unicorn:31, paladin:33	Ardougne Castle
+Borrokar|Freidir|Lanzig	Fremennik Warrior	rock_crab:32, fremennik_warband_berserker:33, dagannoth:35	Rellekka
+Agnar	Fremennik Warrior	ice_wolf:33, fremennik_warband_archer:34, dagannoth:36	Rellekka
+*Market Guard	Rellekka Guard	market_guard:32, ice_wolf:34, ice_troll:36	Rellekka and Keldagrim
+Mountain Guide	Kourend Guide	big_wolf:32, lizardman:34, ice_wolf:35	Great Kourend
+Veos	Ship Captain	crab:30, bull_shark:33, hammerhead_shark:36	Port Sarim and Port Piscarilius
+Bill Teach	Pirate Captain	pirate:34, zombie_pirate:35, pirate_captain:38	Mos Le'Harmless
+Terry Balando	Archaeologist	mummy:36, skeleton_hero:37, ankou:39	Digsite
+*Tourist	Traveller	jaguar:34, frogeel:36, butterfly_ray:38	Varlamore
+*Hero	Master Hero	hero:36, basilisk:38, hero:40	Ardougne
+Gunnjorn	Outpost Champion	barbarian:36, brawler:38, lost_barbarian:40	Barbarian Outpost
+Ajjat	Attack Teacher	black_knight:38, elite_black_knight:40, warrior:40	Warriors' Guild
+Shanomi	Armour Animator	animated_mithril_armour:39, animated_adamant_armour:41, animated_rune_armour:43	Warriors' Guild
+Kamfreena	Cyclops Expert	cyclops:41, cyclops:42, cyclops:44	Warriors' Guild
+Sloane	Strength Teacher	hill_giant:41, moss_giant:43, fire_giant:45	Warriors' Guild
+Ghommal	Guardian of the Guild	ork:44, troll_general:46, ogre_chieftain:47	Warriors' Guild
+Farmer Gricoller	Tithe Farmer	giant_mosquito:38, ent:40, hespori:44	Hosidius
+*Smith	Giants' Foundry Smith	hill_giant:40, obor:46	Giants' Foundry
+*Knight of Varlamore	Fortis Knight	knight_of_varlamore:48, jaguar_warrior:50, knight_of_varlamore:52	Civitas illa Fortis
+*Vyrelord|*Vyrelady	Noble of Darkmeyer	vyrewatch:54, bloodveld:55, ancient_feral_vyre:57	Darkmeyer
+*Elf Warrior|*Elf Archer	Crystal Elf	elf_archer:56, elf_warrior:57, crystalline_wolf:58	Lletya and Prifddinas
+*Iorwerth Warrior|*Iorwerth Archer	Iorwerth Elf	iorwerth_archer:58, iorwerth_warrior:59, crystalline_unicorn:60	Tirannwn
+*TzHaar-Ket	Obsidian Guard	tzhaar_hur:58, tok_xil:60, tzhaar_ket:62	Mor Ul Rek

@@ -1,25 +1,31 @@
 package com.runetamer.data;
 
+import com.runetamer.model.FieldEffect;
 import com.runetamer.model.Move;
 import com.runetamer.model.MoveCategory;
+import com.runetamer.model.MoveTrait;
 import com.runetamer.model.RuneType;
 import com.runetamer.model.StatChange;
 import com.runetamer.model.StatusCondition;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 public final class MoveRegistry
 {
 	private static final Map<String, Move> MOVES = new LinkedHashMap<>();
+	/** Only the few moves with a field effect have this column. */
+	private static final int FIELD_EFFECT_COLUMN = 12;
 
 	static
 	{
 		// Normal
 		reg(new Move("slash", "Slash", RuneType.NORMAL, MoveCategory.PHYSICAL, 45, 100, 30, 0, false, true, StatusCondition.NONE, 0, "A swift melee slash."));
-		reg(new Move("quick_attack", "Quick Attack", RuneType.NORMAL, MoveCategory.PHYSICAL, 40, 100, 30, 1, false, true, StatusCondition.NONE, 0, "Always strikes first (Priority +1)."));
+		reg(new Move("quick_attack", "Swift Jab", RuneType.NORMAL, MoveCategory.PHYSICAL, 40, 100, 30, 1, false, true, StatusCondition.NONE, 0, "Always strikes first (Priority +1)."));
 		reg(new Move("whip_lash", "Whip Lash", RuneType.NORMAL, MoveCategory.PHYSICAL, 75, 100, 15, 0, true, true, StatusCondition.NONE, 0, "High critical-hit ratio strike."));
 		reg(new Move("crush_slam", "Crush Slam", RuneType.NORMAL, MoveCategory.PHYSICAL, 85, 95, 10, 0, false, true, StatusCondition.STUN, 20, "Heavy blow that may stun the foe."));
 
@@ -30,13 +36,13 @@ public final class MoveRegistry
 
 		// Water
 		reg(new Move("water_strike", "Water Strike", RuneType.WATER, MoveCategory.MAGIC, 40, 100, 30, 0, false, false, StatusCondition.NONE, 0, "A splash of Water rune magic."));
-		reg(new Move("ice_shard", "Ice Shard", RuneType.WATER, MoveCategory.PHYSICAL, 40, 100, 25, 1, false, false, StatusCondition.FREEZE, 10, "Priority +1 ice splinter; may freeze."));
+		reg(new Move("ice_shard", "Frost Splinter", RuneType.WATER, MoveCategory.PHYSICAL, 40, 100, 25, 1, false, false, StatusCondition.FREEZE, 10, "Priority +1 ice splinter; may freeze."));
 		reg(new Move("ice_burst", "Ice Burst", RuneType.WATER, MoveCategory.MAGIC, 75, 95, 15, 0, false, false, StatusCondition.FREEZE, 20, "Chilling blast that may freeze the foe."));
 		reg(new Move("tidal_surge", "Tidal Surge", RuneType.WATER, MoveCategory.MAGIC, 95, 90, 10, 0, false, false, StatusCondition.NONE, 0, "Massive wave of ocean energy."));
 
 		// Earth
 		reg(new Move("earth_strike", "Earth Strike", RuneType.EARTH, MoveCategory.MAGIC, 40, 100, 30, 0, false, false, StatusCondition.NONE, 0, "Hurls a chunk of jagged rock."));
-		reg(new Move("rock_smash", "Rock Smash", RuneType.EARTH, MoveCategory.PHYSICAL, 55, 100, 20, 0, false, true, StatusCondition.STUN, 15, "Staggering strike; may stun."));
+		reg(new Move("rock_smash", "Rubble Smash", RuneType.EARTH, MoveCategory.PHYSICAL, 55, 100, 20, 0, false, true, StatusCondition.STUN, 15, "Staggering strike; may stun."));
 		reg(new Move("granite_maul", "Granite Maul", RuneType.EARTH, MoveCategory.PHYSICAL, 90, 85, 10, 0, true, true, StatusCondition.NONE, 0, "High-crit crushing boulder blow."));
 		reg(new Move("earth_surge", "Earth Surge", RuneType.EARTH, MoveCategory.MAGIC, 95, 90, 10, 0, false, false, StatusCondition.NONE, 0, "Unleashes a violent seismic spike."));
 
@@ -48,7 +54,7 @@ public final class MoveRegistry
 
 		// Nature
 		reg(new Move("vine_lash", "Vine Lash", RuneType.NATURE, MoveCategory.PHYSICAL, 45, 100, 25, 0, false, true, StatusCondition.NONE, 0, "Whips the target with thorny vines."));
-		reg(new Move("poison_sting", "Poison Sting", RuneType.NATURE, MoveCategory.PHYSICAL, 35, 100, 30, 0, false, true, StatusCondition.POISON, 35, "Venomous strike; 35% poison chance."));
+		reg(new Move("poison_sting", "Venom Sting", RuneType.NATURE, MoveCategory.PHYSICAL, 35, 100, 30, 0, false, true, StatusCondition.POISON, 35, "Venomous strike; 35% poison chance."));
 		reg(new Move("entangle", "Entangle", RuneType.NATURE, MoveCategory.MAGIC, 60, 95, 15, 0, false, false, StatusCondition.STUN, 30, "Binds the foe in magical roots."));
 		reg(new Move("toxic_blow", "Toxic Blow", RuneType.NATURE, MoveCategory.MAGIC, 85, 95, 10, 0, false, false, StatusCondition.POISON, 40, "Deadly venom cloud; 40% poison chance."));
 
@@ -91,7 +97,26 @@ public final class MoveRegistry
 			Integer.parseInt(row[4]), Integer.parseInt(row[5]), Integer.parseInt(row[6]),
 			row[7].contains("+") ? 1 : 0, row[7].contains("C"), category == MoveCategory.PHYSICAL,
 			status, row[9].isEmpty() ? 0 : Integer.parseInt(row[9]), description,
-			row[7].contains("D"), StatChange.parse(statChanges)));
+			parseTraits(row[7]), row.length > FIELD_EFFECT_COLUMN ? FieldEffect.valueOf(row[FIELD_EFFECT_COLUMN]) : null,
+			StatChange.parse(statChanges)));
+	}
+
+	private static Set<MoveTrait> parseTraits(String flags)
+	{
+		Set<MoveTrait> traits = EnumSet.noneOf(MoveTrait.class);
+		if (flags.contains("D"))
+		{
+			traits.add(MoveTrait.DRAINING);
+		}
+		if (flags.contains("R"))
+		{
+			traits.add(MoveTrait.RECOIL);
+		}
+		if (flags.contains("W"))
+		{
+			traits.add(MoveTrait.CHARGING);
+		}
+		return traits;
 	}
 
 	private static void reg(Move move)

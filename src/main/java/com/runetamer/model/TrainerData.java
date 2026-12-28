@@ -1,8 +1,14 @@
 package com.runetamer.model;
 
-import java.util.Collections;
 import java.util.List;
+import lombok.Builder;
+import lombok.Value;
 
+/**
+ * An OSRS NPC that can be challenged to a battle.
+ */
+@Value
+@Builder(toBuilder = true)
 public class TrainerData
 {
 	private static final int MAX_SKILL_LEVEL = 99;
@@ -15,82 +21,39 @@ public class TrainerData
 		ELITE_FOUR
 	}
 
+	@Value
 	public static class TeamEntry
 	{
-		private final String speciesId;
-		private final int level;
-		private final boolean elite;
-
-		public TeamEntry(String speciesId, int level, boolean elite)
-		{
-			this.speciesId = speciesId;
-			this.level = level;
-			this.elite = elite;
-		}
-
-		public String getSpeciesId()
-		{
-			return speciesId;
-		}
-
-		public int getLevel()
-		{
-			return level;
-		}
-
-		public boolean isElite()
-		{
-			return elite;
-		}
+		String speciesId;
+		int level;
+		boolean elite;
 	}
 
-	private final String id;
-	private final String name;
-	private final String title;
-	private final String badgeName;
-	private final Kind kind;
-	private final int coinReward;
-	private final List<TeamEntry> team;
-	private final List<String> npcNames;
-	private final int requiredCombatLevel;
-	private final int requiredSlayerLevel;
-
-	public TrainerData(String id, String name, String title, int coinReward, List<TeamEntry> team)
-	{
-		this(id, name, title, null, Kind.TOWNSFOLK, coinReward, team, Collections.singletonList(name), 0, 0);
-	}
-
-	public TrainerData(
-		String id,
-		String name,
-		String title,
-		String badgeName,
-		Kind kind,
-		int coinReward,
-		List<TeamEntry> team,
-		List<String> npcNames,
-		int requiredCombatLevel,
-		int requiredSlayerLevel)
-	{
-		this.id = id;
-		this.name = name;
-		this.title = title;
-		this.badgeName = badgeName;
-		this.kind = kind;
-		this.coinReward = coinReward;
-		this.team = team;
-		this.npcNames = npcNames;
-		this.requiredCombatLevel = requiredCombatLevel;
-		this.requiredSlayerLevel = requiredSlayerLevel;
-	}
+	String id;
+	String name;
+	String title;
+	/** Where to find townsfolk, or null. */
+	String location;
+	/** The badge of a city gym, or null. */
+	String badgeName;
+	Kind kind;
+	int coinReward;
+	/** The Slayer points a Slayer master gives. */
+	int slayerPoints;
+	/** The item given for the first win, or null. */
+	String firstWinItemId;
+	List<TeamEntry> team;
+	/** Every NPC that can hold this post, as some are replaced during quests. */
+	List<String> npcNames;
+	int requiredCombatLevel;
+	int requiredSlayerLevel;
 
 	/**
 	 * The same trainer, led by the NPC that currently holds the post.
 	 */
 	public TrainerData withName(String npcName)
 	{
-		return new TrainerData(id, npcName, title, badgeName, kind, coinReward, team, npcNames,
-			requiredCombatLevel, requiredSlayerLevel);
+		return toBuilder().name(npcName).build();
 	}
 
 	/**
@@ -111,33 +74,8 @@ public class TrainerData
 		return requiredSlayerLevel > 0 ? text + ", Slayer " + requiredSlayerLevel : text;
 	}
 
-	public String getId()
-	{
-		return id;
-	}
-
-	public String getName()
-	{
-		return name;
-	}
-
-	public String getTitle()
-	{
-		return title;
-	}
-
-	public String getBadgeName()
-	{
-		return badgeName;
-	}
-
-	public Kind getKind()
-	{
-		return kind;
-	}
-
 	/**
-	 * Whether this is a gym leader or a member of the Elite Four, rather than one of the townsfolk.
+	 * Whether this is a gym leader, a Slayer master or one of the Grandmasters, rather than one of the townsfolk.
 	 */
 	public boolean isLeader()
 	{
@@ -149,21 +87,18 @@ public class TrainerData
 		return kind == Kind.ELITE_FOUR;
 	}
 
-	public int getCoinReward()
+	public boolean isSlayerMaster()
 	{
-		return coinReward;
+		return kind == Kind.SLAYER_GYM;
 	}
 
-	public List<TeamEntry> getTeam()
+	public int getAverageLevel()
 	{
-		return team;
+		return (int) Math.round(team.stream().mapToInt(TeamEntry::getLevel).average().orElse(1));
 	}
 
-	/**
-	 * Every NPC that can lead this gym, as some are replaced during quests.
-	 */
-	public List<String> getNpcNames()
+	public int getHighestLevel()
 	{
-		return npcNames;
+		return team.stream().mapToInt(TeamEntry::getLevel).max().orElse(1);
 	}
 }

@@ -1,5 +1,8 @@
 package com.runetamer.model;
 
+import java.util.Collections;
+import java.util.Set;
+
 public class ItemDefinition
 {
 	public enum Category
@@ -11,15 +14,15 @@ public class ItemDefinition
 	}
 
 	/** The part of its price that shops pay for an item. */
-	static final double SELL_SHARE = 0.4;
-	private static final int UNIQUE_SELL_PRICE = 1500;
+	static final double SELL_SHARE = 0.2;
+	private static final int UNIQUE_SELL_PRICE = 750;
 
 	private final String id;
 	private final String name;
 	private final Category category;
 	private final int shopPrice;
 	private final int healAmount;
-	private final boolean curesStatus;
+	private final Set<StatusCondition> cures;
 	private final boolean restoresPp;
 	private final String teachesMoveId;
 	private final String description;
@@ -34,13 +37,13 @@ public class ItemDefinition
 		Category category,
 		int shopPrice,
 		int healAmount,
-		boolean curesStatus,
+		Set<StatusCondition> cures,
 		boolean restoresPp,
 		String teachesMoveId,
 		String description,
 		int requiredBadges)
 	{
-		this(id, name, category, shopPrice, healAmount, curesStatus, restoresPp, teachesMoveId, description,
+		this(id, name, category, shopPrice, healAmount, cures, restoresPp, teachesMoveId, description,
 			requiredBadges, null, 0, null);
 	}
 
@@ -50,7 +53,7 @@ public class ItemDefinition
 		Category category,
 		int shopPrice,
 		int healAmount,
-		boolean curesStatus,
+		Set<StatusCondition> cures,
 		boolean restoresPp,
 		String teachesMoveId,
 		String description,
@@ -64,7 +67,7 @@ public class ItemDefinition
 		this.category = category;
 		this.shopPrice = shopPrice;
 		this.healAmount = healAmount;
-		this.curesStatus = curesStatus;
+		this.cures = Collections.unmodifiableSet(cures);
 		this.restoresPp = restoresPp;
 		this.teachesMoveId = teachesMoveId;
 		this.description = description;
@@ -80,7 +83,7 @@ public class ItemDefinition
 	public static ItemDefinition held(String id, String name, int shopPrice, int requiredBadges,
 		HeldEffect effect, int strength, RuneType type, String description)
 	{
-		return new ItemDefinition(id, name, Category.HELD_ITEM, shopPrice, 0, false, false, null, description,
+		return new ItemDefinition(id, name, Category.HELD_ITEM, shopPrice, 0, Collections.emptySet(), false, null, description,
 			requiredBadges, effect, strength, type);
 	}
 
@@ -141,9 +144,12 @@ public class ItemDefinition
 		return healAmount;
 	}
 
-	public boolean isCuresStatus()
+	/**
+	 * The status conditions that this item cures.
+	 */
+	public Set<StatusCondition> getCures()
 	{
-		return curesStatus;
+		return cures;
 	}
 
 	public boolean isRestoresPp()

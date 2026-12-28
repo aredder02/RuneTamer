@@ -2,6 +2,7 @@ package com.runetamer.model;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Set;
 import java.util.StringJoiner;
 
 public class Move
@@ -19,7 +20,8 @@ public class Move
 	private final StatusCondition inflictsStatus;
 	private final int statusChance;
 	private final String description;
-	private final boolean draining;
+	private final Set<MoveTrait> traits;
+	private final FieldEffect fieldEffect;
 	private final List<StatChange> statChanges;
 
 	public Move(
@@ -38,7 +40,7 @@ public class Move
 		String description)
 	{
 		this(id, name, type, category, power, accuracy, maxPp, priority, highCrit, contact, inflictsStatus, statusChance,
-			description, false, Collections.emptyList());
+			description, Collections.emptySet(), null, Collections.emptyList());
 	}
 
 	public Move(
@@ -55,7 +57,8 @@ public class Move
 		StatusCondition inflictsStatus,
 		int statusChance,
 		String description,
-		boolean draining,
+		Set<MoveTrait> traits,
+		FieldEffect fieldEffect,
 		List<StatChange> statChanges)
 	{
 		this.id = id;
@@ -71,7 +74,8 @@ public class Move
 		this.inflictsStatus = inflictsStatus == null ? StatusCondition.NONE : inflictsStatus;
 		this.statusChance = statusChance;
 		this.description = description;
-		this.draining = draining;
+		this.traits = Collections.unmodifiableSet(traits);
+		this.fieldEffect = fieldEffect;
 		this.statChanges = Collections.unmodifiableList(statChanges);
 	}
 
@@ -140,12 +144,17 @@ public class Move
 		return description;
 	}
 
-	/**
-	 * Whether the move heals its user for half of the damage it deals.
-	 */
-	public boolean isDraining()
+	public boolean has(MoveTrait trait)
 	{
-		return draining;
+		return traits.contains(trait);
+	}
+
+	/**
+	 * What the move leaves behind on the field, or null.
+	 */
+	public FieldEffect getFieldEffect()
+	{
+		return fieldEffect;
 	}
 
 	public List<StatChange> getStatChanges()
@@ -159,7 +168,7 @@ public class Move
 	public boolean isSelfOnly()
 	{
 		return category == MoveCategory.STATUS && inflictsStatus == StatusCondition.NONE
-			&& statChanges.stream().allMatch(StatChange::isSelf);
+			&& statChanges.stream().allMatch(StatChange::isSelf) && (fieldEffect == null || !fieldEffect.isOnFoe());
 	}
 
 	/**
@@ -167,7 +176,7 @@ public class Move
 	 */
 	public String describePower()
 	{
-		return category == MoveCategory.STATUS ? describeEffects() : "Pwr " + power;
+		return fieldEffect != null ? "Field effect" : category == MoveCategory.STATUS ? describeEffects() : "Pwr " + power;
 	}
 
 	/**
@@ -181,10 +190,11 @@ public class Move
 			effects.add((statusChance < 100 ? statusChance + "% " : "") + inflictsStatus.getDisplayName());
 		}
 		statChanges.forEach(change -> effects.add(change.describe()));
-		if (draining)
+		if (fieldEffect != null)
 		{
-			effects.add("Heals half the damage");
+			effects.add(fieldEffect.getDescription());
 		}
+		traits.forEach(trait -> effects.add(trait.getDescription()));
 		if (highCrit)
 		{
 			effects.add("High crit");

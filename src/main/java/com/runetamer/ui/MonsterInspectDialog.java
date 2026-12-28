@@ -4,6 +4,7 @@ import com.runetamer.data.EvolutionRegistry;
 import com.runetamer.data.ItemRegistry;
 import com.runetamer.data.MoveRegistry;
 import com.runetamer.data.SpeciesRegistry;
+import com.runetamer.model.Evolution;
 import com.runetamer.model.EvolutionEvent;
 import com.runetamer.model.GameSound;
 import com.runetamer.model.ItemDefinition;
@@ -22,6 +23,7 @@ import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.GridLayout;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -57,10 +59,9 @@ public class MonsterInspectDialog extends JDialog
 		Consumer<GameSound> soundPlayer,
 		int partyIndex)
 	{
-		super();
+		super(WindowOwner.of(parent));
 		this.soundPlayer = soundPlayer;
 		setModal(false);
-		setAlwaysOnTop(true);
 		setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
 
 		if (partyIndex < 0 || partyIndex >= gameState.getSave().getParty().size())
@@ -352,7 +353,13 @@ public class MonsterInspectDialog extends JDialog
 		EvolutionEvent evolution = gameState.triggerHiddenEvolution(mon);
 		if (evolution == null)
 		{
-			JOptionPane.showMessageDialog(this, "Nothing happens, and you keep your Gilded Shard.\nThe hints tell what it still needs.",
+			StringBuilder message = new StringBuilder("Nothing happens, and you keep your Gilded Shard.");
+			for (Evolution hidden : EvolutionRegistry.getHiddenEvolutions(mon.getSpeciesId()))
+			{
+				message.append("\n").append(EvolutionText.formatName(hidden.getToId(), gameState.getSave())).append(": ")
+					.append(String.join(", ", EvolutionRegistry.getMissing(hidden, mon, gameState.getSave(), gameState.getLocation(), LocalTime.now())));
+			}
+			JOptionPane.showMessageDialog(this, message.toString(),
 				"Gilded Shard", JOptionPane.INFORMATION_MESSAGE);
 			return;
 		}
@@ -407,7 +414,7 @@ public class MonsterInspectDialog extends JDialog
 		switch (stat)
 		{
 			case HP:
-				return "Hit Points: Determines how much damage your monster can take before fainting.";
+				return "Hit Points: Determines how much damage your monster can take before it is knocked out.";
 			case ATK:
 				return "Attack: Determines damage dealt by Physical moves.";
 			case DEF:

@@ -59,12 +59,11 @@ public class StorageWindow extends JDialog
 
 	public StorageWindow(Component parent, GameStateManager gameState, SpriteService spriteService)
 	{
-		super();
+		super(WindowOwner.of(parent));
 		this.gameState = gameState;
 		this.spriteService = spriteService;
 
 		setTitle("RuneTamer Storage Box");
-		setAlwaysOnTop(true);
 		setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
 		setResizable(false);
 

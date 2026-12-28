@@ -1,14 +1,17 @@
 package com.runetamer.service;
 
 import com.google.gson.Gson;
+import com.runetamer.RuneTamerConfig;
 import com.runetamer.battle.BattleEngine;
 import com.runetamer.battle.EncounterLevels;
+import com.runetamer.battle.ItemUse;
 import com.runetamer.battle.MonsterFactory;
 import com.runetamer.battle.TrainerTeamBuilder;
 import com.runetamer.data.EvolutionRegistry;
 import com.runetamer.data.GymRegistry;
 import com.runetamer.data.ItemRegistry;
 import com.runetamer.data.MoveRegistry;
+import com.runetamer.data.SlayerRewards;
 import com.runetamer.data.SpeciesRegistry;
 import com.runetamer.model.BallTier;
 import com.runetamer.model.Evolution;
@@ -19,19 +22,25 @@ import com.runetamer.model.MonsterSpecies;
 import com.runetamer.model.Move;
 import com.runetamer.model.MoveSlot;
 import com.runetamer.model.PlayerSave;
+import com.runetamer.model.StatusCondition;
 import com.runetamer.model.TrainerData;
 import java.time.LocalTime;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Random;
+import java.util.concurrent.TimeUnit;
 import java.util.regex.Pattern;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import lombok.extern.slf4j.Slf4j;
 import net.runelite.api.Item;
 import net.runelite.api.ItemContainer;
+import net.runelite.api.coords.WorldPoint;
 import net.runelite.client.config.ConfigManager;
 
 @Slf4j
@@ -46,6 +55,7 @@ public class GameStateManager
 
 	private final ConfigManager configManager;
 	private final Gson gson;
+	private final RuneTamerConfig config;
 	private final Random rng = new Random();
 	private final List<Runnable> listeners = new ArrayList<>();
 
@@ -53,12 +63,15 @@ public class GameStateManager
 	private Map<Integer, Integer> previousInventoryCounts = new HashMap<>();
 	private boolean inventoryInitialized;
 	private volatile boolean atBank;
-	/** The OSRS map region the player is in, or -1. */
-	private volatile int regionId = -1;
+	/** Where the player is in OSRS, or null. */
+	private volatile WorldPoint location;
+	/** Whether a battle is on screen and not decided yet. */
+	private volatile boolean inBattle;
 
 	@Inject
-	public GameStateManager(ConfigManager configManager, Gson gson)
+	public GameStateManager(ConfigManager configManager, Gson gson, RuneTamerConfig config)
 	{
+		this.config = config;
 		this.configManager = configManager;
 		this.gson = gson;
 	}
@@ -74,6 +87,8 @@ public class GameStateManager
 				if (loaded != null)
 				{
 					loaded.ensureDefaults();
+					convertSlayerBadges(loaded);
+					fixAbilities(loaded);
 					this.save = loaded;
 					log.debug("Loaded RuneTamer save: {} party, {} coins", save.getParty().size(), save.getCoins());
 					notifyListeners();
@@ -87,6 +102,39 @@ public class GameStateManager
 		}
 		this.save = new PlayerSave();
 		notifyListeners();
+	}
+
+	/**
+	 * Slayer masters used to give a badge. Those in older saves become the Slayer points that a first win gives now.
+	 */
+	private static void convertSlayerBadges(PlayerSave loaded)
+	{
+		for (TrainerData master : GymRegistry.getByKind(TrainerData.Kind.SLAYER_GYM))
+		{
+			if (loaded.getBadges().remove(GymRegistry.getOldSlayerBadge(master)))
+			{
+				loaded.getSlayerMastersDefeated().add(master.getId());
+				loaded.addSlayerPoints(master.getSlayerPoints() * BattleEngine.FIRST_WIN_POINT_FACTOR);
+			}
+		}
+	}
+
+	/**
+	 * Monsters used to keep abilities that their species can't have when they evolved.
+	 */
+	private static void fixAbilities(PlayerSave loaded)
+	{
+		for (List<MonsterInstance> monsters : Arrays.asList(loaded.getParty(), loaded.getStorage()))
+		{
+			for (MonsterInstance monster : monsters)
+			{
+				MonsterSpecies species = SpeciesRegistry.get(monster.getSpeciesId());
+				if (species != null)
+				{
+					MonsterFactory.fitAbility(monster, species);
+				}
+			}
+		}
 	}
 
 	public void save()
@@ -153,22 +201,108 @@ public class GameStateManager
 		notifyListeners();
 	}
 
-	public void healAllParty()
+	/**
+	 * The coins that healing the party costs now: nothing while the player has free heals, and otherwise more
+	 * the higher the level of the strongest party member is.
+	 */
+	public int getHealCost()
 	{
+		if (save.getHealCharges() > 0)
+		{
+			return 0;
+		}
+		int level = save.getParty().stream().mapToInt(MonsterInstance::getLevel).max().orElse(1);
+		return 20 + 2 * level + level * level / 10;
+	}
+
+	/**
+	 * Whether healing would do anything for the party.
+	 */
+	public boolean needsHealing()
+	{
+		return save.getParty().stream().anyMatch(mon -> canHeal(mon) && mon.needsHealing(SpeciesRegistry.get(mon.getSpeciesId())));
+	}
+
+	private boolean canHeal(MonsterInstance mon)
+	{
+		return SpeciesRegistry.get(mon.getSpeciesId()) != null && !(save.isChallengeModeNuzlocke() && mon.isFainted());
+	}
+
+	/**
+	 * Heals the party for a free heal or, if there is none left, for coins.
+	 * Returns false and takes nothing if the party needs no healing or the player can't afford it.
+	 */
+	public boolean healParty()
+	{
+		int cost = getHealCost();
+		if (!needsHealing() || save.getCoins() < cost)
+		{
+			return false;
+		}
+		if (cost == 0)
+		{
+			save.useHealCharge();
+		}
+		save.addCoins(-cost);
 		for (MonsterInstance mon : save.getParty())
 		{
-			if (save.isChallengeModeNuzlocke() && mon.isFainted())
+			if (canHeal(mon))
 			{
-				continue;
-			}
-			MonsterSpecies species = SpeciesRegistry.get(mon.getSpeciesId());
-			if (species != null)
-			{
-				mon.healFull(species);
+				mon.healFull(SpeciesRegistry.get(mon.getSpeciesId()));
 			}
 		}
 		save();
 		notifyListeners();
+		return true;
+	}
+
+	/**
+	 * Uses food or a potion on a party member outside of battle. Returns what it did. Uses nothing up if that is nothing.
+	 */
+	public List<String> useItem(MonsterInstance mon, ItemDefinition item)
+	{
+		MonsterSpecies species = SpeciesRegistry.get(mon.getSpeciesId());
+		if (inBattle || !ItemUse.hasEffect(item, mon, species) || !save.consumeItem(item.getId()))
+		{
+			return Collections.emptyList();
+		}
+		List<String> effects = ItemUse.apply(item, mon, species);
+		save();
+		notifyListeners();
+		return effects;
+	}
+
+	/**
+	 * Lets the status conditions of the party act for a minute, unless it is in battle. Returns a text for each that wore off.
+	 */
+	public List<String> passMinute()
+	{
+		List<String> messages = new ArrayList<>();
+		boolean changed = false;
+		if (inBattle)
+		{
+			return messages;
+		}
+		for (MonsterInstance mon : save.getParty())
+		{
+			MonsterSpecies species = SpeciesRegistry.get(mon.getSpeciesId());
+			if (species == null || mon.isFainted() || mon.getStatus() == StatusCondition.NONE)
+			{
+				continue;
+			}
+			changed = true;
+			StatusCondition ended = mon.passMinute(species);
+			if (ended != StatusCondition.NONE)
+			{
+				messages.add(mon.getDisplayName(species) + " is no longer " + ended.getDisplayName().toLowerCase(Locale.ROOT) + ".");
+			}
+		}
+		if (changed)
+		{
+			save();
+			notifyListeners();
+		}
+		return messages;
 	}
 
 	public boolean hasAlivePartyMember()
@@ -203,6 +337,7 @@ public class GameStateManager
 	{
 		save.getRuneDexSeen().add(speciesId);
 		save.incrementTotalKills();
+		save.addHealKill();
 		save();
 		notifyListeners();
 	}
@@ -244,17 +379,6 @@ public class GameStateManager
 		return EncounterLevels.fromCombatLevel(effective) + rng.nextInt(5) - 2;
 	}
 
-	public BattleEngine startPracticeEncounter(String speciesId, int shinyOdds, int eliteOdds)
-	{
-		if (!save.isStarterChosen() || !hasAlivePartyMember())
-		{
-			return null;
-		}
-		int level = Math.max(3, getAveragePartyLevel() - 1 + rng.nextInt(3));
-		MonsterInstance wild = MonsterFactory.createWild(speciesId, level, true, true, shinyOdds, eliteOdds);
-		return new BattleEngine(save, wild);
-	}
-
 	public BattleEngine startRoamingEncounter(int shinyOdds, int eliteOdds)
 	{
 		if (!save.isStarterChosen() || !hasAlivePartyMember() || save.getRoamingSpeciesId() == null)
@@ -277,7 +401,8 @@ public class GameStateManager
 
 	public BattleEngine startTrainerBattle(TrainerData trainer)
 	{
-		if (!save.isStarterChosen() || !hasAlivePartyMember() || trainer == null || getEliteFourToBeatFirst(trainer) != null)
+		if (!save.isStarterChosen() || !hasAlivePartyMember() || trainer == null || getEliteFourToBeatFirst(trainer) != null
+			|| getMinutesUntilReady(trainer) > 0)
 		{
 			return null;
 		}
@@ -285,11 +410,33 @@ public class GameStateManager
 	}
 
 	/**
-	 * The member of the Elite Four that has to be beaten before the given trainer accepts a battle, or null.
+	 * The Grandmaster that has to be beaten before the given trainer accepts a battle, or null.
 	 */
 	public TrainerData getEliteFourToBeatFirst(TrainerData trainer)
 	{
 		return GymRegistry.getEliteFourToBeatFirst(trainer, save.getEliteFourDefeated());
+	}
+
+	/**
+	 * How many minutes a trainer rests after losing a battle.
+	 */
+	public int getCooldown(TrainerData trainer)
+	{
+		if (trainer.isSlayerMaster())
+		{
+			return 0;
+		}
+		return Math.max(0, trainer.isLeader() ? config.gymCooldown() : config.trainerCooldown());
+	}
+
+	/**
+	 * How many minutes a trainer still rests after a lost battle, or 0 if they are ready for another one.
+	 */
+	public int getMinutesUntilReady(TrainerData trainer)
+	{
+		long left = save.getTrainerDefeatTime(trainer.getId()) + TimeUnit.MINUTES.toMillis(getCooldown(trainer))
+			- System.currentTimeMillis();
+		return left <= 0 ? 0 : (int) TimeUnit.MILLISECONDS.toMinutes(left - 1) + 1;
 	}
 
 	/**
@@ -387,28 +534,65 @@ public class GameStateManager
 		notifyListeners();
 	}
 
-	public boolean buyBall(BallTier tier)
+	/**
+	 * Buys balls from a shop. Buys nothing if the player can't afford all of them.
+	 */
+	public boolean buyBall(BallTier tier, int amount)
 	{
-		if (tier == null || tier.getShopPrice() <= 0 || save.getBadges().size() < tier.getRequiredBadges() || save.getCoins() < tier.getShopPrice())
+		if (!payShop(tier.getShopPrice(), tier.getRequiredBadges(), amount))
 		{
 			return false;
 		}
-		save.addCoins(-tier.getShopPrice());
-		save.addBall(tier, 1);
+		save.addBall(tier, amount);
 		save();
 		notifyListeners();
 		return true;
 	}
 
-	public boolean buyShopItem(String itemId)
+	/**
+	 * Buys items from a shop. Buys nothing if the player can't afford all of them.
+	 */
+	public boolean buyShopItem(String itemId, int amount)
 	{
 		ItemDefinition def = ItemRegistry.get(itemId);
-		if (def == null || def.getShopPrice() <= 0 || save.getBadges().size() < def.getRequiredBadges() || save.getCoins() < def.getShopPrice())
+		if (def == null || !payShop(def.getShopPrice(), def.getRequiredBadges(), amount))
 		{
 			return false;
 		}
-		save.addCoins(-def.getShopPrice());
-		save.addItem(itemId, 1);
+		save.addItem(itemId, amount);
+		save();
+		notifyListeners();
+		return true;
+	}
+
+	private boolean payShop(int price, int requiredBadges, int amount)
+	{
+		if (price <= 0 || amount <= 0 || save.getBadges().size() < requiredBadges || save.getCoins() < (long) price * amount)
+		{
+			return false;
+		}
+		save.addCoins(-price * amount);
+		return true;
+	}
+
+	/**
+	 * Trades Slayer points for a reward. Returns false if the player has too few.
+	 */
+	public boolean buySlayerReward(SlayerRewards.Reward reward)
+	{
+		if (save.getSlayerPoints() < reward.getCost())
+		{
+			return false;
+		}
+		save.addSlayerPoints(-reward.getCost());
+		if (reward.getBall() != null)
+		{
+			save.addBall(reward.getBall(), 1);
+		}
+		else
+		{
+			save.addItem(reward.getItem().getId(), 1);
+		}
 		save();
 		notifyListeners();
 		return true;
@@ -600,7 +784,7 @@ public class GameStateManager
 	 */
 	public EvolutionEvent triggerHiddenEvolution(MonsterInstance mon)
 	{
-		Evolution evolution = EvolutionRegistry.findHiddenEvolution(mon, save, regionId, LocalTime.now());
+		Evolution evolution = EvolutionRegistry.findHiddenEvolution(mon, save, location, LocalTime.now());
 		if (evolution == null || !save.consumeItem("gilded_shard"))
 		{
 			return null;
@@ -608,9 +792,8 @@ public class GameStateManager
 		MonsterSpecies species = SpeciesRegistry.get(mon.getSpeciesId());
 		MonsterSpecies target = SpeciesRegistry.get(evolution.getToId());
 		EvolutionEvent event = new EvolutionEvent(mon.getDisplayName(species), species, target, mon.isShiny());
-		mon.setSpeciesId(target.getId());
+		MonsterFactory.evolve(mon, target);
 		save.recordCaught(target.getId(), mon.isShiny());
-		mon.healFull(target);
 		save();
 		notifyListeners();
 		return event;
@@ -623,9 +806,24 @@ public class GameStateManager
 		notifyListeners();
 	}
 
-	public void setRegionId(int regionId)
+	public boolean isInBattle()
 	{
-		this.regionId = regionId;
+		return inBattle;
+	}
+
+	public void setInBattle(boolean inBattle)
+	{
+		this.inBattle = inBattle;
+	}
+
+	public WorldPoint getLocation()
+	{
+		return location;
+	}
+
+	public void setLocation(WorldPoint location)
+	{
+		this.location = location;
 	}
 
 	public boolean isAtBank()
@@ -678,19 +876,5 @@ public class GameStateManager
 		save.getParty().add(0, picked);
 		save();
 		notifyListeners();
-	}
-
-	public int getAveragePartyLevel()
-	{
-		if (save.getParty().isEmpty())
-		{
-			return 5;
-		}
-		int sum = 0;
-		for (MonsterInstance mon : save.getParty())
-		{
-			sum += mon.getLevel();
-		}
-		return Math.max(1, sum / save.getParty().size());
 	}
 }

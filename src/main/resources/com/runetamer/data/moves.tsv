@@ -1,15 +1,15 @@
-# id	name	type	P=physical M=magic S=status	power	accuracy	PP	flags (C=high crit, +=strikes first, D=heals half the damage)	status	status chance	stat changes as who:stat:stages:chance	description
+# id	name	type	P=physical M=magic S=status	power	accuracy	PP	flags (C=high crit, +=strikes first, D=heals half the damage, R=recoil, W=charges for a turn)	status	status chance	stat changes as who:stat:stages:chance	description	field effect (a FieldEffect, only if there is one)
 shield_bash	Shield Bash	NORMAL	P	60	100	20				foe:DEF:-1:30	Slams the foe's guard open.
 reckless_charge	Reckless Charge	NORMAL	P	110	90	8				self:DEF:-1:100	An all-out charge that leaves the user exposed.
 arcane_pulse	Arcane Pulse	NORMAL	M	60	100	20					A plain pulse of raw essence.
 spirit_beam	Spirit Beam	NORMAL	M	85	95	12				foe:MAG_DEF:-1:20	A beam that wears down magical wards.
-sharpen	Sharpen	NORMAL	S	0	100	15				self:ATK:2:100	Whets blades, claws or teeth.
+sharpen	Whetstone	NORMAL	S	0	100	15				self:ATK:2:100	Whets blades, claws or teeth.
 war_cry	War Cry	NORMAL	S	0	100	20				foe:ATK:-1:100,foe:MAG_ATK:-1:100	A cry that shakes the foe's resolve.
 talon_dive	Talon Dive	AIR	P	85	95	12	C				Dives from high above, talons first.
-air_slash	Air Slash	AIR	P	65	100	20	+				A cut as quick as the wind.
+air_slash	Wind Cutter	AIR	P	65	100	20	+				A cut as quick as the wind.
 cyclone_burst	Cyclone Burst	AIR	M	65	100	18				foe:SPEED:-1:30	A whirling gust that slows the foe.
-tailwind	Tailwind	AIR	S	0	100	15				self:SPEED:2:100	Calls a wind that speeds up the user.
-feather_dance	Feather Dance	AIR	S	0	100	15				foe:ATK:-2:100	Distracting feathers sap the foe's Attack.
+tailwind	Fair Wind	AIR	S	0	100	15				self:SPEED:2:100	Calls a wind that speeds up the user.
+feather_dance	Feather Flurry	AIR	S	0	100	15				foe:ATK:-2:100	Distracting feathers sap the foe's Attack.
 aqua_fang	Aqua Fang	WATER	P	65	100	20				foe:DEF:-1:20	Bites with the force of the tide.
 riptide	Riptide	WATER	P	90	90	10				foe:SPEED:-1:20	Drags the foe under.
 frost_wave	Frost Wave	WATER	M	60	100	18				foe:SPEED:-1:40	Cold water that numbs the limbs.
@@ -22,13 +22,13 @@ lava_fist	Lava Fist	FIRE	P	90	90	10		BURN	20		A punch wrapped in molten rock.
 scorched_armour	Scorched Armour	FIRE	M	65	100	16				foe:DEF:-1:30	Heat that softens the foe's armour.
 kindle	Kindle	FIRE	S	0	100	15				self:MAG_ATK:1:100,self:SPEED:1:100	Fans the fire within.
 thorn_barrage	Thorn Barrage	NATURE	P	80	95	14	C				A volley of long thorns.
-leech_seed	Leech Seed	NATURE	M	60	100	15	D				Roots drink the foe's strength.
+leech_seed	Draining Roots	NATURE	M	60	100	15	D				Roots drink the foe's strength.
 spore_cloud	Spore Cloud	NATURE	S	0	90	15		POISON	100		Spreads poisonous spores.
 barkskin	Barkskin	NATURE	S	0	100	15				self:DEF:1:100,self:MAG_DEF:1:100	Grows a coat of tough bark.
 mental_jab	Mental Jab	MIND	P	50	100	25	+				A strike that lands before the foe sees it.
 brain_smash	Brain Smash	MIND	P	80	95	14				foe:MAG_DEF:-1:20	A blow guided by willpower alone.
 mind_crush	Mind Crush	MIND	P	100	85	8		STUN	15		Crushes the foe with sheer force of will.
-calm_mind	Calm Mind	MIND	S	0	100	15				self:MAG_ATK:1:100,self:MAG_DEF:1:100	Clears the mind of everything but the fight.
+calm_mind	Meditation	MIND	S	0	100	15				self:MAG_ATK:1:100,self:MAG_DEF:1:100	Clears the mind of everything but the fight.
 psychic_scream	Psychic Scream	MIND	S	0	95	15				foe:MAG_DEF:-2:100	A silent scream that breaks concentration.
 chaos_slam	Chaos Slam	CHAOS	P	100	85	8	C				A wild swing that may land anywhere.
 unravel	Unravel	CHAOS	M	75	95	14				foe:DEF:-1:20,foe:MAG_DEF:-1:20	Pulls at the threads of the foe's defences.
@@ -44,3 +44,31 @@ crimson_rend	Crimson Rend	BLOOD	P	90	90	10	C				Tears open old wounds.
 blood_boil	Blood Boil	BLOOD	M	60	100	18		BURN	15		Brings the foe's blood to a boil.
 blood_rage	Blood Rage	BLOOD	S	0	100	10				self:ATK:2:100,self:DEF:-1:100	Rages without a thought for its own safety.
 blood_curse	Blood Curse	BLOOD	S	0	95	15				foe:DEF:-1:100,foe:MAG_DEF:-1:100	A curse that thins the skin.
+berserk_blow	Berserk Blow	NORMAL	P	120	100	8	R				Strikes with no regard for its own bones.
+battle_trance	Battle Trance	NORMAL	S	0	100	15				self:ATK:1:100,self:DEF:1:100	Sinks into the rhythm of the fight.
+meteor_dive	Meteor Dive	AIR	P	115	95	8	R				Crashes down on the foe like a falling star.
+gathering_storm	Gathering Storm	AIR	M	150	95	6	W				Winds gather for a turn before the storm breaks.
+eagle_stance	Eagle Stance	AIR	S	0	100	12				self:MAG_ATK:1:100,self:SPEED:1:100	Circles high above to pick its moment.
+lamprey_bite	Lamprey Bite	WATER	P	65	100	14	D				Latches on and does not let go.
+abyssal_dive	Abyssal Dive	WATER	P	150	95	6	W				Vanishes into the deep and strikes from below.
+healing_pool	Healing Pool	WATER	S	0	100	8					Calls up a spring of healing water.	HEALING_POOL
+earthshaker	Earthshaker	EARTH	P	150	95	6	W				Rears up for a turn, then splits the ground.
+caltrops	Caltrops	EARTH	S	0	100	10					Scatters spikes that wait for the next monster to join the foe.	CALTROPS
+burning_rush	Burning Rush	FIRE	P	120	95	8	R	BURN	10		A headlong charge wreathed in fire.
+volcanic_eruption	Volcanic Eruption	FIRE	M	150	95	6	W				Pressure builds for a turn before it all bursts out.
+burning_ground	Burning Ground	FIRE	S	0	95	10					Sets the ground beneath the foe alight.	BURNING_GROUND
+natures_wrath	Nature's Wrath	NATURE	M	150	95	6	W				The forest wakes slowly, but it wakes angry.
+parasitic_seeds	Parasitic Seeds	NATURE	S	0	90	10					Seeds that feed on the foe and mend their sower.	SEEDS
+psychic_convergence	Psychic Convergence	MIND	M	150	95	6	W				Focuses every thought for a turn into one burst.
+arcane_ward	Arcane Ward	MIND	S	0	100	10					Raises a ward that softens every blow.	ARCANE_WARD
+life_siphon	Life Siphon	CHAOS	M	75	95	12	D				Twists the foe's life force into its own.
+overload	Overload	CHAOS	S	0	100	5	R			self:ATK:1:100,self:MAG_ATK:1:100,self:SPEED:1:100	Drinks a boiling brew that strengthens and scalds.
+soul_sacrifice	Soul Sacrifice	DEATH	M	125	95	6	R				Burns a part of its own soul to destroy the foe's.
+bone_ritual	Bone Ritual	DEATH	S	0	100	12				self:MAG_ATK:1:100,self:MAG_DEF:1:100	Draws power from a circle of old bones.
+blood_blitz	Blood Blitz	BLOOD	M	75	95	12	D				A rush of Ancient magic that feeds its caster.
+blood_offering	Blood Offering	BLOOD	M	120	95	8	R				Pays for its power with its own blood.
+titans_swing	Titan's Swing	NORMAL	P	150	95	6	W				Winds up for a turn, then swings with its whole weight.
+bramble_charge	Bramble Charge	NATURE	P	115	95	8	R				Crashes through thorns to reach the foe.
+abyssal_onslaught	Abyssal Onslaught	CHAOS	P	120	95	8	R				A storm of blows that spares nobody.
+grim_verdict	Grim Verdict	DEATH	P	150	95	6	W				Judges the foe for a turn, then carries out the sentence.
+frenzied_bite	Frenzied Bite	BLOOD	P	120	95	8	R				Bites down so hard that its own teeth crack.

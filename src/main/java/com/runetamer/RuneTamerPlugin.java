@@ -14,12 +14,15 @@ import com.runetamer.model.MonsterSpecies;
 import com.runetamer.model.TrainerData;
 import com.runetamer.service.GameStateManager;
 import com.runetamer.service.SpriteService;
+import com.runetamer.ui.BallPainter;
 import com.runetamer.ui.BattleWindow;
+import com.runetamer.ui.BossTokenOverlay;
 import com.runetamer.ui.RuneTamerPanel;
 import com.runetamer.ui.ShopWindow;
-import java.awt.Color;
+import com.runetamer.ui.SlayerRewardsWindow;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
+import java.awt.Window;
 import java.awt.image.BufferedImage;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -31,6 +34,7 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import javax.inject.Inject;
+import javax.swing.JDialog;
 import javax.swing.SwingUtilities;
 import lombok.extern.slf4j.Slf4j;
 import net.runelite.api.Actor;
@@ -59,15 +63,18 @@ import net.runelite.api.events.WidgetClosed;
 import net.runelite.api.events.WidgetLoaded;
 import net.runelite.api.gameval.InterfaceID;
 import net.runelite.api.gameval.InventoryID;
+import net.runelite.client.Notifier;
 import net.runelite.client.callback.ClientThread;
 import net.runelite.client.config.ConfigManager;
 import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.events.ConfigChanged;
 import net.runelite.client.events.ServerNpcLoot;
+import net.runelite.client.game.ItemManager;
 import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
 import net.runelite.client.ui.ClientToolbar;
 import net.runelite.client.ui.NavigationButton;
+import net.runelite.client.ui.overlay.OverlayManager;
 import net.runelite.client.util.Text;
 
 @Slf4j
@@ -84,6 +91,9 @@ public class RuneTamerPlugin extends Plugin
 	private static final int BOSS_TOKEN_DENOMINATOR = 5;
 	/** Raid bosses can die once per phase, so later deaths within 5 minutes count as the same kill. */
 	private static final int RAID_BOSS_KILL_TICKS = 500;
+	private static final int STATUS_TICKS = 100;
+	/** The settings that change what the sidebar shows. */
+	private static final Set<String> REFRESH_KEYS = Set.of("healAnywhere", "trainerCooldown", "gymCooldown");
 	private static final Pattern CLUE_COMPLETED_PATTERN =
 		Pattern.compile("You have completed [0-9,]+ ([a-z]+) Treasure Trails?\\.");
 
@@ -105,10 +115,25 @@ public class RuneTamerPlugin extends Plugin
 	@Inject
 	private SpriteService spriteService;
 
+	@Inject
+	private ItemManager itemManager;
+
+	@Inject
+	private OverlayManager overlayManager;
+
+	@Inject
+	private BossTokenOverlay bossTokenOverlay;
+
+	@Inject
+	private Notifier notifier;
+
 	private final Random rng = new Random();
 	private NavigationButton navButton;
 	private RuneTamerPanel panel;
+	/** Only used on the Swing thread, as is the trade window. */
 	private BattleWindow battleWindow;
+	/** The shop or the Slayer rewards, whichever was opened last. */
+	private JDialog tradeWindow;
 	private Actor lastInteractedNpc;
 	/** Where the player stood when the storage box was opened, or null while it is closed. */
 	private WorldPoint storageLocation;
@@ -119,6 +144,8 @@ public class RuneTamerPlugin extends Plugin
 	/** Bosses credited on death whose loot has not arrived yet. */
 	private final Set<String> bossesAwaitingLoot = new HashSet<>();
 	private final Map<String, Integer> raidBossKillTicks = new HashMap<>();
+	/** Game ticks since status conditions last acted on the party. */
+	private int statusTicks;
 
 	@Override
 	protected void startUp() throws Exception
@@ -127,10 +154,9 @@ public class RuneTamerPlugin extends Plugin
 
 		SwingUtilities.invokeLater(() ->
 		{
-			battleWindow = new BattleWindow(gameState, spriteService, this::playSound);
 			panel = new RuneTamerPanel(
 				gameState,
-				battleWindow,
+				this::openBattle,
 				spriteService,
 				() -> Math.max(1, config.shinyOdds()),
 				() -> Math.max(1, config.eliteOdds()),
@@ -146,7 +172,36 @@ public class RuneTamerPlugin extends Plugin
 			clientToolbar.addNavigation(navButton);
 		});
 
+		overlayManager.add(bossTokenOverlay);
+
 		log.debug("RuneTamer started!");
+	}
+
+	/**
+	 * Must be called on the Swing thread.
+	 */
+	private void openBattle(BattleEngine engine)
+	{
+		if (battleWindow == null)
+		{
+			Window owner = SwingUtilities.getWindowAncestor(client.getCanvas());
+			battleWindow = new BattleWindow(owner, gameState, spriteService,
+				(itemId, quantity) -> itemManager.getImage(itemId, quantity, quantity > 1), this::playSound);
+		}
+		battleWindow.openBattle(engine);
+	}
+
+	/**
+	 * Shows a shop or the Slayer rewards instead of the one that is open. Must be called on the Swing thread.
+	 */
+	private void openTrade(JDialog window)
+	{
+		if (tradeWindow != null)
+		{
+			tradeWindow.dispose();
+		}
+		tradeWindow = window;
+		window.setVisible(true);
 	}
 
 	@Override
@@ -163,16 +218,21 @@ public class RuneTamerPlugin extends Plugin
 			panel.dispose();
 			panel = null;
 		}
-		if (battleWindow != null)
+		overlayManager.remove(bossTokenOverlay);
+		bossTokenOverlay.hide();
+		SwingUtilities.invokeLater(() ->
 		{
-			final BattleWindow toDispose = battleWindow;
-			battleWindow = null;
-			SwingUtilities.invokeLater(() ->
+			if (battleWindow != null)
 			{
-				toDispose.setVisible(false);
-				toDispose.dispose();
-			});
-		}
+				battleWindow.dispose();
+				battleWindow = null;
+			}
+			if (tradeWindow != null)
+			{
+				tradeWindow.dispose();
+				tradeWindow = null;
+			}
+		});
 		lastInteractedNpc = null;
 		storageLocation = null;
 		clearKillTracking();
@@ -186,7 +246,7 @@ public class RuneTamerPlugin extends Plugin
 		{
 			gameState.resetInventoryBaseline();
 			gameState.setAtBank(false);
-			gameState.setRegionId(-1);
+			gameState.setLocation(null);
 			clearKillTracking();
 		}
 	}
@@ -234,7 +294,7 @@ public class RuneTamerPlugin extends Plugin
 	@Subscribe
 	public void onConfigChanged(ConfigChanged event)
 	{
-		if ("runetamer".equals(event.getGroup()) && "healAnywhere".equals(event.getKey()))
+		if ("runetamer".equals(event.getGroup()) && REFRESH_KEYS.contains(event.getKey()))
 		{
 			gameState.notifyListeners();
 		}
@@ -285,7 +345,7 @@ public class RuneTamerPlugin extends Plugin
 				healAdded = true;
 				MenuEntry entry = entries[i];
 				client.getMenu().createMenuEntry(i)
-					.setOption("RuneTamer Heal")
+					.setOption("RuneTamer Heal " + describeHealPrice())
 					.setTarget(entry.getTarget())
 					.setType(MenuAction.RUNELITE)
 					.onClick(e -> healParty(entry.getNpc(), entry.getParam0(), entry.getParam1()));
@@ -335,8 +395,27 @@ public class RuneTamerPlugin extends Plugin
 			sendMessage("You need to be closer to heal your party.");
 			return;
 		}
-		gameState.healAllParty();
-		sendMessage("Your party has been healed.");
+		int cost = gameState.getHealCost();
+		if (!gameState.needsHealing())
+		{
+			sendMessage("Your party doesn't need healing.");
+		}
+		else if (!gameState.healParty())
+		{
+			sendMessage("You have no free heals left, and healing costs " + cost + " RuneTamer coins. Your next free heal is "
+				+ gameState.getSave().getKillsUntilHealCharge() + " kills away.");
+		}
+		else
+		{
+			sendMessage("Your party has been healed" + (cost > 0 ? " for " + cost + " RuneTamer coins."
+				: ". Free heals left: " + gameState.getSave().getHealCharges() + "."));
+		}
+	}
+
+	private String describeHealPrice()
+	{
+		int cost = gameState.getHealCost();
+		return cost > 0 ? "(" + cost + " coins)" : "(" + gameState.getSave().getHealCharges() + " free)";
 	}
 
 	/**
@@ -415,10 +494,27 @@ public class RuneTamerPlugin extends Plugin
 	{
 		if (client.getLocalPlayer() != null)
 		{
-			// Instances report the region they are a copy of
-			gameState.setRegionId(WorldPoint.fromLocalInstance(client, client.getLocalPlayer().getLocalLocation()).getRegionID());
+			// Instances report the place they are a copy of
+			gameState.setLocation(WorldPoint.fromLocalInstance(client, client.getLocalPlayer().getLocalLocation()));
 		}
 		closeDistantStorage();
+		if (++statusTicks >= STATUS_TICKS)
+		{
+			statusTicks = 0;
+			SwingUtilities.invokeLater(this::passMinute);
+		}
+	}
+
+	/**
+	 * Lets status conditions act on the party, unless it is in battle. Must be called on the Swing thread.
+	 */
+	private void passMinute()
+	{
+		List<String> messages = gameState.passMinute();
+		if (config.chatNotifications() && !messages.isEmpty())
+		{
+			clientThread.invoke(() -> messages.forEach(this::sendMessage));
+		}
 	}
 
 	/**
@@ -493,11 +589,7 @@ public class RuneTamerPlugin extends Plugin
 							sendMessage("You need to be closer to " + npcName + " to trade.");
 							return;
 						}
-						SwingUtilities.invokeLater(() ->
-						{
-							ShopWindow win = new ShopWindow(panel, gameState, npcName, shop);
-							win.setVisible(true);
-						});
+						SwingUtilities.invokeLater(() -> openTrade(new ShopWindow(client.getCanvas(), gameState, npcName, shop)));
 					});
 			}
 		}
@@ -508,8 +600,7 @@ public class RuneTamerPlugin extends Plugin
 			return;
 		}
 
-		int avgLevel = NpcTrainerRegistry.getAverageLevel(trainer);
-		String targetText = "<col=e6b840>" + trainer.getName() + " (Avg Lv." + avgLevel + ")</col>";
+		String targetText = "<col=e6b840>" + trainer.getName() + " (Avg Lv." + trainer.getAverageLevel() + ")</col>";
 
 		// Avoid duplicate entries on the same menu open
 		for (MenuEntry existing : client.getMenu().getMenuEntries())
@@ -520,6 +611,15 @@ public class RuneTamerPlugin extends Plugin
 			}
 		}
 
+		if (trainer.isSlayerMaster())
+		{
+			client.getMenu().createMenuEntry(-1)
+				.setOption("RuneTamer Rewards")
+				.setTarget("<col=e6b840>" + trainer.getName() + "</col>")
+				.setType(MenuAction.RUNELITE)
+				.onClick(e -> openSlayerRewards(npc, trainer));
+		}
+
 		client.getMenu().createMenuEntry(-1)
 			.setOption("Challenge")
 			.setTarget(targetText)
@@ -528,6 +628,11 @@ public class RuneTamerPlugin extends Plugin
 			{
 				if (!isStarterChosen())
 				{
+					return;
+				}
+				if (!isNear(npc))
+				{
+					sendMessage("You need to be closer to " + trainer.getName() + " to challenge them.");
 					return;
 				}
 				if (!trainer.meetsRequirements(client.getLocalPlayer().getCombatLevel(), client.getRealSkillLevel(Skill.SLAYER)))
@@ -541,17 +646,38 @@ public class RuneTamerPlugin extends Plugin
 					sendMessage("You have to beat " + first.getName() + " before you can challenge " + trainer.getName() + ".");
 					return;
 				}
+				int minutes = gameState.getMinutesUntilReady(trainer);
+				if (minutes > 0)
+				{
+					sendMessage(trainer.getName() + " is resting after your last battle. Come back in "
+						+ minutes + (minutes == 1 ? " minute." : " minutes."));
+					return;
+				}
 				if (!gameState.hasAlivePartyMember())
 				{
-					sendMessage("Your party has fainted! Heal at an altar, priest or nurse first.");
+					sendMessage("Your party is knocked out! Heal at an altar, priest or nurse first.");
 					return;
 				}
 				BattleEngine engine = gameState.startTrainerBattle(trainer);
-				if (engine != null && battleWindow != null)
+				if (engine != null)
 				{
-					SwingUtilities.invokeLater(() -> battleWindow.openBattle(engine));
+					SwingUtilities.invokeLater(() -> openBattle(engine));
 				}
 			});
+	}
+
+	private void openSlayerRewards(NPC npc, TrainerData master)
+	{
+		if (!isStarterChosen())
+		{
+			return;
+		}
+		if (!isNear(npc))
+		{
+			sendMessage("You need to be closer to " + master.getName() + " to spend your points.");
+			return;
+		}
+		SwingUtilities.invokeLater(() -> openTrade(new SlayerRewardsWindow(client.getCanvas(), gameState)));
 	}
 
 	@Subscribe
@@ -660,11 +786,34 @@ public class RuneTamerPlugin extends Plugin
 		}
 
 		gameState.grantBankedEncounter(id, combatLevel);
+		if (SpeciesRegistry.isBoss(id))
+		{
+			announceBossToken(species);
+			return;
+		}
 		if (config.chatNotifications())
 		{
 			client.addChatMessage(ChatMessageType.GAMEMESSAGE, "",
 				"<col=e6b840>RuneTamer:</col> Banked 1 " + species.getName() + " encounter token!", null);
 		}
+	}
+
+	/**
+	 * Boss tokens are rare, so they get more than a line in the chat.
+	 */
+	private void announceBossToken(MonsterSpecies boss)
+	{
+		if (config.chatNotifications())
+		{
+			client.addChatMessage(ChatMessageType.GAMEMESSAGE, "",
+				"<col=ff3b3b>RuneTamer: BOSS TOKEN!</col> <col=e6b840>" + boss.getName() + "</col> awaits you in the Battle tab.", null);
+		}
+		if (config.bossTokenAlert())
+		{
+			bossTokenOverlay.show(boss);
+			playSound(GameSound.BOSS_TOKEN);
+		}
+		notifier.notify(config.bossTokenNotification(), "RuneTamer: you received a " + boss.getName() + " encounter token!");
 	}
 
 	@Subscribe
@@ -723,21 +872,7 @@ public class RuneTamerPlugin extends Plugin
 		BufferedImage img = new BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB);
 		Graphics2D g = img.createGraphics();
 		g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-		// Top half (crimson)
-		g.setColor(new Color(200, 55, 55));
-		g.fillArc(1, 1, 14, 14, 0, 180);
-		// Bottom half (off-white)
-		g.setColor(new Color(235, 235, 235));
-		g.fillArc(1, 1, 14, 14, 180, 180);
-		// Center band
-		g.setColor(new Color(30, 30, 30));
-		g.fillRect(1, 7, 14, 2);
-		g.drawOval(1, 1, 14, 14);
-		// Center button (gold)
-		g.setColor(new Color(235, 185, 65));
-		g.fillOval(5, 5, 6, 6);
-		g.setColor(new Color(30, 30, 30));
-		g.drawOval(5, 5, 6, 6);
+		BallPainter.paintBall(g, BallTier.RUNITE, 8, 8, 7, 0, 0);
 		g.dispose();
 		return img;
 	}

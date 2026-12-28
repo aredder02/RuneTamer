@@ -41,8 +41,8 @@ class LocationsDialog extends JDialog
 
 	LocationsDialog(Component parent)
 	{
+		super(WindowOwner.of(parent));
 		setTitle("Shops and healers");
-		setAlwaysOnTop(true);
 		setDefaultCloseOperation(DISPOSE_ON_CLOSE);
 
 		DefaultTableModel model = new DefaultTableModel(COLUMNS, 0)

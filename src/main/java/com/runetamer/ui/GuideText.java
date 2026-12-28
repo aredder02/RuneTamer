@@ -1,6 +1,7 @@
 package com.runetamer.ui;
 
 import com.runetamer.data.NpcTrainerRegistry;
+import com.runetamer.model.FieldEffect;
 import com.runetamer.model.RuneType;
 import com.runetamer.model.TrainerData;
 import java.util.List;
@@ -47,6 +48,16 @@ final class GuideText
 		}
 	}
 
+	static String fieldEffects()
+	{
+		StringBuilder text = new StringBuilder();
+		for (FieldEffect effect : FieldEffect.values())
+		{
+			text.append("<br>- ").append(effect.getDisplayName()).append(": ").append(effect.getDescription());
+		}
+		return text.toString();
+	}
+
 	/**
 	 * The townsfolk that can be challenged and the levels of their monsters.
 	 */
@@ -56,7 +67,7 @@ final class GuideText
 		for (TrainerData trainer : NpcTrainerRegistry.getTownsfolk())
 		{
 			List<TrainerData.TeamEntry> team = trainer.getTeam();
-			lines.add(trainer.getName() + ": Lv. " + team.get(0).getLevel() + "-" + team.get(team.size() - 1).getLevel());
+			lines.add("<b>" + trainer.getName() + "</b> (" + trainer.getLocation() + "): Lv. " + team.get(0).getLevel() + "-" + trainer.getHighestLevel());
 		}
 		return lines.toString();
 	}

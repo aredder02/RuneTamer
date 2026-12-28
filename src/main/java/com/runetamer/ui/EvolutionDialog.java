@@ -47,7 +47,8 @@ class EvolutionDialog extends JDialog
 	private static final int MORPH_END = 4000;
 	private static final int REVEAL_END = 4900;
 	private static final int CLOSE_AT = 9000;
-	private static final int MORPH_SWAPS = 9;
+	private static final int MORPH_SWAPS = GameSound.EVOLUTION_NOTES.size();
+	private static final int SPARKLE_SOUND_AT = 5100;
 	private static final int SPARKLES = 14;
 
 	private final SpriteService spriteService;
@@ -55,15 +56,17 @@ class EvolutionDialog extends JDialog
 	private final EvolutionEvent evolution;
 	private final Timer timer = new Timer(FRAME_MS, e -> step());
 	private long startedAt = System.nanoTime();
+	private int notesPlayed;
 	private boolean revealed;
+	private boolean sparkled;
 
 	private EvolutionDialog(Component parent, SpriteService spriteService, Consumer<GameSound> soundPlayer, EvolutionEvent evolution)
 	{
+		super(WindowOwner.of(parent));
 		this.soundPlayer = soundPlayer;
 		this.spriteService = spriteService;
 		this.evolution = evolution;
 		setTitle("Evolution");
-		setAlwaysOnTop(true);
 		setResizable(false);
 		setDefaultCloseOperation(DISPOSE_ON_CLOSE);
 
@@ -146,7 +149,39 @@ class EvolutionDialog extends JDialog
 			revealed = true;
 			soundPlayer.accept(GameSound.EVOLUTION_END);
 		}
+		if (elapsedMs() >= SPARKLE_SOUND_AT && !sparkled)
+		{
+			sparkled = true;
+			soundPlayer.accept(GameSound.EVOLUTION_SPARKLE);
+		}
+		playNotes();
 		repaint();
+	}
+
+	/**
+	 * Plays a higher note every time the monster changes its shape.
+	 */
+	private void playNotes()
+	{
+		int ms = elapsedMs();
+		if (ms < WHITEN_END || ms >= MORPH_END)
+		{
+			return;
+		}
+		int swaps = (int) getSwaps((ms - WHITEN_END) / (double) (MORPH_END - WHITEN_END));
+		if (swaps >= notesPlayed && notesPlayed < MORPH_SWAPS)
+		{
+			soundPlayer.accept(GameSound.EVOLUTION_NOTES.get(swaps));
+			notesPlayed = swaps + 1;
+		}
+	}
+
+	/**
+	 * How often the monster has changed its shape. Each swap between the two forms is shorter than the last.
+	 */
+	private static double getSwaps(double progress)
+	{
+		return progress * progress * MORPH_SWAPS;
 	}
 
 	private int elapsedMs()
@@ -169,9 +204,8 @@ class EvolutionDialog extends JDialog
 		}
 		else if (ms < MORPH_END)
 		{
-			// Each swap between the two forms is shorter than the last
 			double progress = (ms - WHITEN_END) / (double) (MORPH_END - WHITEN_END);
-			double swaps = progress * progress * MORPH_SWAPS;
+			double swaps = getSwaps(progress);
 			boolean showNew = (int) swaps % 2 == 1;
 			double scale = 0.75 + 0.25 * Math.abs(Math.cos(Math.PI * (swaps - (int) swaps)));
 			drawGlow(g, progress);

@@ -30,5 +30,9 @@ public enum HeldEffect
 	/** Survives one lethal hit per battle with 1 HP. */
 	ENDURE,
 	/** Blocks new status conditions. */
-	STATUS_GUARD
+	STATUS_GUARD,
+	/** Raises the damage dealt to Slayer monsters. */
+	SLAYER_POWER,
+	/** Earns part of the XP of battles its holder did not fight in. */
+	SHARED_XP
 }

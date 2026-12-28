@@ -8,6 +8,7 @@ import com.runetamer.model.MonsterSpecies;
 import com.runetamer.model.Move;
 import com.runetamer.model.MoveCategory;
 import com.runetamer.model.MoveSlot;
+import com.runetamer.model.MoveTrait;
 import com.runetamer.model.Nature;
 import com.runetamer.model.PassiveAbility;
 import com.runetamer.model.StatType;
@@ -20,7 +21,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Creates the teams of trainers. Those of gym leaders and the Elite Four are trained: they have good IVs and EVs,
+ * Creates the teams of trainers. Those of leaders, Slayer masters and the Grandmasters are trained: they have good IVs and EVs,
  * a fitting nature, their best moves and held items, all improving with their level.
  */
 public final class TrainerTeamBuilder
@@ -28,8 +29,10 @@ public final class TrainerTeamBuilder
 	private static final int MAX_MOVES = 4;
 	private static final int UNTRAINED_LEVEL = 10;
 	private static final int FULLY_TRAINED_LEVEL = 65;
-	private static final int MIN_IV = 8;
-	private static final int MAX_IV = 15;
+	/** Even the first Slayer masters train their monsters this well, from 0 to 1. */
+	private static final double SLAYER_MASTER_TRAINING = 0.5;
+	private static final int MIN_IV = 16;
+	private static final int MAX_IV = MonsterInstance.MAX_IV;
 	private static final int MIN_EV = 10;
 	private static final int MAX_EV = 100;
 	/** Below this level only the last monster holds an item. */
@@ -62,7 +65,8 @@ public final class TrainerTeamBuilder
 		int level = entry.getLevel();
 		double training = trainer.isEliteFour()
 			? 1.0
-			: Math.max(0.0, Math.min(1.0, (double) (level - UNTRAINED_LEVEL) / (FULLY_TRAINED_LEVEL - UNTRAINED_LEVEL)));
+			: Math.max(trainer.isSlayerMaster() ? SLAYER_MASTER_TRAINING : 0.0,
+				Math.min(1.0, (double) (level - UNTRAINED_LEVEL) / (FULLY_TRAINED_LEVEL - UNTRAINED_LEVEL)));
 		boolean physical = species.getBaseStat(StatType.ATK) >= species.getBaseStat(StatType.MAG_ATK);
 
 		int[] ivs = new int[StatType.values().length];
@@ -117,7 +121,8 @@ public final class TrainerTeamBuilder
 		}
 		StatType stat = move.getCategory() == MoveCategory.PHYSICAL ? StatType.ATK : StatType.MAG_ATK;
 		boolean sameType = move.getType() == species.getPrimaryType() || move.getType() == species.getSecondaryType();
-		return move.getPower() * move.getAccuracy() / 100.0 * (sameType ? 1.5 : 1.0)
+		double worth = move.has(MoveTrait.CHARGING) ? 0.5 : move.has(MoveTrait.RECOIL) ? 0.8 : 1.0;
+		return worth * move.getPower() * move.getAccuracy() / 100.0 * (sameType ? 1.5 : 1.0)
 			* species.getBaseStat(stat) / species.getBaseStat(best);
 	}
 

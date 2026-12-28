@@ -1,19 +1,17 @@
 # from	to	kind (level or hidden, which uses a Gilded Shard)	conditions, all needed: level, area (see areas.tsv), time (day or night), holding (item id), party (species id)	hint
 imp	pyrefiend	level	level=16	
-pyrefiend	fire_giant	level	level=30	
-giant_frog	mogre	level	level=16	
-mogre	ice_warrior	level	level=30	
-giant_spider	zygomite	level	level=16	
-zygomite	hespori	level	level=32	
-goblin	barbarian	level	level=18	
+pyrefiend	pyrelord	level	level=30	
+giant_frog	swamp_frog	level	level=16	
+swamp_frog	frogeel	level	level=36	
+giant_spider	jungle_spider	level	level=16	
+jungle_spider	huge_spider	level	level=34	
+huge_spider	araxyte	level	level=46	
+goblin	hobgoblin	level	level=18	
 terrorbird	aviancie	level	level=24	
-rock_crab	gargoyle	level	level=24	
-dark_wizard	chaos_druid	level	level=20	
-chaos_druid	banshee	level	level=28	
+dark_wizard	infernal_mage	level	level=34	
+chaos_druid	chaos_druid_warrior	level	level=28	
 lesser_demon	greater_demon	level	level=30	
 skeleton	ankou	level	level=24	
-werewolf	bloodveld	level	level=26	
-bloodveld	vyrewatch	level	level=34	
 rat	giant_rat	level	level=7	
 giant_rat	crypt_rat	level	level=16	
 crypt_rat	giant_crypt_rat	level	level=26	
@@ -264,7 +262,7 @@ temple_spider	sarachnis	hidden	level=70;area=forthos	The dungeon it comes from h
 snakeling	zulrah	hidden	level=80;area=zul_andra	Its village feeds a very large serpent.
 ket_zek	tztok_jad	hidden	level=88;area=tzhaar	The TzHaar have a cave for the strongest of its kind.
 jaltok_jad	tzkal_zuk	hidden	level=95;area=tzhaar;holding=infernal_cape	The last lava titan wears a cape of fire, deep in the city of TzHaar.
-vyrewatch_sentinel	vardorvis	hidden	level=85;area=stranglewood	One vampyre fell in a strangled forest, and rose again.
+strangled	vardorvis	hidden	level=85;area=stranglewood	The strangled forest follows one master. Bring it back there to become him.
 aviancie	kree_arra	hidden	level=85;area=god_wars;holding=armadyl_crossbow	With Armadyl's own weapon, it could lead an army in a frozen war.
 ork	general_graardor	hidden	level=85;area=god_wars	Bandos needs a general in a frozen war.
 knight_of_saradomin	commander_zilyana	hidden	level=85;area=god_wars	Saradomin needs a commander in a frozen war.

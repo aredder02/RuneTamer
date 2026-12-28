@@ -8,9 +8,13 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.TimeUnit;
 
 public class PlayerSave
 {
+	public static final int MAX_HEAL_CHARGES = 3;
+	public static final int KILLS_PER_HEAL_CHARGE = 10;
+
 	private boolean starterChosen;
 	private List<MonsterInstance> party = new ArrayList<>();
 	private List<MonsterInstance> storage = new ArrayList<>();
@@ -37,6 +41,15 @@ public class PlayerSave
 	private int totalBattlesWon;
 	private String roamingSpeciesId;
 	private double battleSpeed = 1.0;
+	private int slayerPoints;
+	/** Free heals that are left, and the kills since the last one was earned. */
+	private int healCharges = MAX_HEAL_CHARGES;
+	private int healKills;
+	private Set<String> slayerMastersDefeated = new HashSet<>();
+	/** The trainers whose reward for the first win was given. */
+	private Set<String> claimedRewards = new HashSet<>();
+	/** Trainer id to the time in milliseconds from which that trainer accepts another battle. */
+	private Map<String, Long> trainerDefeatTimes = new HashMap<>();
 
 	public PlayerSave()
 	{
@@ -119,6 +132,20 @@ public class PlayerSave
 		{
 			eliteFourDefeated = new ArrayList<>();
 		}
+		if (slayerMastersDefeated == null)
+		{
+			slayerMastersDefeated = new HashSet<>();
+		}
+		if (claimedRewards == null)
+		{
+			claimedRewards = new HashSet<>();
+		}
+		if (trainerDefeatTimes == null)
+		{
+			trainerDefeatTimes = new HashMap<>();
+		}
+		party.forEach(MonsterInstance::convertOldIvs);
+		storage.forEach(MonsterInstance::convertOldIvs);
 	}
 
 	/**
@@ -269,12 +296,6 @@ public class PlayerSave
 		return map;
 	}
 
-	public int getCurrentLevelCap()
-	{
-		// Stays just above the next gym when they are beaten in order
-		return Math.min(MonsterInstance.MAX_LEVEL, 15 + badges.size() * 4);
-	}
-
 	public boolean isStarterChosen()
 	{
 		return starterChosen;
@@ -414,6 +435,84 @@ public class PlayerSave
 	public List<String> getEliteFourDefeated()
 	{
 		return eliteFourDefeated;
+	}
+
+	public Set<String> getSlayerMastersDefeated()
+	{
+		return slayerMastersDefeated;
+	}
+
+	public Set<String> getClaimedRewards()
+	{
+		return claimedRewards;
+	}
+
+	public int getHealCharges()
+	{
+		return healCharges;
+	}
+
+	public void useHealCharge()
+	{
+		healCharges = Math.max(0, healCharges - 1);
+	}
+
+	/**
+	 * How many more kills earn the next free heal.
+	 */
+	public int getKillsUntilHealCharge()
+	{
+		return KILLS_PER_HEAL_CHARGE - healKills;
+	}
+
+	/**
+	 * Counts a kill towards the next free heal, unless the player has all of them.
+	 */
+	public void addHealKill()
+	{
+		if (healCharges < MAX_HEAL_CHARGES && ++healKills >= KILLS_PER_HEAL_CHARGE)
+		{
+			healKills = 0;
+			healCharges++;
+		}
+	}
+
+	public int getSlayerPoints()
+	{
+		return slayerPoints;
+	}
+
+	public void addSlayerPoints(int amount)
+	{
+		slayerPoints = Math.max(0, slayerPoints + amount);
+	}
+
+	/**
+	 * Whether a trainer was beaten before. Those of townsfolk are not remembered.
+	 */
+	public boolean hasBeaten(TrainerData trainer)
+	{
+		return badges.contains(trainer.getBadgeName())
+			|| eliteFourDefeated.contains(trainer.getId())
+			|| slayerMastersDefeated.contains(trainer.getId());
+	}
+
+	/**
+	 * The time in milliseconds from which a trainer accepts another battle.
+	 */
+	/**
+	 * When a trainer was last beaten, or 0.
+	 */
+	public long getTrainerDefeatTime(String trainerId)
+	{
+		return trainerDefeatTimes.getOrDefault(trainerId, 0L);
+	}
+
+	public void setTrainerDefeatTime(String trainerId, long time)
+	{
+		// No trainer rests for longer than a day
+		trainerDefeatTimes.values().removeIf(defeat -> defeat < time - TimeUnit.DAYS.toMillis(1));
+		trainerDefeatTimes.put(trainerId, time);
 	}
 
 	public boolean isChallengeModeHardcore()

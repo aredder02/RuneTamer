@@ -50,10 +50,21 @@ final class AttackPainter
 		this.burst = Math.max(0.0, (time - IMPACT) / (1.0 - IMPACT));
 	}
 
-	static void paint(Graphics2D g, Move move, Point2D from, Point2D to, double time)
+	/**
+	 * Draws a move, or how its user gathers power for it.
+	 */
+	static void paint(Graphics2D g, Move move, boolean charging, Point2D from, Point2D to, double time)
 	{
 		AttackPainter painter = new AttackPainter(g, from, to, time);
-		if (move.getCategory() == MoveCategory.STATUS)
+		if (charging)
+		{
+			painter.gatherPower(move.getType().getColor().brighter(), time);
+		}
+		else if (move.getFieldEffect() != null)
+		{
+			painter.field(move, time);
+		}
+		else if (move.getCategory() == MoveCategory.STATUS)
 		{
 			painter.status(move, time);
 		}
@@ -604,6 +615,49 @@ final class AttackPainter
 			double arrowY = self ? y + 50 - 100 * phase : y - 50 + 100 * phase;
 			alpha(opacity * Math.sin(phase * Math.PI));
 			arrow(x - 48 + i * 16, arrowY, self ? -1 : 1, color);
+		}
+	}
+
+	/** Sparks that are pulled into the user, which glows brighter and brighter. */
+	private void gatherPower(Color color, double time)
+	{
+		double opacity = Math.min(1, (1 - time) * 5);
+		glow(fromX, fromY, 30 + 50 * time, color, (0.2 + 0.6 * time) * opacity);
+		g.setColor(color);
+		stroke(3);
+		for (int i = 0; i < 18; i++)
+		{
+			double phase = (time * 2 + noise(i)) % 1.0;
+			double angle = i * 137.5;
+			double outer = 95 * (1 - phase);
+			double inner = Math.max(0, outer - 14);
+			alpha(opacity * phase);
+			g.draw(new Line2D.Double(fromX + cos(angle) * outer, fromY + sin(angle) * outer,
+				fromX + cos(angle) * inner, fromY + sin(angle) * inner));
+		}
+	}
+
+	/** A ring that spreads over the ground of one side, with motes rising from it. */
+	private void field(Move move, double time)
+	{
+		boolean foe = move.getFieldEffect().isOnFoe();
+		double x = foe ? toX : fromX;
+		double y = (foe ? toY : fromY) + 44;
+		Color color = move.getType().getColor().brighter();
+		double opacity = Math.min(clamp(time * 5), clamp((1 - time) * 3));
+		double radius = 90 * Math.sqrt(Math.min(1, time * 1.6));
+		alpha(0.35 * opacity);
+		g.setColor(color);
+		g.fill(circle(x, y, radius, radius * 0.25));
+		alpha(opacity);
+		stroke(3);
+		g.draw(circle(x, y, radius, radius * 0.25));
+		for (int i = 0; i < 16; i++)
+		{
+			double phase = (time * 1.4 + noise(i)) % 1.0;
+			double size = 4 + 5 * noise(i + 20);
+			alpha(opacity * Math.sin(phase * Math.PI));
+			g.fill(circle(x + (noise(i + 40) * 2 - 1) * radius * 0.85, y - 80 * phase, size, size));
 		}
 	}
 

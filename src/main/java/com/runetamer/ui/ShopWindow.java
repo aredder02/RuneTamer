@@ -27,11 +27,12 @@ import javax.swing.JToggleButton;
 
 public class ShopWindow extends JDialog
 {
-	private static final Color BG_DARK = new Color(30, 30, 30);
+	static final Color BG_DARK = new Color(30, 30, 30);
 	private static final Color BG_CARD = new Color(44, 44, 48);
-	private static final Color ACCENT_GOLD = new Color(235, 185, 65);
-	private static final Color TEXT_LIGHT = new Color(238, 238, 238);
-	private static final Color TEXT_MUTED = new Color(180, 180, 180);
+	static final Color ACCENT_GOLD = new Color(235, 185, 65);
+	static final Color TEXT_LIGHT = new Color(238, 238, 238);
+	static final Color TEXT_MUTED = new Color(180, 180, 180);
+	private static final int[] AMOUNTS = {1, 5, 10, 50};
 
 	private final GameStateManager gameState;
 	private final ShopStock stock;
@@ -42,16 +43,17 @@ public class ShopWindow extends JDialog
 		JScrollPane.VERTICAL_SCROLLBAR_ALWAYS, JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
 	private final JToggleButton buyTab = new JToggleButton("Buy", true);
 	private final JToggleButton sellTab = new JToggleButton("Sell");
+	private final JPanel amountRow = new JPanel(new GridLayout(1, AMOUNTS.length + 1, 6, 0));
+	private int amount = 1;
 
 	public ShopWindow(Component parent, GameStateManager gameState, String npcName, ShopStock stock)
 	{
-		super();
+		super(WindowOwner.of(parent));
 		this.gameState = gameState;
 		this.npcName = npcName;
 		this.stock = stock;
 
 		setTitle(npcName + " — " + stock.getShopName());
-		setAlwaysOnTop(true);
 		setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
 		setSize(420, 480);
 		setLocationRelativeTo(parent);
@@ -70,6 +72,22 @@ public class ShopWindow extends JDialog
 		header.add(title, BorderLayout.WEST);
 		header.add(coinLabel, BorderLayout.EAST);
 		JPanel modes = new JPanel(new GridLayout(1, 2, 6, 0));
+		amountRow.setBackground(BG_DARK);
+		amountRow.setBorder(BorderFactory.createEmptyBorder(6, 0, 0, 0));
+		amountRow.add(lbl("Buy at once:", TEXT_MUTED, 12f, Font.PLAIN));
+		ButtonGroup amounts = new ButtonGroup();
+		for (int option : AMOUNTS)
+		{
+			JToggleButton button = new JToggleButton("x" + option, option == amount);
+			button.setFocusable(false);
+			button.addActionListener(e ->
+			{
+				amount = option;
+				rebuild();
+			});
+			amounts.add(button);
+			amountRow.add(button);
+		}
 		modes.setBackground(BG_DARK);
 		modes.setBorder(BorderFactory.createEmptyBorder(8, 0, 0, 0));
 		ButtonGroup group = new ButtonGroup();
@@ -84,7 +102,10 @@ public class ShopWindow extends JDialog
 			group.add(tab);
 			modes.add(tab);
 		}
-		header.add(modes, BorderLayout.SOUTH);
+		JPanel controls = new JPanel(new BorderLayout());
+		controls.add(modes, BorderLayout.NORTH);
+		controls.add(amountRow, BorderLayout.SOUTH);
+		header.add(controls, BorderLayout.SOUTH);
 		root.add(header, BorderLayout.NORTH);
 
 		listPanel.setLayout(new BoxLayout(listPanel, BoxLayout.Y_AXIS));
@@ -111,6 +132,7 @@ public class ShopWindow extends JDialog
 		int badges = save.getBadges().size();
 		coinLabel.setText(save.getCoins() + " gp  |  " + badges + (badges == 1 ? " badge" : " badges"));
 		listPanel.removeAll();
+		amountRow.setVisible(buyTab.isSelected());
 		if (sellTab.isSelected())
 		{
 			addSellCards(save);
@@ -133,7 +155,7 @@ public class ShopWindow extends JDialog
 			if (save.getBallCount(tier) > 0)
 			{
 				addSellCard(tier.getDisplayName(), save.getBallCount(tier), tier.getSellPrice(), tier.getShopPrice() == 0,
-					amount -> gameState.sellBall(tier, amount));
+					count -> gameState.sellBall(tier, count));
 			}
 		}
 		for (ItemDefinition def : ItemRegistry.all())
@@ -141,7 +163,7 @@ public class ShopWindow extends JDialog
 			if (save.getItemCount(def.getId()) > 0)
 			{
 				addSellCard(def.getName(), save.getItemCount(def.getId()), def.getSellPrice(), def.getShopPrice() == 0,
-					amount -> gameState.sellItem(def.getId(), amount));
+					count -> gameState.sellItem(def.getId(), count));
 			}
 		}
 		if (listPanel.getComponentCount() == 0)
@@ -153,25 +175,20 @@ public class ShopWindow extends JDialog
 	private void addSellCard(String name, int count, int price, boolean unique, IntConsumer sell)
 	{
 		JPanel card = card();
-		JPanel info = new JPanel();
-		info.setLayout(new BoxLayout(info, BoxLayout.Y_AXIS));
-		info.setOpaque(false);
-		info.add(lbl(name + " x" + count, TEXT_LIGHT, 16f, Font.BOLD));
-		info.add(lbl(price + " gp each", TEXT_MUTED, 16f, Font.PLAIN));
-		card.add(info, BorderLayout.CENTER);
+		card.add(info(name + " x" + count, price + " gp each"), BorderLayout.CENTER);
 
 		JPanel buttons = new JPanel(new GridLayout(1, 2, 4, 0));
 		buttons.setOpaque(false);
-		for (int amount : count > 1 ? new int[]{1, count} : new int[]{1})
+		for (int sold : count > 1 ? new int[]{1, count} : new int[]{1})
 		{
-			JButton button = new JButton(amount == 1 ? "Sell" : "Sell all");
+			JButton button = new JButton(sold == 1 ? "Sell" : "Sell all");
 			button.setFocusable(false);
-			button.setToolTipText("For " + amount * price + " gp");
+			button.setToolTipText("For " + sold * price + " gp");
 			button.addActionListener(e ->
 			{
-				if (!unique || confirmSale(name, amount, amount * price))
+				if (!unique || confirmSale(name, sold, sold * price))
 				{
-					sell.accept(amount);
+					sell.accept(sold);
 					rebuild();
 				}
 			});
@@ -182,9 +199,9 @@ public class ShopWindow extends JDialog
 		listPanel.add(Box.createVerticalStrut(5));
 	}
 
-	private boolean confirmSale(String name, int amount, int coins)
+	private boolean confirmSale(String name, int count, int coins)
 	{
-		return JOptionPane.showConfirmDialog(this, "Sell " + amount + " x " + name + " for " + coins + " gp?\nShops don't sell this, so you can't buy it back.",
+		return JOptionPane.showConfirmDialog(this, "Sell " + count + " x " + name + " for " + coins + " gp?\nShops don't sell this, so you can't buy it back.",
 			"Sell", JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION;
 	}
 
@@ -197,17 +214,13 @@ public class ShopWindow extends JDialog
 			for (BallTier tier : stock.getBalls())
 			{
 				JPanel card = card();
-				JPanel info = new JPanel();
-				info.setLayout(new BoxLayout(info, BoxLayout.Y_AXIS));
-				info.setOpaque(false);
-				info.add(lbl(tier.getDisplayName() + " (Owned: " + save.getBallCount(tier) + ")", TEXT_LIGHT, 16f, Font.BOLD));
-				info.add(lbl(tier.getBonusMultiplier() + "x catch rate", TEXT_MUTED, 16f, Font.PLAIN));
-				card.add(info, BorderLayout.CENTER);
+				card.add(info(tier.getDisplayName() + " (Owned: " + save.getBallCount(tier) + ")",
+					tier.getBonusMultiplier() + "x catch rate"), BorderLayout.CENTER);
 
 				JButton buy = buyButton(save, tier.getShopPrice(), tier.getRequiredBadges());
 				buy.addActionListener(e ->
 				{
-					gameState.buyBall(tier);
+					gameState.buyBall(tier, amount);
 					rebuild();
 				});
 				card.add(buy, BorderLayout.EAST);
@@ -229,17 +242,12 @@ public class ShopWindow extends JDialog
 					continue;
 				}
 				JPanel card = card();
-				JPanel info = new JPanel();
-				info.setLayout(new BoxLayout(info, BoxLayout.Y_AXIS));
-				info.setOpaque(false);
-				info.add(lbl(def.getName() + " (Owned: " + save.getItemCount(itemId) + ")", TEXT_LIGHT, 16f, Font.BOLD));
-				info.add(lbl("<html><body style='width:175px'>" + def.getDescription() + "</body></html>", TEXT_MUTED, 16f, Font.PLAIN));
-				card.add(info, BorderLayout.CENTER);
+				card.add(info(def.getName() + " (Owned: " + save.getItemCount(itemId) + ")", def.getDescription()), BorderLayout.CENTER);
 
 				JButton buy = buyButton(save, def.getShopPrice(), def.getRequiredBadges());
 				buy.addActionListener(e ->
 				{
-					gameState.buyShopItem(itemId);
+					gameState.buyShopItem(itemId, amount);
 					rebuild();
 				});
 				card.add(buy, BorderLayout.EAST);
@@ -250,20 +258,20 @@ public class ShopWindow extends JDialog
 	}
 
 	/**
-	 * A buy button, or a locked one while the player has too few gym badges.
+	 * A button that buys the chosen amount, or a locked one while the player has too few gym badges.
 	 */
-	private static JButton buyButton(PlayerSave save, int price, int requiredBadges)
+	private JButton buyButton(PlayerSave save, int price, int requiredBadges)
 	{
 		boolean unlocked = save.getBadges().size() >= requiredBadges;
 		JButton buy = new JButton(unlocked
-			? "Buy " + price + " gp"
+			? (amount == 1 ? "Buy " : "Buy " + amount + " for ") + price * amount + " gp"
 			: "Needs " + requiredBadges + (requiredBadges == 1 ? " badge" : " badges"));
 		buy.setFocusable(false);
-		buy.setEnabled(unlocked && save.getCoins() >= price);
+		buy.setEnabled(unlocked && save.getCoins() >= price * amount);
 		return buy;
 	}
 
-	private JPanel card()
+	static JPanel card()
 	{
 		JPanel p = new JPanel(new BorderLayout(8, 0));
 		p.setBackground(BG_CARD);
@@ -276,6 +284,19 @@ public class ShopWindow extends JDialog
 		return p;
 	}
 
+	/**
+	 * A title above a description.
+	 */
+	static JPanel info(String title, String description)
+	{
+		JPanel info = new JPanel();
+		info.setLayout(new BoxLayout(info, BoxLayout.Y_AXIS));
+		info.setOpaque(false);
+		info.add(lbl(title, TEXT_LIGHT, 16f, Font.BOLD));
+		info.add(lbl("<html><body style='width:175px'>" + description + "</body></html>", TEXT_MUTED, 16f, Font.PLAIN));
+		return info;
+	}
+
 	private JLabel section(String text)
 	{
 		JLabel l = lbl(text, ACCENT_GOLD, 13f, Font.BOLD);
@@ -283,7 +304,7 @@ public class ShopWindow extends JDialog
 		return l;
 	}
 
-	private JLabel lbl(String text, Color color, float size, int style)
+	static JLabel lbl(String text, Color color, float size, int style)
 	{
 		JLabel l = new JLabel(text);
 		l.setForeground(color);

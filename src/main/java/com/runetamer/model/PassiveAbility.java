@@ -5,7 +5,7 @@ public enum PassiveAbility
 	PROTECT_MELEE("Protect from Melee", "Reduces incoming Physical move damage by 25%."),
 	PROTECT_MAGIC("Protect from Magic", "Reduces incoming Magic move damage by 25%."),
 	SMITE("Smite", "Every attack drains 1 PP from the opponent's last-used move."),
-	DRAGONHIDE("Dragonhide / Thick Fat", "Halves incoming Fire and Water damage."),
+	DRAGONHIDE("Dragonhide", "Halves incoming Fire and Water damage."),
 	VENOMOUS("Venomous", "20% chance on contact moves to inflict Poison (1/8 Max HP/turn)."),
 	VENGEANCE("Vengeance", "Reflects 25% of damage taken back at the attacker once per battle."),
 
@@ -16,8 +16,8 @@ public enum PassiveAbility
 	FLEET_FOOTED("Fleet-footed", "Raises Speed by 20%."),
 	INTIMIDATING("Intimidating", "Lowers the foe's Attack by 1 stage when it enters the battle."),
 	IRON_WILL("Iron Will", "Can't be poisoned, burned, stunned, frozen or put to sleep."),
-	STEADFAST("Steadfast", "Foes can't lower its stats."),
-	KEEN_EYE("Keen Eye", "Doubles its critical hit chance to 1/8."),
+	STEADFAST("Unshaken", "Foes can't lower its stats."),
+	KEEN_EYE("Eagle Eye", "Doubles its critical hit chance to 1/8."),
 	SPIKED_HIDE("Spiked Hide", "Attackers that touch it take 15% of the damage they deal."),
 	REGENERATION("Regeneration", "Restores 1/16 of its HP every turn."),
 	BURNING_BODY("Burning Body", "Attackers that touch it have a 25% chance to be burned."),
@@ -26,7 +26,7 @@ public enum PassiveAbility
 
 	// Abilities of a family of monsters
 	DRAGON_SCALES("Dragon Scales", "Halves Fire damage and takes 10% less from everything else."),
-	DEMONIC_FURY("Demonic Fury", "Super effective hits raise its Attack and Magic Atk by 1 stage."),
+	DEMONIC_FURY("Demonic Fury", "Strong hits raise its Attack and Magic Atk by 1 stage."),
 	UNDYING("Undying", "The first blow that would defeat it leaves it at 10% HP, once per battle."),
 	GIANT_STRENGTH("Giant Strength", "Physical moves deal 20% more damage."),
 	OBSIDIAN_SKIN("Obsidian Skin", "Takes 20% less Physical damage and can't be burned."),
@@ -52,7 +52,7 @@ public enum PassiveAbility
 	XERICS_CRYSTAL("Xeric's Crystal", "Takes 25% less damage while above half HP."),
 	BLOOD_THEATRE("Blood Theatre", "Heals for 15% of the damage it deals and takes 10% less."),
 	INVOCATION("Invocation", "Has a 30% chance every turn to raise its best attacking stat by 1 stage."),
-	FRACTURED_POWER("Fractured Power", "Takes 25% less damage from super effective hits.");
+	FRACTURED_POWER("Fractured Power", "Takes 25% less damage from strong hits.");
 
 	private final String displayName;
 	private final String description;

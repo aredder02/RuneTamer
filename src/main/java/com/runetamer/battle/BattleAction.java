@@ -9,13 +9,15 @@ public class BattleAction
 {
 	private final Move move;
 	private final boolean byPlayer;
+	private final boolean charging;
 	private boolean hit;
 	private double effectiveness = 1.0;
 
-	BattleAction(Move move, boolean byPlayer)
+	BattleAction(Move move, boolean byPlayer, boolean charging)
 	{
 		this.move = move;
 		this.byPlayer = byPlayer;
+		this.charging = charging;
 	}
 
 	public Move getMove()
@@ -26,6 +28,14 @@ public class BattleAction
 	public boolean isByPlayer()
 	{
 		return byPlayer;
+	}
+
+	/**
+	 * Whether the monster only gathered power for the move.
+	 */
+	public boolean isCharging()
+	{
+		return charging;
 	}
 
 	/**
