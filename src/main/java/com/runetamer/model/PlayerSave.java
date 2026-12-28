@@ -1,65 +1,90 @@
 package com.runetamer.model;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.EnumMap;
-import java.util.EnumSet;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Set;
+import java.util.*;
 import java.util.concurrent.TimeUnit;
+import lombok.Getter;
+import lombok.Setter;
 
 public class PlayerSave
 {
 	public static final int MAX_HEAL_CHARGES = 3;
 	public static final int KILLS_PER_HEAL_CHARGE = 10;
 
+	@Getter
+	@Setter
 	private boolean starterChosen;
+	@Getter
 	private List<MonsterInstance> party = new ArrayList<>();
+	@Getter
 	private List<MonsterInstance> storage = new ArrayList<>();
+	@Getter
 	private Map<String, Integer> bankedEncounters = new HashMap<>();
 	/** Species id to (OSRS combat level of the kill to token count). Tokens banked before this was tracked are absent. */
 	private Map<String, Map<Integer, Integer>> bankedCombatLevels = new HashMap<>();
 	/** The species with banked encounters, with the one that was banked last at the end. Those from older saves are absent. */
+	@Getter
 	private List<String> bankedOrder = new ArrayList<>();
+	@Getter
 	private Set<String> runeDexSeen = new HashSet<>();
+	@Getter
 	private Set<String> runeDexCaught = new HashSet<>();
+	@Getter
 	private Set<String> runeDexShiny = new HashSet<>();
 	private List<String> runeDexCaughtOrder = new ArrayList<>();
 	private Map<String, Integer> catchCounts = new HashMap<>();
+	@Getter
+	@Setter
 	private boolean battleSoundMuted;
+	@Getter
 	private Map<String, Integer> balls = new HashMap<>();
 	private Map<String, Integer> oreProgress = new HashMap<>();
+	@Getter
 	private Map<String, Integer> items = new HashMap<>();
+	@Getter
 	private int coins = 500;
+	@Getter
 	private List<String> badges = new ArrayList<>();
+	@Getter
 	private List<String> eliteFourDefeated = new ArrayList<>();
 	/** The rules that older saves could turn on, which are now in {@link #rules}. */
 	private boolean challengeModeNuzlocke;
 	private boolean challengeModeLevelCap;
+	@Getter
 	private Set<ChallengeRule> rules = EnumSet.noneOf(ChallengeRule.class);
 	/** The monsters that were lost to permadeath, with the latest at the end. */
+	@Getter
 	private List<FallenMonster> fallen = new ArrayList<>();
 	/** The RuneTamer items and orbs that were unlocked before their crest, by the ids that ItemLocks gives them. */
+	@Getter
 	private Set<String> unlockedItems = new HashSet<>();
 	/** The ids of the OSRS items that a monster dropped or a scroll unlocked. */
+	@Getter
 	private Set<Integer> unlockedOsrsItems = new HashSet<>();
 	/** A caught monster that has no place until the player releases another one, or null. */
+	@Getter
+	@Setter
 	private MonsterInstance waitingMonster;
+	@Getter
 	private int totalKills;
+	@Getter
 	private int totalCaptures;
+	@Getter
 	private int totalBattlesWon;
+	@Getter
+	@Setter
 	private String roamingSpeciesId;
+	@Setter
 	private double battleSpeed = 1.0;
+	@Getter
 	private int slayerPoints;
 	/** Free heals that are left, and the kills since the last one was earned. */
+	@Getter
 	private int healCharges = MAX_HEAL_CHARGES;
 	private int healKills;
+	@Getter
 	private Set<String> slayerMastersDefeated = new HashSet<>();
 	/** The trainers whose reward for the first win was given. */
+	@Getter
 	private Set<String> claimedRewards = new HashSet<>();
 	/** Trainer id to the time in milliseconds from which that trainer accepts another battle. */
 	private Map<String, Long> trainerDefeatTimes = new HashMap<>();
@@ -369,51 +394,6 @@ public class PlayerSave
 		return map;
 	}
 
-	public boolean isStarterChosen()
-	{
-		return starterChosen;
-	}
-
-	public void setStarterChosen(boolean starterChosen)
-	{
-		this.starterChosen = starterChosen;
-	}
-
-	public List<MonsterInstance> getParty()
-	{
-		return party;
-	}
-
-	public List<MonsterInstance> getStorage()
-	{
-		return storage;
-	}
-
-	public List<String> getBankedOrder()
-	{
-		return bankedOrder;
-	}
-
-	public Map<String, Integer> getBankedEncounters()
-	{
-		return bankedEncounters;
-	}
-
-	public Set<String> getRuneDexSeen()
-	{
-		return runeDexSeen;
-	}
-
-	public Set<String> getRuneDexCaught()
-	{
-		return runeDexCaught;
-	}
-
-	public Set<String> getRuneDexShiny()
-	{
-		return runeDexShiny;
-	}
-
 	/**
 	 * Caught species ordered from oldest to most recent catch. Species caught before
 	 * this was tracked are absent.
@@ -470,31 +450,6 @@ public class PlayerSave
 		return owned;
 	}
 
-	public boolean isBattleSoundMuted()
-	{
-		return battleSoundMuted;
-	}
-
-	public void setBattleSoundMuted(boolean battleSoundMuted)
-	{
-		this.battleSoundMuted = battleSoundMuted;
-	}
-
-	public Map<String, Integer> getBalls()
-	{
-		return balls;
-	}
-
-	public Map<String, Integer> getItems()
-	{
-		return items;
-	}
-
-	public int getCoins()
-	{
-		return coins;
-	}
-
 	public void setCoins(int coins)
 	{
 		this.coins = Math.max(0, coins);
@@ -503,31 +458,6 @@ public class PlayerSave
 	public void addCoins(int amount)
 	{
 		this.coins = Math.max(0, this.coins + amount);
-	}
-
-	public List<String> getBadges()
-	{
-		return badges;
-	}
-
-	public List<String> getEliteFourDefeated()
-	{
-		return eliteFourDefeated;
-	}
-
-	public Set<String> getSlayerMastersDefeated()
-	{
-		return slayerMastersDefeated;
-	}
-
-	public Set<String> getClaimedRewards()
-	{
-		return claimedRewards;
-	}
-
-	public int getHealCharges()
-	{
-		return healCharges;
 	}
 
 	public void useHealCharge()
@@ -553,11 +483,6 @@ public class PlayerSave
 			healKills = 0;
 			healCharges++;
 		}
-	}
-
-	public int getSlayerPoints()
-	{
-		return slayerPoints;
 	}
 
 	public void addSlayerPoints(int amount)
@@ -595,39 +520,9 @@ public class PlayerSave
 		trainerDefeatTimes.put(trainerId, time);
 	}
 
-	public Set<ChallengeRule> getRules()
-	{
-		return rules;
-	}
-
 	public boolean hasRule(ChallengeRule rule)
 	{
 		return rules.contains(rule);
-	}
-
-	public List<FallenMonster> getFallen()
-	{
-		return fallen;
-	}
-
-	public Set<String> getUnlockedItems()
-	{
-		return unlockedItems;
-	}
-
-	public Set<Integer> getUnlockedOsrsItems()
-	{
-		return unlockedOsrsItems;
-	}
-
-	public MonsterInstance getWaitingMonster()
-	{
-		return waitingMonster;
-	}
-
-	public void setWaitingMonster(MonsterInstance waitingMonster)
-	{
-		this.waitingMonster = waitingMonster;
 	}
 
 	/**
@@ -646,19 +541,9 @@ public class PlayerSave
 		return roamingSpeciesId != null || !bankedEncounters.isEmpty();
 	}
 
-	public int getTotalKills()
-	{
-		return totalKills;
-	}
-
 	public void incrementTotalKills()
 	{
 		this.totalKills++;
-	}
-
-	public int getTotalCaptures()
-	{
-		return totalCaptures;
 	}
 
 	public void incrementTotalCaptures()
@@ -666,24 +551,9 @@ public class PlayerSave
 		this.totalCaptures++;
 	}
 
-	public int getTotalBattlesWon()
-	{
-		return totalBattlesWon;
-	}
-
 	public void incrementTotalBattlesWon()
 	{
 		this.totalBattlesWon++;
-	}
-
-	public String getRoamingSpeciesId()
-	{
-		return roamingSpeciesId;
-	}
-
-	public void setRoamingSpeciesId(String roamingSpeciesId)
-	{
-		this.roamingSpeciesId = roamingSpeciesId;
 	}
 
 	public double getBattleSpeed()
@@ -693,10 +563,5 @@ public class PlayerSave
 			return 1.0;
 		}
 		return battleSpeed;
-	}
-
-	public void setBattleSpeed(double battleSpeed)
-	{
-		this.battleSpeed = battleSpeed;
 	}
 }

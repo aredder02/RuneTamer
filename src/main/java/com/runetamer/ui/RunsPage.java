@@ -1,29 +1,18 @@
 package com.runetamer.ui;
 
+import static com.runetamer.ui.Ui.boldLabel;
+import static com.runetamer.ui.Ui.makeClickable;
+import static com.runetamer.ui.Ui.mutedLabel;
+import static com.runetamer.ui.Ui.sectionLabel;
+import static com.runetamer.ui.Ui.smallButton;
 import com.runetamer.battle.Leveling;
 import com.runetamer.data.GymRegistry;
-import com.runetamer.model.ChallengePreset;
-import com.runetamer.model.ChallengeRule;
-import com.runetamer.model.PlayerSave;
-import com.runetamer.model.SaveSlot;
-import com.runetamer.model.TrainerData;
+import com.runetamer.model.*;
 import com.runetamer.service.GameStateManager;
 import com.runetamer.service.SpriteService;
-import java.awt.Color;
-import java.awt.Component;
-import java.awt.Dimension;
-import java.awt.GridLayout;
-import java.awt.Insets;
-import java.util.Collections;
-import java.util.EnumSet;
-import java.util.Set;
-import javax.swing.BorderFactory;
-import javax.swing.Box;
-import javax.swing.JButton;
-import javax.swing.JCheckBox;
-import javax.swing.JLabel;
-import javax.swing.JOptionPane;
-import javax.swing.JPanel;
+import java.awt.*;
+import java.util.*;
+import javax.swing.*;
 import lombok.RequiredArgsConstructor;
 import net.runelite.client.ui.FontManager;
 
@@ -34,7 +23,6 @@ import net.runelite.client.ui.FontManager;
 class RunsPage
 {
 	private static final Color RED = new Color(240, 90, 80);
-	private static final Color BUTTON_START = new Color(45, 115, 65);
 	private static final Color BUTTON_DANGER = new Color(120, 45, 45);
 	private static final int BADGES_WIDTH = 180;
 
@@ -52,8 +40,7 @@ class RunsPage
 		add(currentCard(gameState.getSave(), gameState.getActiveSlot()));
 
 		addSection("New Challenge");
-		content.add(RuneTamerPanel.mutedLabel("Pick one to start a new save. Your current save stays in the list below."));
-		content.add(Box.createVerticalStrut(4));
+		Ui.add(content, mutedLabel("Pick one to start a new save. Your current save stays in the list below."), 4);
 		for (ChallengePreset preset : ChallengePreset.values())
 		{
 			add(presetCard(preset));
@@ -65,17 +52,13 @@ class RunsPage
 		{
 			add(slotCard(slot));
 		}
-		JButton normal = RuneTamerPanel.smallButton("New save without rules");
-		normal.addActionListener(e -> start("New save", Collections.emptySet()));
-		content.add(normal);
-		content.revalidate();
-		content.repaint();
+		content.add(smallButton("New save without rules", () -> start("New save", Collections.emptySet())));
+		Ui.refresh(content);
 	}
 
 	private void add(JPanel card)
 	{
-		content.add(card);
-		content.add(Box.createVerticalStrut(5));
+		Ui.add(content, card, 5);
 	}
 
 	private void addSection(String title)
@@ -84,13 +67,12 @@ class RunsPage
 		{
 			content.add(Box.createVerticalStrut(8));
 		}
-		content.add(RuneTamerPanel.sectionLabel(title));
-		content.add(Box.createVerticalStrut(3));
+		Ui.add(content, sectionLabel(title), 3);
 	}
 
 	private static JPanel card()
 	{
-		JPanel card = RuneTamerPanel.cardPanel();
+		JPanel card = Ui.sidebarCard();
 		card.setMaximumSize(new Dimension(Integer.MAX_VALUE, Integer.MAX_VALUE));
 		return card;
 	}
@@ -99,8 +81,7 @@ class RunsPage
 	{
 		if (!rules.isEmpty())
 		{
-			card.add(Box.createVerticalStrut(3));
-			card.add(new RuleBadges(rules, BADGES_WIDTH, FontManager.getRunescapeSmallFont()));
+			Ui.add(card, 3, new RuleBadges(rules, BADGES_WIDTH, FontManager.getRunescapeSmallFont()));
 			card.add(Box.createVerticalStrut(3));
 		}
 	}
@@ -122,66 +103,51 @@ class RunsPage
 	private JPanel currentCard(PlayerSave save, SaveSlot slot)
 	{
 		JPanel card = card();
-		card.add(RuneTamerPanel.boldLabel(slot.getName()));
+		card.add(boldLabel(slot.getName()));
 		if (!slot.getName().equals(ChallengePreset.describe(save.getRules())))
 		{
-			card.add(RuneTamerPanel.mutedLabel(ChallengePreset.describe(save.getRules())));
+			card.add(mutedLabel(ChallengePreset.describe(save.getRules())));
 		}
 		addBadges(card, save.getRules());
 		if (save.isRunOver())
 		{
-			JLabel over = RuneTamerPanel.boldLabel("RUN OVER");
+			JLabel over = boldLabel("RUN OVER");
 			over.setForeground(RED);
 			card.add(over);
 		}
-		card.add(RuneTamerPanel.mutedLabel("Crests: " + save.getBadges().size() + "/" + GymRegistry.getBadgeCount()
+		card.add(mutedLabel("Crests: " + save.getBadges().size() + "/" + GymRegistry.getBadgeCount()
 			+ (save.hasRule(ChallengeRule.LEVEL_CAP) ? " &bull; Level cap: " + Leveling.getCap(save) : "")
 			+ (save.hasRule(ChallengeRule.PERMADEATH) ? " &bull; Deaths: " + save.getFallen().size() : "")));
 		TrainerData next = GymRegistry.getNextArena(save);
 		if (save.hasRule(ChallengeRule.YAMA) && next != null)
 		{
-			card.add(Box.createVerticalStrut(3));
-			card.add(RuneTamerPanel.mutedLabel("Next: " + next.getTitle()));
+			Ui.add(card, 3, mutedLabel("Next: " + next.getTitle()));
 			card.add(TrialDialog.createBar(save, next));
-			JButton trial = RuneTamerPanel.smallButton("Show Evolutions");
-			trial.addActionListener(e -> new TrialDialog(content, save, next, spriteService).setVisible(true));
-			card.add(Box.createVerticalStrut(3));
-			card.add(trial);
+			Ui.add(card, 3, smallButton("Show Evolutions", () -> new TrialDialog(content, save, next, spriteService).setVisible(true)));
 		}
-		card.add(Box.createVerticalStrut(4));
 
-		JButton runCard = RuneTamerPanel.smallButton("Run Card");
+		JButton runCard = smallButton("Run Card", () -> new RunCardDialog(content, save, slot.getName(), spriteService).setVisible(true));
 		runCard.setToolTipText("A picture of this run to share.");
-		runCard.addActionListener(e -> new RunCardDialog(content, save, slot.getName(), spriteService).setVisible(true));
-		JButton restart = RuneTamerPanel.smallButton("Restart");
+		JButton restart = Ui.color(smallButton("Restart", () -> restart(slot)), BUTTON_DANGER);
 		restart.setToolTipText("Start this save over from the beginning, with the same rules.");
-		restart.setBackground(BUTTON_DANGER);
-		restart.setForeground(Color.WHITE);
-		restart.addActionListener(e -> restart(slot));
-		card.add(buttonRow(runCard, restart));
+		Ui.add(card, 4, buttonRow(runCard, restart));
 
 		if (save.hasRule(ChallengeRule.ITEM_DROP))
 		{
-			JButton unlocks = RuneTamerPanel.smallButton("Item Unlocks");
+			JButton unlocks = smallButton("Item Unlocks", unlocksOpener);
 			unlocks.setToolTipText("Which items are locked, and what unlocks them.");
-			unlocks.addActionListener(e -> unlocksOpener.run());
-			card.add(Box.createVerticalStrut(4));
-			card.add(unlocks);
+			Ui.add(card, 4, unlocks);
 		}
 		if (save.hasRule(ChallengeRule.PERMADEATH) || !save.getFallen().isEmpty())
 		{
-			JButton memorial = RuneTamerPanel.smallButton("Memorial (" + save.getFallen().size() + ")");
-			memorial.addActionListener(e -> new MemorialDialog(content, spriteService, slot.getName(), save.getFallen()).setVisible(true));
-			card.add(Box.createVerticalStrut(4));
-			card.add(memorial);
+			Ui.add(card, 4, smallButton("Memorial (" + save.getFallen().size() + ")",
+				() -> new MemorialDialog(content, spriteService, slot.getName(), save.getFallen()).setVisible(true)));
 		}
 		if (!save.getRules().isEmpty())
 		{
-			JButton end = RuneTamerPanel.smallButton("Turn off all rules");
+			JButton end = smallButton("Turn off all rules", this::endChallenge);
 			end.setToolTipText("Keep playing this save without its challenge rules. They can't be turned on again.");
-			end.addActionListener(e -> endChallenge());
-			card.add(Box.createVerticalStrut(4));
-			card.add(end);
+			Ui.add(card, 4, end);
 		}
 		return card;
 	}
@@ -189,25 +155,21 @@ class RunsPage
 	private JPanel presetCard(ChallengePreset preset)
 	{
 		JPanel card = card();
-		JLabel title = RuneTamerPanel.boldLabel(preset.getDisplayName());
-		title.setForeground(new Color(235, 185, 65));
+		JLabel title = boldLabel(preset.getDisplayName());
+		title.setForeground(Ui.GOLD);
 		card.add(title);
-		card.add(RuneTamerPanel.mutedLabel(preset.getDescription()));
+		card.add(mutedLabel(preset.getDescription()));
 		addBadges(card, preset.getRules());
-		JButton start = RuneTamerPanel.smallButton("Start");
-		start.setBackground(BUTTON_START);
-		start.setForeground(Color.WHITE);
-		start.addActionListener(e -> start(preset.getDisplayName(), preset.getRules()));
-		card.add(start);
+		card.add(Ui.color(smallButton("Start", () -> start(preset.getDisplayName(), preset.getRules())), Ui.BUTTON_GO));
 		return card;
 	}
 
 	private JPanel customCard()
 	{
 		JPanel card = card();
-		JLabel title = RuneTamerPanel.boldLabel((customOpen ? "▾ " : "▸ ") + "Advanced / Custom Rules");
+		JLabel title = boldLabel((customOpen ? "▾ " : "▸ ") + "Advanced / Custom Rules");
 		card.add(title);
-		RuneTamerPanel.makeClickable(card, () ->
+		makeClickable(card, () ->
 		{
 			customOpen = !customOpen;
 			rebuild();
@@ -216,7 +178,8 @@ class RunsPage
 		{
 			return card;
 		}
-		JButton start = RuneTamerPanel.smallButton("Start with these rules");
+		JButton start = Ui.color(smallButton("Start with these rules", () -> start(ChallengePreset.describe(customRules), EnumSet.copyOf(customRules))),
+			Ui.BUTTON_GO);
 		for (ChallengeRule rule : ChallengeRule.values())
 		{
 			JCheckBox box = new JCheckBox(rule.getDisplayName(), customRules.contains(rule));
@@ -238,14 +201,10 @@ class RunsPage
 				start.setEnabled(!customRules.isEmpty());
 			});
 			card.add(box);
-			card.add(RuneTamerPanel.mutedLabel(rule.getDescription()));
+			card.add(mutedLabel(rule.getDescription()));
 		}
 		start.setEnabled(!customRules.isEmpty());
-		start.setBackground(BUTTON_START);
-		start.setForeground(Color.WHITE);
-		start.addActionListener(e -> start(ChallengePreset.describe(customRules), EnumSet.copyOf(customRules)));
-		card.add(Box.createVerticalStrut(5));
-		card.add(start);
+		Ui.add(card, 5, start);
 		return card;
 	}
 
@@ -253,39 +212,31 @@ class RunsPage
 	{
 		boolean active = slot == gameState.getActiveSlot();
 		JPanel card = card();
-		JLabel title = RuneTamerPanel.boldLabel(slot.getName());
+		JLabel title = boldLabel(slot.getName());
 		if (active)
 		{
 			title.setForeground(new Color(110, 210, 120));
 		}
 		card.add(title);
-		card.add(RuneTamerPanel.mutedLabel((active ? "Playing now &bull; " : "") + ChallengePreset.describe(slot.getRules())
+		card.add(mutedLabel((active ? "Playing now &bull; " : "") + ChallengePreset.describe(slot.getRules())
 			+ "<br>Crests: " + slot.getCrests() + " &bull; Lv.&nbsp;" + slot.getHighestLevel() + " &bull; Caught: " + slot.getCaught()
 			+ (slot.getDeaths() == 0 ? "" : " &bull; Deaths: " + slot.getDeaths())
 			+ (slot.isOver() ? "<br>" + ColoredText.color(RED, "Run over") : "")));
-		card.add(Box.createVerticalStrut(3));
-		JButton rename = RuneTamerPanel.smallButton("Rename");
-		rename.addActionListener(e -> rename(slot));
+		JButton rename = smallButton("Rename", () -> rename(slot));
 		if (active)
 		{
-			card.add(buttonRow(rename));
+			Ui.add(card, 3, buttonRow(rename));
 			return card;
 		}
-		JButton load = RuneTamerPanel.smallButton("Load");
-		load.setBackground(BUTTON_START);
-		load.setForeground(Color.WHITE);
-		load.addActionListener(e ->
+		JButton load = smallButton("Load", () ->
 		{
 			if (!isBusy())
 			{
 				gameState.loadSlot(slot);
 			}
 		});
-		JButton delete = RuneTamerPanel.smallButton("Delete");
-		delete.setBackground(BUTTON_DANGER);
-		delete.setForeground(Color.WHITE);
-		delete.addActionListener(e -> delete(slot));
-		card.add(buttonRow(load, rename, delete));
+		JButton delete = smallButton("Delete", () -> delete(slot));
+		Ui.add(card, 3, buttonRow(Ui.color(load, Ui.BUTTON_GO), rename, Ui.color(delete, BUTTON_DANGER)));
 		return card;
 	}
 

@@ -1,7 +1,10 @@
 package com.runetamer.model;
 
 import java.util.Random;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 
+@RequiredArgsConstructor
 public enum Nature
 {
 	BALANCED("Balanced", null, null),
@@ -22,21 +25,10 @@ public enum Nature
 	NIMBLE("Nimble", StatType.SPEED, StatType.ATK),
 	HASTY("Restless", StatType.SPEED, StatType.MAG_DEF);
 
+	@Getter
 	private final String displayName;
 	private final StatType boosted;
 	private final StatType lowered;
-
-	Nature(String displayName, StatType boosted, StatType lowered)
-	{
-		this.displayName = displayName;
-		this.boosted = boosted;
-		this.lowered = lowered;
-	}
-
-	public String getDisplayName()
-	{
-		return displayName;
-	}
 
 	public double getModifier(StatType stat)
 	{

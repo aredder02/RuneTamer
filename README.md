@@ -20,6 +20,7 @@ Your monsters battle in a separate window and never act in OSRS for you.
 - [Settings](#settings)
 - [Rune types](#rune-types)
 - [Formulas](#formulas)
+- [For developers](#for-developers)
 - [Disclaimer](#disclaimer)
 
 ---
@@ -155,7 +156,7 @@ Coloured pins mark the NPCs that do something in RuneTamer. You need to be **wit
 
 ### Tamers
 
-About 140 kinds of townsfolk will battle you, with teams from Lv. 5 to Lv. 90. Stand next to one, right-click and pick **Challenge**. They rest for 10 minutes after losing.
+About 140 kinds of townsfolk will battle you, with teams from Lv. 5 to Lv. 90. Right-click one within 10 tiles and pick **Challenge**. You can't start while something is attacking you, so keep some distance from aggressive ones. They rest for 10 minutes after losing.
 
 <p align="center">
   <img src="docs/ChallengeTamers.png" width="600" alt="The Challenge option in the right-click menu of a Guard">
@@ -257,7 +258,6 @@ Copy or save a picture of your run to share it. A small overlay can also show yo
 - **Cooldowns:** Change how long tamers and arena leaders rest.
 - **Heal Anywhere:** Adds a heal button to the sidebar.
 - **Odds:** Change how rare Radiants, Elites, roamers and the rarest orbs are.
-- **Debug Commands:** Turn this on and type `::rt help` in the chat for commands that give items or start battles. **They change your real save.**
 
 ---
 
@@ -334,6 +334,14 @@ CatchScore = ((3 * MaxHP - 2 * CurrentHP) * SpeciesCatchRate * OrbBonus * Status
 | **3rd Age Orb** | Boss drop: 1/75 at combat level 750+, rarer for lower levels | Guaranteed catch | Guaranteed catch |
 
 The bonus starts to drop below a catch rate of 60 and is lowest at 15 (raid bosses).
+
+---
+
+## For developers
+
+Run `./gradlew run` to start RuneLite with the plugin. This also loads **RuneTamer Debug**, a small plugin from `src/test` that is not part of the release. Type `::rt help` in the chat for commands that give items, start battles or show alerts, such as `::rt arena 3`. **They change your real save.**
+
+Monsters, moves, items, arenas and the guide are data files in `src/main/resources/com/runetamer/data`.
 
 ---
 

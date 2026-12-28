@@ -1,13 +1,7 @@
 package com.runetamer.ui;
 
 import com.runetamer.model.ChallengeRule;
-import java.awt.Color;
-import java.awt.Dimension;
-import java.awt.Font;
-import java.awt.FontMetrics;
-import java.awt.Graphics;
-import java.awt.Graphics2D;
-import java.awt.RenderingHints;
+import java.awt.*;
 import java.util.Collection;
 import java.util.stream.Collectors;
 import javax.swing.JComponent;
@@ -57,7 +51,7 @@ class RuleBadges extends JComponent
 	{
 		Graphics2D g = (Graphics2D) graphics.create();
 		g.setFont(font);
-		g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+		Ui.smooth(g);
 		int height = layOut(g, g.getFontMetrics(), rules, x, y, maxWidth);
 		g.dispose();
 		return height;

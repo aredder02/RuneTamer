@@ -1,30 +1,22 @@
 package com.runetamer.ui;
 
 import com.runetamer.model.MoveCategory;
-import java.awt.BasicStroke;
-import java.awt.Color;
-import java.awt.Component;
-import java.awt.Graphics;
-import java.awt.Graphics2D;
-import java.awt.RenderingHints;
+import java.awt.*;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Path2D;
 import javax.swing.Icon;
+import lombok.RequiredArgsConstructor;
 
 /**
  * A small picture that tells whether a move is physical (a sword), magic (a spark) or a status move (arrows).
  */
+@RequiredArgsConstructor
 final class MoveKindIcon implements Icon
 {
 	private static final int SIZE = 24;
 	private static final Color BACKGROUND = new Color(0, 0, 0, 95);
 
 	private final MoveCategory category;
-
-	MoveKindIcon(MoveCategory category)
-	{
-		this.category = category;
-	}
 
 	@Override
 	public int getIconWidth()
@@ -42,7 +34,7 @@ final class MoveKindIcon implements Icon
 	public void paintIcon(Component c, Graphics graphics, int x, int y)
 	{
 		Graphics2D g = (Graphics2D) graphics.create();
-		g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+		Ui.smooth(g);
 		g.translate(x, y);
 		g.setColor(BACKGROUND);
 		g.fill(new Ellipse2D.Double(0, 0, SIZE, SIZE));

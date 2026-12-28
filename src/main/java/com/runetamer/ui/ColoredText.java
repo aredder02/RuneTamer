@@ -1,10 +1,6 @@
 package com.runetamer.ui;
 
-import com.runetamer.model.MonsterInstance;
-import com.runetamer.model.MonsterSpecies;
-import com.runetamer.model.Move;
-import com.runetamer.model.MoveCategory;
-import com.runetamer.model.StatusCondition;
+import com.runetamer.model.*;
 import java.awt.Color;
 
 /**

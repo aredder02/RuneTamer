@@ -1,31 +1,14 @@
 package com.runetamer.ui;
 
 import com.runetamer.data.SpeciesRegistry;
-import com.runetamer.model.MonsterInstance;
-import com.runetamer.model.MonsterSpecies;
-import com.runetamer.model.RuneType;
+import com.runetamer.model.*;
 import com.runetamer.service.GameStateManager;
 import com.runetamer.service.SpriteService;
-import java.awt.BorderLayout;
-import java.awt.Color;
-import java.awt.Component;
-import java.awt.Cursor;
-import java.awt.Dimension;
-import java.awt.Font;
-import java.awt.GridLayout;
-import java.awt.Rectangle;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
+import java.awt.*;
 import java.util.List;
 import java.util.function.BooleanSupplier;
 import java.util.function.IntConsumer;
-import javax.swing.BorderFactory;
-import javax.swing.JButton;
-import javax.swing.JDialog;
-import javax.swing.JLabel;
-import javax.swing.JPanel;
-import javax.swing.SwingConstants;
-import javax.swing.SwingUtilities;
+import javax.swing.*;
 import net.runelite.client.ui.FontManager;
 
 public class StorageWindow extends JDialog
@@ -36,12 +19,8 @@ public class StorageWindow extends JDialog
 	private static final int PAGE_SIZE = COLUMNS * ROWS;
 	private static final int GAP = 4;
 	private static final Dimension SLOT_SIZE = new Dimension(94, 82);
-	private static final Color BG_DARK = new Color(30, 30, 30);
 	private static final Color BG_EMPTY = new Color(36, 36, 36);
-	private static final Color BG_CARD = new Color(44, 44, 44);
 	private static final Color BG_HOVER = new Color(62, 62, 66);
-	private static final Color BORDER = new Color(65, 65, 65);
-	private static final Color ACCENT_GOLD = new Color(235, 185, 65);
 	private static final Color TEXT_LIGHT = new Color(235, 235, 235);
 	private static final Color TEXT_MUTED = new Color(175, 175, 175);
 	private static final String HINT = "Click a monster to move it between your party and storage.";
@@ -49,60 +28,42 @@ public class StorageWindow extends JDialog
 	private final GameStateManager gameState;
 	private final SpriteService spriteService;
 	private final BooleanSupplier animated;
-	private final JPanel partyGrid = new JPanel(new GridLayout(1, PARTY_SIZE, GAP, GAP));
-	private final JPanel storageGrid = new JPanel(new GridLayout(ROWS, COLUMNS, GAP, GAP));
-	private final JLabel partyLabel = headerLabel(SwingConstants.LEFT);
-	private final JLabel storageLabel = headerLabel(SwingConstants.LEFT);
-	private final JLabel pageLabel = headerLabel(SwingConstants.CENTER);
-	private final JLabel statusLabel = new JLabel(HINT);
-	private final JButton prevButton = new JButton("<");
-	private final JButton nextButton = new JButton(">");
+	private final JPanel partyGrid = Ui.panel(new GridLayout(1, PARTY_SIZE, GAP, GAP), Ui.BG_DARK);
+	private final JPanel storageGrid = Ui.panel(new GridLayout(ROWS, COLUMNS, GAP, GAP), Ui.BG_DARK);
+	private final JLabel partyLabel = Ui.label("", Ui.GOLD, 13f, Font.BOLD);
+	private final JLabel storageLabel = Ui.label("", Ui.GOLD, 13f, Font.BOLD);
+	private final JLabel pageLabel = Ui.label("", Ui.GOLD, 13f, Font.BOLD);
+	private final JLabel statusLabel = Ui.label(HINT, TEXT_MUTED, FontManager.getRunescapeFont());
 	private final Runnable stateListener = () -> SwingUtilities.invokeLater(this::rebuild);
 	private int page;
+	private final JButton prevButton = Ui.button("<", () -> showPage(page - 1));
+	private final JButton nextButton = Ui.button(">", () -> showPage(page + 1));
 
 	public StorageWindow(Component parent, GameStateManager gameState, SpriteService spriteService, BooleanSupplier animated)
 	{
-		super(WindowOwner.of(parent));
+		super(WindowOwner.of(parent), "RuneTamer Storage Box");
 		this.gameState = gameState;
 		this.spriteService = spriteService;
 		this.animated = animated;
 
-		setTitle("RuneTamer Storage Box");
 		setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
 		setResizable(false);
 
-		prevButton.setFocusable(false);
-		prevButton.addActionListener(e -> showPage(page - 1));
-		nextButton.setFocusable(false);
-		nextButton.addActionListener(e -> showPage(page + 1));
+		pageLabel.setHorizontalAlignment(SwingConstants.CENTER);
 		pageLabel.setPreferredSize(new Dimension(90, 24));
 
-		JPanel pager = darkPanel(new BorderLayout(GAP, 0));
+		JPanel pager = Ui.panel(new BorderLayout(GAP, 0), Ui.BG_DARK);
 		pager.add(prevButton, BorderLayout.WEST);
 		pager.add(pageLabel, BorderLayout.CENTER);
 		pager.add(nextButton, BorderLayout.EAST);
 
-		JPanel storageHeader = darkPanel(new BorderLayout());
+		JPanel storageHeader = Ui.panel(new BorderLayout(), Ui.BG_DARK);
 		storageHeader.add(storageLabel, BorderLayout.CENTER);
 		storageHeader.add(pager, BorderLayout.EAST);
 
-		partyGrid.setBackground(BG_DARK);
-		storageGrid.setBackground(BG_DARK);
-
-		statusLabel.setForeground(TEXT_MUTED);
-		statusLabel.setFont(FontManager.getRunescapeFont());
-
-		JPanel root = darkPanel(new BorderLayout(0, 12));
-		root.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
-		root.add(section(partyLabel, partyGrid), BorderLayout.NORTH);
-		root.add(section(storageHeader, storageGrid), BorderLayout.CENTER);
-		root.add(statusLabel, BorderLayout.SOUTH);
-		setContentPane(root);
-
 		gameState.addListener(stateListener);
 		rebuild();
-		pack();
-		setLocationRelativeTo(WindowOwner.near(parent));
+		Ui.open(this, parent, Ui.root(12, Ui.stack(6, partyLabel, partyGrid, null), Ui.stack(6, storageHeader, storageGrid, null), statusLabel));
 	}
 
 	@Override
@@ -170,14 +131,12 @@ public class StorageWindow extends JDialog
 			MonsterSpecies species = mon == null ? null : SpeciesRegistry.get(mon.getSpeciesId());
 			grid.add(species == null ? emptySlot() : monsterSlot(mon, species, i, hint, onClick));
 		}
-		grid.revalidate();
-		grid.repaint();
+		Ui.refresh(grid);
 	}
 
 	private static JPanel emptySlot()
 	{
-		JPanel slot = new JPanel(new BorderLayout());
-		slot.setBackground(BG_EMPTY);
+		JPanel slot = Ui.panel(new BorderLayout(), BG_EMPTY);
 		slot.setBorder(BorderFactory.createLineBorder(new Color(48, 48, 48)));
 		slot.setPreferredSize(SLOT_SIZE);
 		return slot;
@@ -187,16 +146,12 @@ public class StorageWindow extends JDialog
 	{
 		MonsterCard slot = new MonsterCard(new BorderLayout(), animated);
 		slot.setPreferredSize(SLOT_SIZE);
-		slot.setBackground(BG_CARD);
+		slot.setBackground(Ui.BG_CARD);
 		if (mon.isShiny())
 		{
 			slot.setRadiant(new Rectangle(24, 18, 46, 42));
 		}
-		slot.setBorder(BorderFactory.createCompoundBorder(
-			BorderFactory.createLineBorder(BORDER),
-			BorderFactory.createEmptyBorder(3, 3, 3, 3)
-		));
-		slot.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+		slot.setBorder(Ui.frame(Ui.LINE, 3, 3));
 		slot.setToolTipText("<html><b>" + mon.getDisplayName(species) + "</b> Lv." + mon.getLevel() + "<br>"
 			+ RuneType.formatColoredTypes(species.getPrimaryType(), species.getSecondaryType())
 			+ " &bull; " + mon.getNature().getDisplayName() + "<br>" + hint + "</html>");
@@ -209,60 +164,14 @@ public class StorageWindow extends JDialog
 		slot.add(sprite, BorderLayout.CENTER);
 		slot.add(name, BorderLayout.SOUTH);
 
-		slot.addMouseListener(new MouseAdapter()
-		{
-			@Override
-			public void mouseEntered(MouseEvent e)
-			{
-				slot.setBackground(BG_HOVER);
-			}
-
-			@Override
-			public void mouseExited(MouseEvent e)
-			{
-				slot.setBackground(BG_CARD);
-			}
-
-			@Override
-			public void mousePressed(MouseEvent e)
-			{
-				if (SwingUtilities.isLeftMouseButton(e))
-				{
-					onClick.accept(index);
-				}
-			}
-		});
+		Ui.makeClickable(slot, Ui.BG_CARD, BG_HOVER, () -> onClick.accept(index));
 		return slot;
 	}
 
 	private static JLabel slotLabel(String text, Color color)
 	{
-		JLabel label = new JLabel(text, SwingConstants.CENTER);
-		label.setForeground(color);
-		label.setFont(FontManager.getRunescapeSmallFont());
+		JLabel label = Ui.label(text, color, FontManager.getRunescapeSmallFont());
+		label.setHorizontalAlignment(SwingConstants.CENTER);
 		return label;
-	}
-
-	private static JLabel headerLabel(int alignment)
-	{
-		JLabel label = new JLabel("", alignment);
-		label.setForeground(ACCENT_GOLD);
-		label.setFont(label.getFont().deriveFont(Font.BOLD, 13f));
-		return label;
-	}
-
-	private static JPanel darkPanel(BorderLayout layout)
-	{
-		JPanel panel = new JPanel(layout);
-		panel.setBackground(BG_DARK);
-		return panel;
-	}
-
-	private static JPanel section(Component header, JPanel grid)
-	{
-		JPanel section = darkPanel(new BorderLayout(0, 6));
-		section.add(header, BorderLayout.NORTH);
-		section.add(grid, BorderLayout.CENTER);
-		return section;
 	}
 }

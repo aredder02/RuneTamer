@@ -1,5 +1,9 @@
 package com.runetamer.model;
 
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+
+@RequiredArgsConstructor
 public enum ShopKind
 {
 	GENERAL("General Store"),
@@ -14,15 +18,6 @@ public enum ShopKind
 	CLOTHING("Clothing & Crafts"),
 	HUNTER("Hunter Supplies");
 
+	@Getter
 	private final String displayName;
-
-	ShopKind(String displayName)
-	{
-		this.displayName = displayName;
-	}
-
-	public String getDisplayName()
-	{
-		return displayName;
-	}
 }

@@ -4,18 +4,7 @@ import com.runetamer.data.SpeciesRegistry;
 import com.runetamer.model.FallenMonster;
 import com.runetamer.model.MonsterSpecies;
 import com.runetamer.service.SpriteService;
-import java.awt.AlphaComposite;
-import java.awt.BorderLayout;
-import java.awt.Color;
-import java.awt.Component;
-import java.awt.Dimension;
-import java.awt.Font;
-import java.awt.FontMetrics;
-import java.awt.GradientPaint;
-import java.awt.Graphics;
-import java.awt.Graphics2D;
-import java.awt.GridLayout;
-import java.awt.RenderingHints;
+import java.awt.*;
 import java.awt.geom.Path2D;
 import java.awt.image.BufferedImage;
 import java.time.Instant;
@@ -23,15 +12,7 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.time.format.FormatStyle;
 import java.util.List;
-import javax.swing.BorderFactory;
-import javax.swing.Icon;
-import javax.swing.JButton;
-import javax.swing.JComponent;
-import javax.swing.JDialog;
-import javax.swing.JLabel;
-import javax.swing.JPanel;
-import javax.swing.JScrollPane;
-import javax.swing.SwingConstants;
+import javax.swing.*;
 import net.runelite.client.util.ImageUtil;
 
 /**
@@ -45,7 +26,6 @@ class MemorialDialog extends JDialog
 	private static final int SPRITE_SIZE = 64;
 	private static final Color NIGHT = new Color(16, 18, 30);
 	private static final Color GROUND = new Color(24, 34, 30);
-	private static final Color GOLD = new Color(235, 185, 65);
 	private static final DateTimeFormatter DATE = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM);
 
 	private final SpriteService spriteService;
@@ -53,9 +33,9 @@ class MemorialDialog extends JDialog
 	private final JPanel graves;
 	private final JScrollPane scroll;
 	private final JLabel pageLabel = new JLabel("", SwingConstants.CENTER);
-	private final JButton newer = new JButton("< Newer");
-	private final JButton older = new JButton("Older >");
 	private int page;
+	private final JButton newer = Ui.button("< Newer", () -> showPage(page - 1));
+	private final JButton older = Ui.button("Older >", () -> showPage(page + 1));
 
 	MemorialDialog(Component parent, SpriteService spriteService, String saveName, List<FallenMonster> fallen)
 	{
@@ -66,8 +46,7 @@ class MemorialDialog extends JDialog
 
 		JLabel title = new JLabel(fallen.isEmpty() ? "Nobody has fallen yet." : "In memory of " + fallen.size() + (fallen.size() == 1 ? " fallen friend" : " fallen friends"),
 			SwingConstants.CENTER);
-		title.setForeground(GOLD);
-		title.setFont(title.getFont().deriveFont(Font.BOLD, 22f));
+		Ui.style(title, Ui.GOLD, 22f, Font.BOLD);
 		title.setBorder(BorderFactory.createEmptyBorder(12, 0, 10, 0));
 
 		graves = new JPanel(new GridLayout(0, COLUMNS, 6, 6))
@@ -80,41 +59,25 @@ class MemorialDialog extends JDialog
 				g2.fillRect(0, 0, getWidth(), getHeight());
 			}
 		};
-		graves.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
+		graves.setBorder(Ui.padding(8));
 
-		JPanel top = new JPanel(new BorderLayout());
-		top.setBackground(GROUND);
+		JPanel top = Ui.panel(new BorderLayout(), GROUND);
 		top.add(graves, BorderLayout.NORTH);
-		scroll = new JScrollPane(top, JScrollPane.VERTICAL_SCROLLBAR_ALWAYS, JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
-		scroll.setBorder(BorderFactory.createEmptyBorder());
+		scroll = Ui.scrollList(top, BorderFactory.createEmptyBorder());
 		scroll.getViewport().setBackground(GROUND);
 		scroll.getVerticalScrollBar().setUnitIncrement(24);
 		scroll.setPreferredSize(new Dimension(COLUMNS * (Grave.WIDTH + 6) + 32, 2 * Grave.HEIGHT + 60));
 
-		JPanel root = new JPanel(new BorderLayout());
+		JPanel root = Ui.stack(0, title, scroll, fallen.size() > PAGE_SIZE ? createPageRow() : null);
 		root.setBackground(NIGHT);
-		root.add(title, BorderLayout.NORTH);
-		root.add(scroll, BorderLayout.CENTER);
-		if (fallen.size() > PAGE_SIZE)
-		{
-			root.add(createPageRow(), BorderLayout.SOUTH);
-		}
-		setContentPane(root);
 		showPage(0);
-		pack();
-		setLocationRelativeTo(WindowOwner.near(parent));
+		Ui.open(this, parent, root);
 	}
 
 	private JPanel createPageRow()
 	{
-		pageLabel.setForeground(GOLD);
-		pageLabel.setFont(pageLabel.getFont().deriveFont(Font.BOLD, 14f));
-		newer.setFocusable(false);
-		newer.addActionListener(e -> showPage(page - 1));
-		older.setFocusable(false);
-		older.addActionListener(e -> showPage(page + 1));
-		JPanel row = new JPanel(new BorderLayout());
-		row.setBackground(NIGHT);
+		Ui.style(pageLabel, Ui.GOLD, 14f, Font.BOLD);
+		JPanel row = Ui.panel(new BorderLayout(), NIGHT);
 		row.setBorder(BorderFactory.createEmptyBorder(8, 10, 8, 10));
 		row.add(newer, BorderLayout.WEST);
 		row.add(pageLabel, BorderLayout.CENTER);
@@ -138,8 +101,7 @@ class MemorialDialog extends JDialog
 		pageLabel.setText("Page " + (page + 1) + " of " + pages);
 		newer.setEnabled(page > 0);
 		older.setEnabled(page < pages - 1);
-		graves.revalidate();
-		graves.repaint();
+		Ui.refresh(graves);
 		scroll.getVerticalScrollBar().setValue(0);
 	}
 
@@ -190,7 +152,7 @@ class MemorialDialog extends JDialog
 		protected void paintComponent(Graphics graphics)
 		{
 			Graphics2D g = (Graphics2D) graphics.create();
-			g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+			Ui.smooth(g);
 			g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
 			int left = (getWidth() - WIDTH) / 2 + 8;
 			int right = left + WIDTH - 16;

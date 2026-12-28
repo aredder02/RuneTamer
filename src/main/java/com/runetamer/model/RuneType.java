@@ -3,7 +3,10 @@ package com.runetamer.model;
 import java.awt.Color;
 import java.util.EnumMap;
 import java.util.Map;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 
+@RequiredArgsConstructor
 public enum RuneType
 {
 	NORMAL("Normal", new Color(168, 168, 120)),
@@ -97,24 +100,10 @@ public enum RuneType
 		CHART.get(atk).put(def, mult);
 	}
 
+	@Getter
 	private final String displayName;
+	@Getter
 	private final Color color;
-
-	RuneType(String displayName, Color color)
-	{
-		this.displayName = displayName;
-		this.color = color;
-	}
-
-	public String getDisplayName()
-	{
-		return displayName;
-	}
-
-	public Color getColor()
-	{
-		return color;
-	}
 
 	public String toHex()
 	{

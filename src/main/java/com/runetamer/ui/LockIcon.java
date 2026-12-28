@@ -1,14 +1,7 @@
 package com.runetamer.ui;
 
-import java.awt.BasicStroke;
-import java.awt.Color;
-import java.awt.Component;
-import java.awt.Graphics;
-import java.awt.Graphics2D;
-import java.awt.RenderingHints;
-import java.awt.geom.Arc2D;
-import java.awt.geom.Ellipse2D;
-import java.awt.geom.RoundRectangle2D;
+import java.awt.*;
+import java.awt.geom.*;
 import javax.swing.Icon;
 import lombok.RequiredArgsConstructor;
 
@@ -28,7 +21,7 @@ class LockIcon implements Icon
 	public void paintIcon(Component component, Graphics graphics, int x, int y)
 	{
 		Graphics2D g = (Graphics2D) graphics.create();
-		g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+		Ui.smooth(g);
 		g.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE);
 		g.translate(x, y);
 		g.scale(size / 16.0, size / 16.0);

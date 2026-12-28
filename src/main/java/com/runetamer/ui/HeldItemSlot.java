@@ -1,25 +1,14 @@
 package com.runetamer.ui;
 
-import com.runetamer.data.ItemLocks;
-import com.runetamer.data.ItemRegistry;
-import com.runetamer.data.SpeciesRegistry;
+import com.runetamer.data.*;
 import com.runetamer.model.ItemDefinition;
 import com.runetamer.model.MonsterInstance;
 import com.runetamer.service.GameStateManager;
-import java.awt.Color;
-import java.awt.Component;
-import java.awt.Container;
-import java.awt.Cursor;
-import java.awt.Dimension;
-import java.awt.Point;
+import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.util.List;
-import javax.swing.BorderFactory;
-import javax.swing.JLabel;
-import javax.swing.JMenuItem;
-import javax.swing.JPopupMenu;
-import javax.swing.SwingUtilities;
+import javax.swing.*;
 import net.runelite.client.ui.FontManager;
 
 /**
@@ -31,7 +20,6 @@ class HeldItemSlot extends JLabel
 	private static final Color BACKGROUND = new Color(30, 30, 33);
 	private static final Color HOVER = new Color(48, 46, 38);
 	private static final Color BORDER = new Color(90, 78, 48);
-	private static final Color BORDER_TARGET = new Color(235, 185, 65);
 	private static final Color TEXT_ITEM = new Color(235, 205, 130);
 	private static final Color TEXT_EMPTY = new Color(135, 135, 135);
 	private static final int HEIGHT = 22;
@@ -55,8 +43,7 @@ class HeldItemSlot extends JLabel
 		setBackground(BACKGROUND);
 		setHighlighted(false);
 		setAlignmentX(Component.LEFT_ALIGNMENT);
-		setPreferredSize(new Dimension(0, HEIGHT));
-		setMaximumSize(new Dimension(Integer.MAX_VALUE, HEIGHT));
+		Ui.setHeight(this, 0, HEIGHT);
 		setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
 
 		MouseAdapter mouse = new MouseAdapter()
@@ -110,9 +97,7 @@ class HeldItemSlot extends JLabel
 
 	private void setHighlighted(boolean highlighted)
 	{
-		setBorder(BorderFactory.createCompoundBorder(
-			BorderFactory.createLineBorder(highlighted ? BORDER_TARGET : BORDER),
-			BorderFactory.createEmptyBorder(0, 5, 0, 5)));
+		setBorder(Ui.frame(highlighted ? Ui.GOLD : BORDER, 0, 5));
 	}
 
 	private void setSwapTarget(HeldItemSlot target)

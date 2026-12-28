@@ -1,11 +1,8 @@
 package com.runetamer.model;
 
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.StringJoiner;
+import java.util.*;
 import java.util.stream.Collectors;
+import lombok.Getter;
 
 public class ItemDefinition
 {
@@ -21,14 +18,22 @@ public class ItemDefinition
 	static final double SELL_SHARE = 0.2;
 	private static final int UNIQUE_SELL_PRICE = 750;
 
+	@Getter
 	private final String id;
+	@Getter
 	private final String name;
+	@Getter
 	private final Category category;
+	@Getter
 	private final int shopPrice;
+	@Getter
 	private final int healAmount;
 	private final Set<StatusCondition> cures;
+	@Getter
 	private final boolean restoresPp;
+	@Getter
 	private final String teachesMoveId;
+	@Getter
 	private final String description;
 	private final int requiredBadges;
 	private final Map<HeldEffect, Integer> heldEffects;
@@ -159,31 +164,6 @@ public class ItemDefinition
 		return heldFamily;
 	}
 
-	public String getId()
-	{
-		return id;
-	}
-
-	public String getName()
-	{
-		return name;
-	}
-
-	public Category getCategory()
-	{
-		return category;
-	}
-
-	public int getShopPrice()
-	{
-		return shopPrice;
-	}
-
-	public int getHealAmount()
-	{
-		return healAmount;
-	}
-
 	/**
 	 * The status conditions that this item cures.
 	 */
@@ -206,20 +186,5 @@ public class ItemDefinition
 	public int getXpPercent()
 	{
 		return xpPercent;
-	}
-
-	public boolean isRestoresPp()
-	{
-		return restoresPp;
-	}
-
-	public String getTeachesMoveId()
-	{
-		return teachesMoveId;
-	}
-
-	public String getDescription()
-	{
-		return description;
 	}
 }

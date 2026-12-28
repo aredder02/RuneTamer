@@ -1,15 +1,8 @@
 package com.runetamer.service;
 
 import com.runetamer.data.SpeciesRegistry;
-import com.runetamer.model.MonsterInstance;
-import com.runetamer.model.MonsterSpecies;
-import com.runetamer.model.PlayerSave;
-import com.runetamer.model.StatusCondition;
-import java.util.ArrayList;
-import java.util.IdentityHashMap;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
+import com.runetamer.model.*;
+import java.util.*;
 
 /**
  * Notices which status conditions the party got or lost since the last look, no matter how. Not thread-safe.

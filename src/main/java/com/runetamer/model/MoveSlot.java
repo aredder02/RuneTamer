@@ -1,9 +1,17 @@
 package com.runetamer.model;
 
+import lombok.Getter;
+import lombok.Setter;
+
 public class MoveSlot
 {
+	@Getter
+	@Setter
 	private String moveId;
+	@Getter
 	private int currentPp;
+	@Getter
+	@Setter
 	private int maxPp;
 
 	public MoveSlot()
@@ -17,34 +25,9 @@ public class MoveSlot
 		this.currentPp = maxPp;
 	}
 
-	public String getMoveId()
-	{
-		return moveId;
-	}
-
-	public void setMoveId(String moveId)
-	{
-		this.moveId = moveId;
-	}
-
-	public int getCurrentPp()
-	{
-		return currentPp;
-	}
-
 	public void setCurrentPp(int currentPp)
 	{
 		this.currentPp = Math.max(0, Math.min(maxPp, currentPp));
-	}
-
-	public int getMaxPp()
-	{
-		return maxPp;
-	}
-
-	public void setMaxPp(int maxPp)
-	{
-		this.maxPp = maxPp;
 	}
 
 	public void restore()

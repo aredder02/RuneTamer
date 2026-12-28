@@ -1,14 +1,7 @@
 package com.runetamer.data;
 
-import com.runetamer.model.BallTier;
-import com.runetamer.model.ChallengeRule;
-import com.runetamer.model.ItemDefinition;
-import com.runetamer.model.PlayerSave;
-import com.runetamer.model.TrainerData;
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import com.runetamer.model.*;
+import java.util.*;
 import net.runelite.api.gameval.ItemID;
 
 /**
@@ -36,40 +29,14 @@ public final class ItemLocks
 
 	static
 	{
-		step(3, "sanfew_serum");
-		step(4, "beer_of_wisdom");
-		step(5, "antique_lamp");
-		step(6, "holy_book", "skull_sceptre");
-		step(7, "cape_of_skulls");
-		step(8, "spirit_shield", "infinity_boots", "dragon_scimitar");
-		step(9, "graceful_cape", "amulet_of_avarice", "granite_ring", "fire_tome");
-		step(10, "guthans_warspear", "torags_hammers", "karils_crossbow", "blue_moon_spear", "bloodbark_helm");
-		step(11, "dharoks_greataxe", "veracs_flail", "ahrims_staff", "arclight", "amulet_of_the_damned", "earth_tome");
-		step(12, "berserker_ring", "seers_ring", "amulet_of_fury", "occult_necklace", "abyssal_whip", "slayer_helm");
-		step(13, "dragonfire_shield", "serpentine_helm", "dark_bow", "staff_of_the_dead", "ring_of_the_gods", "toxic_blowpipe", "zamorakian_hasta");
-		step(14, "trident_of_the_seas", "dragon_warhammer", "neitiznot_faceguard", "crystal_shield", "ring_of_endurance", "avas_assembler");
-		step(15, "pegasian_boots", "primordial_boots", "eternal_boots", "ring_of_suffering", "imbued_heart", "noxious_halberd");
-		step(16, "infernal_cape", "blood_fury", "amulet_of_torture", "tormented_bracelet", "necklace_of_anguish", "ferocious_gloves", "armadyl_crossbow");
-		step(17, "hydra_heart", "lightbearer", "dragon_claws", "dragon_hunter_lance", "bow_of_faerdhinen");
-		step(18, "sanguinesti_staff", "amulet_of_rancour", "osmumtens_fang");
-		// The endgame
-		step(19, "dragon_defender", "ultor_ring", "magus_ring", "bellator_ring", "venator_ring", "justiciar_chestguard");
-		step(20, "ancestral_hat", "zaryte_crossbow", "soulreaper_axe", "nightmare_staff", "eldritch_orb");
-		step(21, "oziachs_platebody", "elysian_spirit_shield", "voidwaker");
-		step(22, "blue_partyhat", "scythe_of_vitur", "tumekens_shadow");
-		step(23, "grim_reaper_hood");
+		for (String[] row : TsvResource.read("item_steps.tsv"))
+		{
+			TsvResource.list(row[1]).forEach(itemId -> UNSOLD_STEPS.put(itemId, Integer.parseInt(row[0])));
+		}
 	}
 
 	private ItemLocks()
 	{
-	}
-
-	private static void step(int step, String... itemIds)
-	{
-		for (String itemId : itemIds)
-		{
-			UNSOLD_STEPS.put(itemId, step);
-		}
 	}
 
 	private static boolean isReached(PlayerSave save, int step)

@@ -1,13 +1,13 @@
 package com.runetamer.model;
 
-import java.util.Arrays;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
+import lombok.*;
 import net.runelite.api.gameval.SoundEffectID;
 
 /**
  * An OSRS sound effect that the plugin plays.
  */
+@RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 public final class GameSound
 {
 	/**
@@ -64,16 +64,11 @@ public final class GameSound
 		new GameSound(Kind.EVOLUTION, "NOTE_8", SoundEffectID.CHARMFLUTE_G),
 		new GameSound(Kind.EVOLUTION, "NOTE_9", SoundEffectID.CHARMFLUTE_A));
 
+	@Getter
 	private final Kind kind;
 	private final String name;
+	@Getter
 	private final int soundId;
-
-	private GameSound(Kind kind, String name, int soundId)
-	{
-		this.kind = kind;
-		this.name = name;
-		this.soundId = soundId;
-	}
 
 	/**
 	 * The sound of a dying monster.
@@ -210,27 +205,9 @@ public final class GameSound
 		}
 	}
 
-	/**
-	 * A sound to try out with the debug commands.
-	 */
-	public static GameSound forTest(int soundId)
-	{
-		return new GameSound(Kind.ALERTS, "TEST", soundId);
-	}
-
 	public boolean isBlacklisted()
 	{
 		return BLACKLIST.contains(soundId);
-	}
-
-	public int getSoundId()
-	{
-		return soundId;
-	}
-
-	public Kind getKind()
-	{
-		return kind;
 	}
 
 	@Override

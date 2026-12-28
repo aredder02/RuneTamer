@@ -6,11 +6,7 @@ import static com.runetamer.model.ChallengeRule.PERMADEATH;
 import static com.runetamer.model.ChallengeRule.RANDOMIZER;
 import static com.runetamer.model.ChallengeRule.UIM;
 import static com.runetamer.model.ChallengeRule.YAMA;
-
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.EnumSet;
-import java.util.Set;
+import java.util.*;
 import lombok.Getter;
 
 /**

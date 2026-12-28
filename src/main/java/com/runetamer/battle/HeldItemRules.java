@@ -2,13 +2,7 @@ package com.runetamer.battle;
 
 import com.runetamer.data.ItemRegistry;
 import com.runetamer.data.SpeciesRegistry;
-import com.runetamer.model.HeldEffect;
-import com.runetamer.model.ItemDefinition;
-import com.runetamer.model.MonsterInstance;
-import com.runetamer.model.MonsterSpecies;
-import com.runetamer.model.Move;
-import com.runetamer.model.MoveCategory;
-import com.runetamer.model.StatusCondition;
+import com.runetamer.model.*;
 
 /**
  * The held items that change numbers, rather than doing something at a certain moment of the battle.

@@ -1,12 +1,6 @@
 package com.runetamer;
 
-import net.runelite.client.config.Config;
-import net.runelite.client.config.ConfigGroup;
-import net.runelite.client.config.ConfigItem;
-import net.runelite.client.config.ConfigSection;
-import net.runelite.client.config.Notification;
-import net.runelite.client.config.Range;
-import net.runelite.client.config.Units;
+import net.runelite.client.config.*;
 
 @ConfigGroup("runetamer")
 public interface RuneTamerConfig extends Config
@@ -711,23 +705,4 @@ public interface RuneTamerConfig extends Config
 		return 75;
 	}
 
-	@ConfigSection(
-		name = "Debug",
-		description = "For testing RuneTamer",
-		position = 60,
-		closedByDefault = true
-	)
-	String debugSection = "debugSection";
-
-	@ConfigItem(
-		keyName = "debugMode",
-		name = "Debug Commands",
-		description = "Allow chat commands that give tokens, XP, coins, items and more. Type ::rt help to list them. They change your real RuneTamer save.",
-		position = 61,
-		section = debugSection
-	)
-	default boolean debugMode()
-	{
-		return false;
-	}
 }

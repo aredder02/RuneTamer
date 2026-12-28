@@ -1,70 +1,18 @@
 package com.runetamer.ui;
 
-import com.runetamer.battle.BattleAction;
 import com.runetamer.RuneTamerConfig;
-import com.runetamer.battle.BattleEngine;
-import com.runetamer.battle.BallThrow;
-import com.runetamer.data.BossFrameRegistry;
-import com.runetamer.data.DeathSounds;
-import com.runetamer.data.ItemLocks;
-import com.runetamer.data.ItemRegistry;
-import com.runetamer.data.MoveEffects;
-import com.runetamer.data.MoveRegistry;
-import com.runetamer.data.SpeciesRegistry;
-import com.runetamer.model.BallTier;
-import com.runetamer.model.BossFrame;
-import com.runetamer.model.FallenMonster;
-import com.runetamer.model.FieldEffect;
-import com.runetamer.model.GameSound;
-import com.runetamer.model.ItemDefinition;
-import com.runetamer.model.Loot;
-import com.runetamer.model.MonsterInstance;
-import com.runetamer.model.MonsterSpecies;
-import com.runetamer.model.Move;
-import com.runetamer.model.MoveCategory;
-import com.runetamer.model.MoveSlot;
-import com.runetamer.model.PlayerSave;
-import com.runetamer.model.RuneType;
-import com.runetamer.model.StatusCondition;
+import com.runetamer.battle.*;
+import com.runetamer.data.*;
+import com.runetamer.model.*;
 import com.runetamer.service.GameStateManager;
 import com.runetamer.service.SpriteService;
-import java.awt.AlphaComposite;
-import java.awt.BorderLayout;
-import java.awt.Color;
-import java.awt.Component;
-import java.awt.Dimension;
-import java.awt.FlowLayout;
-import java.awt.Font;
-import java.awt.Graphics;
-import java.awt.Graphics2D;
-import java.awt.GridLayout;
-import java.awt.Point;
-import java.awt.Rectangle;
-import java.awt.Window;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
-import java.awt.event.MouseMotionAdapter;
+import java.awt.*;
+import java.awt.event.*;
 import java.awt.image.BufferedImage;
-import java.util.Collections;
+import java.util.*;
 import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.StringJoiner;
-import java.util.function.BiConsumer;
-import java.util.function.Consumer;
-import javax.swing.BorderFactory;
-import javax.swing.Box;
-import javax.swing.BoxLayout;
-import javax.swing.JButton;
-import javax.swing.JDialog;
-import javax.swing.JLabel;
-import javax.swing.JMenuItem;
-import javax.swing.JPanel;
-import javax.swing.JPopupMenu;
-import javax.swing.JProgressBar;
-import javax.swing.JScrollPane;
-import javax.swing.SwingConstants;
-import javax.swing.SwingUtilities;
+import java.util.function.*;
+import javax.swing.*;
 import javax.swing.Timer;
 import javax.swing.border.Border;
 
@@ -73,9 +21,7 @@ public class BattleWindow extends JDialog
 	private static final Color BG_DARK = new Color(28, 28, 30);
 	private static final Color BG_CARD = new Color(42, 42, 46);
 	private static final Color BG_FLASH = new Color(135, 42, 42);
-	private static final Color ACCENT_GOLD = new Color(235, 185, 65);
 	private static final Color TEXT_LIGHT = new Color(240, 240, 240);
-	private static final Color TEXT_MUTED = new Color(180, 180, 180);
 
 	private static final double[] SPEED_OPTIONS = {1.0, 1.75, 2.5, 4.0};
 	private static final int BASE_TURN_DELAY_MS = 750;
@@ -102,13 +48,11 @@ public class BattleWindow extends JDialog
 	private static final Color FALLEN_COLOR = new Color(150, 150, 160);
 	private static final Color FALLEN_TEXT = new Color(225, 225, 232);
 	/** Leaves room for the frame that bosses have, so that both cards line up. */
-	private static final Border CARD_BORDER = BorderFactory.createCompoundBorder(
-		BorderFactory.createLineBorder(new Color(75, 75, 80)),
-		BorderFactory.createEmptyBorder(BossFramePainter.INSET, BossFramePainter.INSET, BossFramePainter.INSET, BossFramePainter.INSET));
+	private static final Border CARD_BORDER = Ui.frame(new Color(75, 75, 80), BossFramePainter.INSET, BossFramePainter.INSET);
 	/** As wide as the other one, so that nothing moves. */
 	private static final Border ELITE_CARD_BORDER = BorderFactory.createCompoundBorder(
 		BorderFactory.createLineBorder(AlertStyle.ELITE.getColor(), 3),
-		BorderFactory.createEmptyBorder(BossFramePainter.INSET - 2, BossFramePainter.INSET - 2, BossFramePainter.INSET - 2, BossFramePainter.INSET - 2));
+		Ui.padding(BossFramePainter.INSET - 2));
 
 	private final GameStateManager gameState;
 	private final SpriteService spriteService;
@@ -203,8 +147,7 @@ public class BattleWindow extends JDialog
 		private static JLabel trait()
 		{
 			JLabel label = new JLabel("", SwingConstants.CENTER);
-			label.setForeground(TEXT_MUTED);
-			label.setFont(label.getFont().deriveFont(Font.PLAIN, 12f));
+			Ui.style(label, Ui.TEXT_MUTED, 12f, Font.PLAIN);
 			return label;
 		}
 
@@ -253,13 +196,9 @@ public class BattleWindow extends JDialog
 		setSize(WINDOW_WIDTH, MIN_WINDOW_HEIGHT);
 		setLocationRelativeTo(owner);
 
-		JPanel root = new JPanel(new BorderLayout(10, 10));
+		JPanel root = Ui.stack(10, buildHeader(), buildCenter(), buildControls());
 		root.setBackground(BG_DARK);
-		root.setBorder(BorderFactory.createLineBorder(ACCENT_GOLD, 2));
-
-		root.add(buildHeader(), BorderLayout.NORTH);
-		root.add(buildCenter(), BorderLayout.CENTER);
-		root.add(buildControls(), BorderLayout.SOUTH);
+		root.setBorder(BorderFactory.createLineBorder(Ui.GOLD, 2));
 
 		setContentPane(root);
 		setGlassPane(animation);
@@ -268,42 +207,26 @@ public class BattleWindow extends JDialog
 
 	private JPanel buildHeader()
 	{
-		JPanel header = new JPanel(new BorderLayout());
-		header.setBackground(new Color(20, 20, 22));
+		JPanel header = Ui.panel(new BorderLayout(), new Color(20, 20, 22));
 		header.setBorder(BorderFactory.createEmptyBorder(8, 14, 8, 8));
 
-		titleLabel.setForeground(ACCENT_GOLD);
-		titleLabel.setFont(titleLabel.getFont().deriveFont(Font.BOLD, 15f));
+		Ui.style(titleLabel, Ui.GOLD, 15f, Font.BOLD);
 		header.add(titleLabel, BorderLayout.WEST);
 
 		JPanel rightControls = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
 		rightControls.setOpaque(false);
 
 		updateSoundButtonLabel();
-		soundBtn.setFocusable(false);
-		soundBtn.setBackground(new Color(55, 70, 95));
-		soundBtn.setForeground(Color.WHITE);
-		soundBtn.setFont(soundBtn.getFont().deriveFont(Font.BOLD, 12f));
-		soundBtn.setToolTipText("Toggle the sounds of battles");
-		soundBtn.setBorder(BorderFactory.createEmptyBorder(4, 12, 4, 12));
-		soundBtn.addActionListener(e ->
+		rightControls.add(styleHeaderButton(soundBtn, "Toggle the sounds of battles", () ->
 		{
 			gameState.getSave().setBattleSoundMuted(!gameState.getSave().isBattleSoundMuted());
 			gameState.save();
 			updateSoundButtonLabel();
 			updateMusic();
-		});
-		rightControls.add(soundBtn);
+		}));
 
 		updateSpeedButtonLabel();
-		speedBtn.setFocusable(false);
-		speedBtn.setBackground(new Color(55, 70, 95));
-		speedBtn.setForeground(Color.WHITE);
-		speedBtn.setFont(speedBtn.getFont().deriveFont(Font.BOLD, 12f));
-		speedBtn.setToolTipText("Toggle battle speed (1x / 1.75x / 2.5x / 4x)");
-		speedBtn.setBorder(BorderFactory.createEmptyBorder(4, 12, 4, 12));
-		speedBtn.addActionListener(e -> cycleSpeed());
-		rightControls.add(speedBtn);
+		rightControls.add(styleHeaderButton(speedBtn, "Toggle battle speed (1x / 1.75x / 2.5x / 4x)", this::cycleSpeed));
 
 		header.add(rightControls, BorderLayout.EAST);
 
@@ -330,6 +253,14 @@ public class BattleWindow extends JDialog
 		});
 
 		return header;
+	}
+
+	private static JButton styleHeaderButton(JButton button, String tooltip, Runnable onClick)
+	{
+		styleActionBtn(button, new Color(55, 70, 95), 12f, onClick);
+		button.setToolTipText(tooltip);
+		button.setBorder(BorderFactory.createEmptyBorder(4, 12, 4, 12));
+		return button;
 	}
 
 	private void cycleSpeed()
@@ -486,13 +417,11 @@ public class BattleWindow extends JDialog
 
 	private JPanel buildCenter()
 	{
-		JPanel center = new JPanel(new BorderLayout(0, 10));
-		center.setBackground(BG_DARK);
+		JPanel center = Ui.panel(new BorderLayout(0, 10), BG_DARK);
 		center.setBorder(BorderFactory.createEmptyBorder(4, 14, 0, 14));
 
 		// Side-by-side arena: Player LEFT, Enemy RIGHT
-		JPanel arena = new JPanel(new GridLayout(1, 2, 16, 0));
-		arena.setBackground(BG_DARK);
+		JPanel arena = Ui.panel(new GridLayout(1, 2, 16, 0), BG_DARK);
 		setupArenaUnit(playerCard, playerTagLabel, playerHpBar, playerXpBar, playerSpriteLabel, playerNameLabel, playerTraits, playerStatBar);
 		setupArenaUnit(enemyCard, enemyTagLabel, enemyHpBar, null, enemySpriteLabel, enemyNameLabel, enemyTraits, enemyStatBar);
 		arena.add(playerCard);
@@ -502,7 +431,7 @@ public class BattleWindow extends JDialog
 		// Battle Log
 		JScrollPane logScroll = new JScrollPane(logPane);
 		logScroll.setPreferredSize(new Dimension(620, 105));
-		logScroll.setBorder(BorderFactory.createLineBorder(new Color(65, 65, 65)));
+		logScroll.setBorder(BorderFactory.createLineBorder(Ui.LINE));
 		center.add(logScroll, BorderLayout.SOUTH);
 
 		return center;
@@ -518,20 +447,16 @@ public class BattleWindow extends JDialog
 		TraitLabels traits,
 		StatStageBar statBar)
 	{
-		card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
-		card.setBackground(BG_CARD);
+		Ui.column(card, BG_CARD);
 		card.setBorder(CARD_BORDER);
 
-		sideTag.setForeground(ACCENT_GOLD);
-		sideTag.setFont(sideTag.getFont().deriveFont(Font.BOLD, 10f));
+		Ui.style(sideTag, Ui.GOLD, 10f, Font.BOLD);
 		sideTag.setAlignmentX(Component.CENTER_ALIGNMENT);
-		card.add(sideTag);
-		card.add(Box.createVerticalStrut(4));
+		Ui.add(card, sideTag, 4);
 
 		// HP Bar ABOVE sprite
 		hpBar.setStringPainted(true);
-		hpBar.setPreferredSize(new Dimension(260, 20));
-		hpBar.setMaximumSize(new Dimension(Integer.MAX_VALUE, 20));
+		Ui.setHeight(hpBar, 260, 20);
 		hpBar.setBorderPainted(false);
 		hpBar.setFont(hpBar.getFont().deriveFont(Font.BOLD, 11f));
 		hpBar.setAlignmentX(Component.CENTER_ALIGNMENT);
@@ -541,14 +466,12 @@ public class BattleWindow extends JDialog
 		if (xpBar != null)
 		{
 			xpBar.setStringPainted(true);
-			xpBar.setPreferredSize(new Dimension(260, 15));
-			xpBar.setMaximumSize(new Dimension(Integer.MAX_VALUE, 15));
+			Ui.setHeight(xpBar, 260, 15);
 			xpBar.setBorderPainted(false);
 			xpBar.setBackground(new Color(28, 36, 50));
 			xpBar.setFont(xpBar.getFont().deriveFont(Font.BOLD, 10f));
 			xpBar.setAlignmentX(Component.CENTER_ALIGNMENT);
-			card.add(Box.createVerticalStrut(3));
-			card.add(xpBar);
+			Ui.add(card, 3, xpBar);
 		}
 		else
 		{
@@ -556,60 +479,47 @@ public class BattleWindow extends JDialog
 		}
 
 		// Large bouncing sprite in the middle
-		spriteLabel.setPreferredSize(new Dimension(SPRITE_SIZE + 2 * SpriteOutline.WIDTH, SPRITE_SIZE + 10));
-		spriteLabel.setMinimumSize(new Dimension(SPRITE_SIZE + 2 * SpriteOutline.WIDTH, SPRITE_SIZE + 10));
-		spriteLabel.setMaximumSize(new Dimension(SPRITE_SIZE + 2 * SpriteOutline.WIDTH, SPRITE_SIZE + 10));
+		Dimension size = new Dimension(SPRITE_SIZE + 2 * SpriteOutline.WIDTH, SPRITE_SIZE + 10);
+		spriteLabel.setPreferredSize(size);
+		spriteLabel.setMinimumSize(size);
+		spriteLabel.setMaximumSize(size);
 		spriteLabel.setHorizontalAlignment(SwingConstants.CENTER);
 		spriteLabel.setVerticalAlignment(SwingConstants.CENTER);
 		spriteLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
-		card.add(Box.createVerticalStrut(4));
-		card.add(spriteLabel);
+		Ui.add(card, 4, spriteLabel);
 		card.add(Box.createVerticalStrut(4));
 
 		// Name & Meta below sprite
-		nameLabel.setForeground(TEXT_LIGHT);
-		nameLabel.setFont(nameLabel.getFont().deriveFont(Font.BOLD, 14f));
+		Ui.style(nameLabel, TEXT_LIGHT, 14f, Font.BOLD);
 		nameLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
 		card.add(nameLabel);
 
 		traits.setAlignmentX(Component.CENTER_ALIGNMENT);
-		card.add(Box.createVerticalStrut(2));
-		card.add(traits);
-		card.add(Box.createVerticalStrut(3));
+		Ui.add(card, 2, traits);
 		statBar.setAlignmentX(Component.CENTER_ALIGNMENT);
-		card.add(statBar);
+		Ui.add(card, 3, statBar);
 	}
 
 	private JPanel buildControls()
 	{
-		JPanel bottom = new JPanel();
-		bottom.setLayout(new BoxLayout(bottom, BoxLayout.Y_AXIS));
-		bottom.setBackground(BG_DARK);
+		JPanel bottom = Ui.column(new JPanel(), BG_DARK);
 		bottom.setBorder(BorderFactory.createEmptyBorder(6, 36, 14, 36));
 
 		movesGrid.setBackground(BG_DARK);
 		movesGrid.setMaximumSize(new Dimension(560, 120));
 		movesGrid.setPreferredSize(new Dimension(560, 114));
 		movesGrid.setAlignmentX(Component.CENTER_ALIGNMENT);
-		bottom.add(movesGrid);
+		Ui.add(bottom, movesGrid, 10);
 
-		bottom.add(Box.createVerticalStrut(10));
-
-		JPanel actions = new JPanel(new GridLayout(1, 4, 10, 0));
-		actions.setBackground(BG_DARK);
+		JPanel actions = Ui.panel(new GridLayout(1, 4, 10, 0), BG_DARK);
 		actions.setMaximumSize(new Dimension(560, 42));
 		actions.setPreferredSize(new Dimension(560, 40));
 		actions.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-		styleActionBtn(catchBtn, new Color(50, 120, 68));
-		styleActionBtn(itemBtn, new Color(58, 95, 150));
-		styleActionBtn(switchBtn, new Color(125, 90, 45));
-		styleActionBtn(fleeBtn, new Color(120, 48, 48));
-
-		catchBtn.addActionListener(e -> showBallMenu());
-		itemBtn.addActionListener(e -> showItemMenu());
-		switchBtn.addActionListener(e -> showSwitchMenu());
-		fleeBtn.addActionListener(e ->
+		styleActionBtn(catchBtn, new Color(50, 120, 68), 13f, this::showBallMenu);
+		styleActionBtn(itemBtn, new Color(58, 95, 150), 13f, this::showItemMenu);
+		styleActionBtn(switchBtn, new Color(125, 90, 45), 13f, this::showSwitchMenu);
+		styleActionBtn(fleeBtn, new Color(120, 48, 48), 13f, () ->
 		{
 			if (turnInProgress)
 			{
@@ -636,12 +546,10 @@ public class BattleWindow extends JDialog
 		return bottom;
 	}
 
-	private void styleActionBtn(JButton btn, Color bg)
+	private static void styleActionBtn(JButton button, Color color, float textSize, Runnable onClick)
 	{
-		btn.setBackground(bg);
-		btn.setForeground(Color.WHITE);
-		btn.setFocusable(false);
-		btn.setFont(btn.getFont().deriveFont(Font.BOLD, 13f));
+		Ui.style(Ui.color(button, color), Color.WHITE, textSize, Font.BOLD);
+		Ui.setUp(button, onClick);
 	}
 
 	public void openBattle(BattleEngine newEngine)
@@ -1001,8 +909,7 @@ public class BattleWindow extends JDialog
 					btn.setEnabled(canAct && (exhausted || (charging == null ? slot.getCurrentPp() > 0 && !engine.isLockedOut(player, slot) : charging == slot)));
 					btn.addActionListener(e ->
 					{
-						boolean followUp = engine.beginMoveTurn(idx);
-						runTurnWithDelay(followUp);
+						runTurnWithDelay(engine.beginMoveTurn(idx));
 					});
 					movesGrid.add(btn);
 				}
@@ -1015,8 +922,7 @@ public class BattleWindow extends JDialog
 				}
 			}
 		}
-		movesGrid.revalidate();
-		movesGrid.repaint();
+		Ui.refresh(movesGrid);
 
 		boolean isElite = enemy != null && enemy.isElite();
 		catchBtn.setEnabled(canAct && !engine.isTrainerBattle() && !isElite);
@@ -1080,7 +986,7 @@ public class BattleWindow extends JDialog
 		}
 		String title = frame == null ? "ENEMY" : frame.getTitle().toUpperCase(Locale.ROOT);
 		enemyTagLabel.setText(elite ? "ELITE " + title : title);
-		enemyTagLabel.setForeground(elite ? AlertStyle.ELITE.getColor() : frame == null ? ACCENT_GOLD : frame.getTextColor());
+		enemyTagLabel.setForeground(elite ? AlertStyle.ELITE.getColor() : frame == null ? Ui.GOLD : frame.getTextColor());
 		enemyCard.setBorder(elite ? ELITE_CARD_BORDER : CARD_BORDER);
 		enemySpriteLabel.setOutlineColor(elite ? AlertStyle.ELITE.getColor() : null);
 	}
@@ -1164,29 +1070,26 @@ public class BattleWindow extends JDialog
 		{
 			int count = save.getBallCount(tier);
 			double bonus = tier.getEffectiveMultiplier(enemy.getCatchRate(), SpeciesRegistry.isSlayerMonster(enemy.getId()));
-			JMenuItem item = new JMenuItem(tier.getDisplayName() + " (" + count + ") — " + (tier.isGuaranteedCatch() ? tier.getEffectText() : Math.round(bonus * 100) / 100.0 + "x"));
-			boolean unlocked = ItemLocks.isUnlocked(save, tier);
-			item.setEnabled(count > 0 && unlocked);
-			if (!unlocked)
-			{
-				showLock(item, ItemLocks.describeLock(tier.getRequiredBadges()));
-			}
-			item.addActionListener(e ->
-			{
-				boolean followUp = engine.executeThrowBall(tier);
-				runTurnWithDelay(followUp);
-			});
-			menu.add(item);
+			addAction(menu, tier.getDisplayName() + " (" + count + ") — " + (tier.isGuaranteedCatch() ? tier.getEffectText() : Math.round(bonus * 100) / 100.0 + "x"),
+				count > 0, ItemLocks.isUnlocked(save, tier) ? null : ItemLocks.describeLock(tier.getRequiredBadges()), () -> engine.executeThrowBall(tier));
 		}
 		menu.show(catchBtn, 0, -menu.getPreferredSize().height);
 	}
 
-	private static void showLock(JMenuItem item, String reason)
+	/**
+	 * Adds something to do in this turn to a menu. The lock is the reason why the player can't do it yet, or null.
+	 */
+	private void addAction(JPopupMenu menu, String text, boolean enabled, String lock, BooleanSupplier action)
 	{
-		LockIcon icon = new LockIcon(14);
-		item.setIcon(icon);
-		item.setDisabledIcon(icon);
-		item.setText(item.getText() + " (" + reason + ")");
+		JMenuItem item = new JMenuItem(lock == null ? text : text + " (" + lock + ")");
+		item.setEnabled(enabled && lock == null);
+		if (lock != null)
+		{
+			item.setIcon(new LockIcon(14));
+			item.setDisabledIcon(item.getIcon());
+		}
+		item.addActionListener(e -> runTurnWithDelay(action.getAsBoolean()));
+		menu.add(item);
 	}
 
 	private void showItemMenu()
@@ -1210,24 +1113,12 @@ public class BattleWindow extends JDialog
 				continue;
 			}
 			any = true;
-			JMenuItem item = new JMenuItem(def.getName() + " (" + count + ") — " + def.getDescription());
-			item.setEnabled(engine.canUseItem(def));
-			if (!ItemLocks.isUnlocked(save, def))
-			{
-				showLock(item, ItemLocks.describeLock(def));
-			}
-			item.addActionListener(e ->
-			{
-				boolean followUp = engine.executeUseItem(def.getId());
-				runTurnWithDelay(followUp);
-			});
-			menu.add(item);
+			addAction(menu, def.getName() + " (" + count + ") — " + def.getDescription(), engine.canUseItem(def),
+				ItemLocks.isUnlocked(save, def) ? null : ItemLocks.describeLock(def), () -> engine.executeUseItem(def.getId()));
 		}
 		if (!any)
 		{
-			JMenuItem none = new JMenuItem("No consumables owned");
-			none.setEnabled(false);
-			menu.add(none);
+			addAction(menu, "No consumables owned", false, null, () -> false);
 		}
 		menu.show(itemBtn, 0, -menu.getPreferredSize().height);
 	}
@@ -1245,14 +1136,7 @@ public class BattleWindow extends JDialog
 			MonsterInstance m = party.get(i);
 			MonsterSpecies s = SpeciesRegistry.get(m.getSpeciesId());
 			final int idx = i;
-			JMenuItem item = new JMenuItem(ColoredText.monster(m, s));
-			item.setEnabled(m != engine.getPlayerMon() && !m.isFainted());
-			item.addActionListener(e ->
-			{
-				boolean followUp = engine.executeSwitchMonster(idx);
-				runTurnWithDelay(followUp);
-			});
-			menu.add(item);
+			addAction(menu, ColoredText.monster(m, s), m != engine.getPlayerMon() && !m.isFainted(), null, () -> engine.executeSwitchMonster(idx));
 		}
 		menu.show(switchBtn, 0, -menu.getPreferredSize().height);
 	}

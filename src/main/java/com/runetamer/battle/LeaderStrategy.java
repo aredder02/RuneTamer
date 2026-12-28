@@ -2,27 +2,15 @@ package com.runetamer.battle;
 
 import com.runetamer.data.MoveRegistry;
 import com.runetamer.data.SpeciesRegistry;
-import com.runetamer.model.Combo;
-import com.runetamer.model.ComboCondition;
-import com.runetamer.model.FieldEffect;
-import com.runetamer.model.HeldEffect;
-import com.runetamer.model.MonsterInstance;
-import com.runetamer.model.MonsterSpecies;
-import com.runetamer.model.Move;
-import com.runetamer.model.MoveCategory;
-import com.runetamer.model.MoveSlot;
-import com.runetamer.model.MoveTrait;
-import com.runetamer.model.StatChange;
-import com.runetamer.model.StatType;
-import com.runetamer.model.StatusCondition;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Random;
+import com.runetamer.model.*;
+import java.util.*;
+import lombok.RequiredArgsConstructor;
 
 /**
  * How leaders choose their moves. For every move it plays the next turns through with average numbers, and compares how much
  * damage their monster deals before it falls. That tells when raising a stat, a field effect, a combo or healing is worth a turn.
  */
+@RequiredArgsConstructor
 final class LeaderStrategy
 {
 	/** How many turns ahead leaders think. */
@@ -37,12 +25,6 @@ final class LeaderStrategy
 
 	private final BattleEngine engine;
 	private final Random rng;
-
-	LeaderStrategy(BattleEngine engine, Random rng)
-	{
-		this.engine = engine;
-		this.rng = rng;
-	}
 
 	/**
 	 * An attack with the damage it deals on average if nothing about the battle changes.

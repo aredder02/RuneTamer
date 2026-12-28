@@ -1,19 +1,8 @@
 package com.runetamer.ui;
 
 import com.runetamer.model.Move;
-import java.awt.AlphaComposite;
-import java.awt.BasicStroke;
-import java.awt.Color;
-import java.awt.Graphics2D;
-import java.awt.RadialGradientPaint;
-import java.awt.Shape;
-import java.awt.geom.AffineTransform;
-import java.awt.geom.Arc2D;
-import java.awt.geom.Ellipse2D;
-import java.awt.geom.Line2D;
-import java.awt.geom.Path2D;
-import java.awt.geom.Point2D;
-import java.awt.geom.RoundRectangle2D;
+import java.awt.*;
+import java.awt.geom.*;
 
 /**
  * What the animations of moves have in common: where they take place, how far they have come, and the shapes they are made of.
@@ -24,7 +13,9 @@ abstract class MovePainter
 	static final double IMPACT = 0.55;
 	private static final double GOLDEN_ANGLE = 2.39996;
 
-	final Graphics2D g;
+	/** The picture that the move is drawn on, and a turned view of it while something turned is drawn. */
+	final Graphics2D canvas;
+	Graphics2D g;
 	final double fromX;
 	final double fromY;
 	final double toX;
@@ -35,6 +26,8 @@ abstract class MovePainter
 	final double flight;
 	/** How far the effect on the target has come, from 0 to 1. */
 	final double burst;
+	/** Both of these together. */
+	final double elapsed;
 	/** The colour of the type of the move, and a lighter and a darker one. */
 	final Color color;
 	final Color light;
@@ -42,6 +35,7 @@ abstract class MovePainter
 
 	MovePainter(Graphics2D g, Move move, Point2D from, Point2D to, double time)
 	{
+		this.canvas = g;
 		this.g = g;
 		this.fromX = from.getX();
 		this.fromY = from.getY();
@@ -50,46 +44,33 @@ abstract class MovePainter
 		this.side = toX >= fromX ? 1 : -1;
 		this.flight = Math.min(1.0, time / IMPACT);
 		this.burst = Math.max(0.0, (time - IMPACT) / (1.0 - IMPACT));
+		this.elapsed = flight + burst;
 		this.color = move.getType().getColor();
 		this.light = mix(color, Color.WHITE, 0.55);
 		this.dark = mix(color, Color.BLACK, 0.5);
 	}
 
-	/** A whip that lashes out from the attacker, with thorns if they have a colour. */
-	void whip(Color outer, Color inner, Color thorns)
+	/** A whip that lashes out from the attacker. */
+	void whip()
 	{
 		double reach = clamp(flight * 1.3 - 0.3) * (1 - burst * 0.6);
 		double endX = lerp(fromX, toX + 20 * side, reach);
 		double bend = Math.sin(flight * Math.PI) * 95 + 18;
 		alpha(1 - burst * burst);
-		Path2D whip = new Path2D.Double();
-		whip.moveTo(fromX, fromY + 20);
-		whip.curveTo(lerp(fromX, endX, 0.35), fromY - bend, lerp(fromX, endX, 0.7), toY - bend, endX, toY);
-		stroke(9);
-		g.setColor(outer);
-		g.draw(whip);
-		stroke(5);
-		g.setColor(inner);
-		g.draw(whip);
-		for (int i = 1; i < 8 && thorns != null; i++)
-		{
-			double t = i / 8.0;
-			double x = bezier(fromX, lerp(fromX, endX, 0.35), lerp(fromX, endX, 0.7), endX, t);
-			double y = bezier(fromY + 20, fromY - bend, toY - bend, toY, t);
-			spike(x, y, i % 2 == 0 ? -70 : 80, 12, 4, thorns);
-		}
+		Path2D whip = path("C", fromX, fromY + 20, lerp(fromX, endX, 0.35), fromY - bend, lerp(fromX, endX, 0.7), toY - bend, endX, toY);
+		draw(dark, 9, whip);
+		draw(color, 5, whip);
 	}
 
 	/** Jaws that snap shut on the target. */
-	void jaws(Color gums)
+	void jaws()
 	{
 		double gap = burst > 0 ? 0 : 72 * (1 - clamp(flight * 1.6 - 0.6));
 		alpha(Math.min(clamp(flight * 3), 1 - burst));
 		for (int direction = -1; direction <= 1; direction += 2)
 		{
 			double y = toY + direction * (gap + 2);
-			g.setColor(gums);
-			g.fill(new Arc2D.Double(toX - 62, y - 44 + direction * 22, 124, 88, direction < 0 ? 0 : 180, 180, Arc2D.CHORD));
+			fill(dark, new Arc2D.Double(toX - 62, y - 44 + direction * 22, 124, 88, direction < 0 ? 0 : 180, 180, Arc2D.CHORD));
 			for (int i = 0; i < 6; i++)
 			{
 				double length = i == 1 || i == 4 ? 36 : 22;
@@ -98,22 +79,39 @@ abstract class MovePainter
 		}
 	}
 
+	void skull(double x, double y, double size, Color bone, Color eyes, double opacity)
+	{
+		fill(bone, opacity, circle(x, y - 6 * size, 22 * size, 20 * size));
+		g.fill(rect(x - 12 * size, y + 6 * size, 24 * size, 15 * size));
+		for (int i = -1; i <= 1; i++)
+		{
+			draw(new Color(30, 10, 45), 2, line(x + i * 7 * size, y + 12 * size, x + i * 7 * size, y + 21 * size));
+		}
+		for (int i = -9; i <= 9; i += 18)
+		{
+			fill(new Color(30, 10, 45), circle(x + i * size, y - 5 * size, 6 * size, 6 * size));
+			fill(eyes, circle(x + i * size, y - 5 * size, 2.4 * size, 2.4 * size));
+		}
+	}
+
+	/** Rocks that are thrown up around the target and fall down again. */
+	void rubble(int count, double radius, double size)
+	{
+		for (int i = 0; i < count && burst > 0; i++)
+		{
+			double angle = 200.0 + 140 * i / (count - 1);
+			double distance = radius * burst * (0.7 + 0.5 * noise(i));
+			alpha(1 - burst);
+			rock(toX + cos(angle) * distance, toY + 40 + sin(angle) * distance + 80 * burst * burst, size * (0.5 + noise(i + 3)), burst * 400 + angle);
+		}
+	}
+
 	void arrow(double x, double y, int direction, Color color)
 	{
-		Path2D arrow = new Path2D.Double();
-		arrow.moveTo(x, y + 12 * direction);
-		arrow.lineTo(x - 8, y);
-		arrow.lineTo(x - 3, y);
-		arrow.lineTo(x - 3, y - 10 * direction);
-		arrow.lineTo(x + 3, y - 10 * direction);
-		arrow.lineTo(x + 3, y);
-		arrow.lineTo(x + 8, y);
-		arrow.closePath();
-		g.setColor(color);
-		g.fill(arrow);
-		g.setColor(new Color(20, 20, 25, 160));
-		stroke(1);
-		g.draw(arrow);
+		Path2D arrow = path("LLLLLLZ", x, y + 12 * direction, x - 8, y, x - 3, y, x - 3, y - 10 * direction, x + 3, y - 10 * direction,
+			x + 3, y, x + 8, y);
+		fill(color, arrow);
+		draw(new Color(20, 20, 25, 160), 1, arrow);
 	}
 
 	/** A cut from one point to another, thickest in its middle. */
@@ -130,13 +128,8 @@ abstract class MovePainter
 		double normalY = (x2 - x1) / length * width;
 		double middleX = (x1 + endX) / 2;
 		double middleY = (y1 + endY) / 2;
-		Path2D cut = new Path2D.Double();
-		cut.moveTo(x1, y1);
-		cut.quadTo(middleX + normalX * 2, middleY + normalY * 2, endX, endY);
-		cut.quadTo(middleX, middleY, x1, y1);
-		alpha(opacity);
-		g.setColor(color);
-		g.fill(cut);
+		Path2D cut = path("QQ", x1, y1, middleX + normalX * 2, middleY + normalY * 2, endX, endY, middleX, middleY, x1, y1);
+		fill(color, opacity, cut);
 	}
 
 	/** A burst with eight points, every other one shorter. */
@@ -149,16 +142,13 @@ abstract class MovePainter
 			points[2 * i] = x + cos(i * 22.5 - 90) * size;
 			points[2 * i + 1] = y + sin(i * 22.5 - 90) * size;
 		}
-		alpha(opacity);
-		g.setColor(color);
-		g.fill(polygon(points));
+		fill(color, opacity, polygon(points));
 	}
 
 	/** The shape between points, given as pairs of x and y. */
 	static Path2D polygon(double... points)
 	{
-		Path2D polygon = new Path2D.Double();
-		polygon.moveTo(points[0], points[1]);
+		Path2D polygon = path("", points[0], points[1]);
 		for (int i = 2; i < points.length; i += 2)
 		{
 			polygon.lineTo(points[i], points[i + 1]);
@@ -180,7 +170,7 @@ abstract class MovePainter
 		{
 			double angle = 360.0 * i / count + noise(i) * 25;
 			double outer = radius * Math.sqrt(burst) * (0.75 + 0.4 * noise(i + 7));
-			g.draw(new Line2D.Double(toX + cos(angle) * outer * 0.6, toY + sin(angle) * outer * 0.6,
+			g.draw(line(toX + cos(angle) * outer * 0.6, toY + sin(angle) * outer * 0.6,
 				toX + cos(angle) * outer, toY + sin(angle) * outer));
 		}
 	}
@@ -209,10 +199,7 @@ abstract class MovePainter
 		for (int i = 0; i < count && burst > 0; i++)
 		{
 			double size = radius * clamp(burst * 1.3 - i * 0.18);
-			alpha(1 - burst);
-			g.setColor(color);
-			stroke(5 - i);
-			g.draw(circle(x, y, size, size));
+			draw(color, 5 - i, 1 - burst, circle(x, y, size, size));
 		}
 	}
 
@@ -230,13 +217,8 @@ abstract class MovePainter
 
 	void bubble(double x, double y, double radius, double opacity)
 	{
-		alpha(opacity * 0.6);
-		g.setColor(new Color(95, 170, 240));
-		g.fill(circle(x, y, radius, radius));
-		alpha(opacity);
-		stroke(1.6);
-		g.setColor(new Color(205, 235, 255));
-		g.draw(circle(x, y, radius, radius));
+		fill(new Color(95, 170, 240), opacity * 0.6, circle(x, y, radius, radius));
+		draw(new Color(205, 235, 255), 1.6, opacity, circle(x, y, radius, radius));
 		g.fill(circle(x - radius * 0.35, y - radius * 0.35, radius * 0.22, radius * 0.22));
 	}
 
@@ -246,15 +228,10 @@ abstract class MovePainter
 		{
 			return;
 		}
-		Path2D drop = new Path2D.Double();
-		drop.moveTo(x, y - size * 1.5);
-		drop.curveTo(x + size * 1.3, y, x + size * 0.8, y + size, x, y + size);
-		drop.curveTo(x - size * 0.8, y + size, x - size * 1.3, y, x, y - size * 1.5);
-		alpha(opacity);
-		g.setColor(color);
-		g.fill(drop);
-		g.setColor(mix(color, Color.WHITE, 0.6));
-		g.fill(circle(x - size * 0.25, y + size * 0.15, size * 0.2, size * 0.3));
+		Path2D drop = path("CC", x, y - size * 1.5, x + size * 1.3, y, x + size * 0.8, y + size, x, y + size,
+			x - size * 0.8, y + size, x - size * 1.3, y, x, y - size * 1.5);
+		fill(color, opacity, drop);
+		fill(mix(color, Color.WHITE, 0.6), circle(x - size * 0.25, y + size * 0.15, size * 0.2, size * 0.3));
 	}
 
 	void flame(double x, double y, double size, double opacity)
@@ -265,19 +242,13 @@ abstract class MovePainter
 
 	void leaf(double x, double y, double angle, double opacity, Color color)
 	{
-		Path2D leaf = new Path2D.Double();
-		leaf.moveTo(-11, 0);
-		leaf.quadTo(0, -9, 11, 0);
-		leaf.quadTo(0, 9, -11, 0);
+		Path2D leaf = path("QQ", -11, 0, 0, -9, 11, 0, 0, 9, -11, 0);
 		place(leaf, x, y, angle, opacity, color);
 	}
 
 	void feather(double x, double y, double angle, double opacity)
 	{
-		Path2D feather = new Path2D.Double();
-		feather.moveTo(-14, 0);
-		feather.quadTo(2, -8, 14, 0);
-		feather.quadTo(2, 5, -14, 0);
+		Path2D feather = path("QQ", -14, 0, 2, -8, 14, 0, 2, 5, -14, 0);
 		place(feather, x, y, angle, opacity, new Color(240, 248, 252));
 	}
 
@@ -287,44 +258,34 @@ abstract class MovePainter
 		for (int i = 0; i < 8; i++)
 		{
 			double radius = size * (0.82 + 0.25 * noise(i + 50));
-			if (i == 0)
-			{
-				rock.moveTo(cos(0) * radius, 0);
-			}
-			else
-			{
-				rock.lineTo(cos(i * 45) * radius, sin(i * 45) * radius);
-			}
+			extend(rock, cos(i * 45) * radius, sin(i * 45) * radius);
 		}
 		rock.closePath();
 		AffineTransform at = AffineTransform.getTranslateInstance(x, y);
 		at.rotate(Math.toRadians(angle));
-		g.setColor(new Color(130, 105, 78));
-		g.fill(at.createTransformedShape(rock));
+		fill(new Color(130, 105, 78), at.createTransformedShape(rock));
 		at.scale(0.55, 0.55);
 		at.translate(-size * 0.3, -size * 0.3);
-		g.setColor(new Color(172, 145, 112));
-		g.fill(at.createTransformedShape(rock));
+		fill(new Color(172, 145, 112), at.createTransformedShape(rock));
 	}
 
 	void fist(double x, double y, double scale, Color color, Color outline)
 	{
 		Path2D fist = new Path2D.Double();
-		fist.append(new RoundRectangle2D.Double(-24, -20, 40, 42, 16, 16), false);
+		fist.append(round(-24, -20, 40, 42, 16), false);
 		for (int i = 0; i < 4; i++)
 		{
-			fist.append(new RoundRectangle2D.Double(6, -22 + i * 11, 20, 10, 9, 9), false);
+			fist.append(round(6, -22 + i * 11, 20, 10, 9), false);
 		}
 		fist.setWindingRule(Path2D.WIND_NON_ZERO);
 		AffineTransform at = AffineTransform.getTranslateInstance(x, y);
 		at.scale(scale * side, scale);
-		g.setColor(color);
-		g.fill(at.createTransformedShape(fist));
+		fill(color, at.createTransformedShape(fist));
 		g.setColor(outline);
 		stroke(1.6);
 		for (int i = 0; i < 4; i++)
 		{
-			g.draw(at.createTransformedShape(new RoundRectangle2D.Double(6, -22 + i * 11, 20, 10, 9, 9)));
+			g.draw(at.createTransformedShape(round(6, -22 + i * 11, 20, 10, 9)));
 		}
 	}
 
@@ -332,35 +293,128 @@ abstract class MovePainter
 	{
 		AffineTransform at = AffineTransform.getTranslateInstance(x, y);
 		at.rotate(Math.toRadians(angle));
-		alpha(opacity);
-		g.setColor(color);
-		g.fill(at.createTransformedShape(shape));
+		fill(color, opacity, at.createTransformedShape(shape));
 	}
 
 	/** A triangle that points in the direction of the angle. */
 	void spike(double x, double y, double angle, double length, double halfWidth, Color color)
 	{
-		Path2D spike = new Path2D.Double();
-		spike.moveTo(x + cos(angle) * length, y + sin(angle) * length);
-		spike.lineTo(x + cos(angle + 90) * halfWidth, y + sin(angle + 90) * halfWidth);
-		spike.lineTo(x + cos(angle - 90) * halfWidth, y + sin(angle - 90) * halfWidth);
-		spike.closePath();
-		g.setColor(color);
-		g.fill(spike);
+		Path2D spike = path("LLZ", x + cos(angle) * length, y + sin(angle) * length,
+			x + cos(angle + 90) * halfWidth, y + sin(angle + 90) * halfWidth, x + cos(angle - 90) * halfWidth, y + sin(angle - 90) * halfWidth);
+		fill(color, spike);
 	}
 
 	Path2D bolt(int seed, double reach, double endOffset)
 	{
-		Path2D bolt = new Path2D.Double();
-		bolt.moveTo(fromX + 20 * side, fromY);
+		Path2D bolt = path("", fromX + 20 * side, fromY);
 		int parts = 10;
 		for (int i = 1; i <= parts * reach; i++)
 		{
 			double t = (double) i / parts;
 			double jitter = i == parts ? 0 : (noise(seed + i) - 0.5) * 56;
-			bolt.lineTo(lerp(fromX, toX, t), lerp(fromY, toY + endOffset, t) + jitter);
+			bolt.lineTo(wayX(t), lerp(fromY, toY + endOffset, t) + jitter);
 		}
 		return bolt;
+	}
+
+	/** Draws around a point that is turned towards the target, until {@link #g} is the canvas again. */
+	void at(double x, double y, double angle, double opacity)
+	{
+		g = (Graphics2D) canvas.create();
+		g.translate(x, y);
+		g.scale(side, 1);
+		g.rotate(Math.toRadians(angle));
+		alpha(opacity);
+	}
+
+	void fill(Color color, Shape shape)
+	{
+		g.setColor(color);
+		g.fill(shape);
+	}
+
+	void fill(Color color, double opacity, Shape shape)
+	{
+		alpha(opacity);
+		fill(color, shape);
+	}
+
+	void draw(Color color, Shape shape)
+	{
+		g.setColor(color);
+		g.draw(shape);
+	}
+
+	void draw(Color color, double width, Shape shape)
+	{
+		stroke(width);
+		draw(color, shape);
+	}
+
+	void draw(Color color, double width, double opacity, Shape shape)
+	{
+		alpha(opacity);
+		draw(color, width, shape);
+	}
+
+	/** The path along points, given as pairs of x and y: L is a line, Q a bend with one control point, C one with two, Z the way back. */
+	static Path2D path(String steps, double... p)
+	{
+		Path2D path = new Path2D.Double();
+		path.moveTo(p[0], p[1]);
+		int i = 2;
+		for (char step : steps.toCharArray())
+		{
+			switch (step)
+			{
+				case 'L':
+					path.lineTo(p[i++], p[i++]);
+					break;
+				case 'Q':
+					path.quadTo(p[i++], p[i++], p[i++], p[i++]);
+					break;
+				case 'C':
+					path.curveTo(p[i++], p[i++], p[i++], p[i++], p[i++], p[i++]);
+					break;
+				default:
+					path.closePath();
+					break;
+			}
+		}
+		return path;
+	}
+
+	/** Adds a point to a path, or starts it there. */
+	static void extend(Path2D path, double x, double y)
+	{
+		if (path.getCurrentPoint() == null)
+		{
+			path.moveTo(x, y);
+		}
+		else
+		{
+			path.lineTo(x, y);
+		}
+	}
+
+	static Shape line(double x1, double y1, double x2, double y2)
+	{
+		return new Line2D.Double(x1, y1, x2, y2);
+	}
+
+	static Shape rect(double x, double y, double width, double height)
+	{
+		return new Rectangle2D.Double(x, y, width, height);
+	}
+
+	static Shape round(double x, double y, double width, double height, double arc)
+	{
+		return new RoundRectangle2D.Double(x, y, width, height, arc, arc);
+	}
+
+	static Shape arc(double x, double y, double width, double height, double start, double extent)
+	{
+		return new Arc2D.Double(x, y, width, height, start, extent, Arc2D.OPEN);
 	}
 
 	void alpha(double opacity)
@@ -383,10 +437,15 @@ abstract class MovePainter
 		return new Color((int) lerp(a.getRed(), b.getRed(), share), (int) lerp(a.getGreen(), b.getGreen(), share), (int) lerp(a.getBlue(), b.getBlue(), share));
 	}
 
-	static double bezier(double a, double b, double c, double d, double t)
+	/** The place on the way from the attacker to the target. */
+	double wayX(double progress)
 	{
-		double u = 1 - t;
-		return u * u * u * a + 3 * u * u * t * b + 3 * u * t * t * c + t * t * t * d;
+		return lerp(fromX, toX, progress);
+	}
+
+	double wayY(double progress)
+	{
+		return lerp(fromY, toY, progress);
 	}
 
 	static double lerp(double a, double b, double t)

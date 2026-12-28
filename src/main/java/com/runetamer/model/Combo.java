@@ -1,23 +1,26 @@
 package com.runetamer.model;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.StringJoiner;
+import java.util.*;
+import lombok.Getter;
 
 /**
  * What a combo move does on top of its damage when its condition is met. Without that, such moves are weak.
  */
 public final class Combo
 {
+	@Getter
 	private final ComboCondition condition;
 	/** The percentage of its usual power that the move has. */
 	private final int powerPercent;
 	/** The percentage of its HP that the user restores. */
+	@Getter
 	private final int healPercent;
+	@Getter
 	private final StatusCondition inflicts;
+	@Getter
 	private final List<StatChange> statChanges;
 	/** Whether the status condition that the combo needs is used up. */
+	@Getter
 	private final boolean endingStatus;
 
 	private Combo(ComboCondition condition, int powerPercent, int healPercent, StatusCondition inflicts,
@@ -71,34 +74,9 @@ public final class Combo
 		return new Combo(ComboCondition.valueOf(text.substring(0, split)), power, heal, inflicts, changes, ending);
 	}
 
-	public ComboCondition getCondition()
-	{
-		return condition;
-	}
-
 	public double getPowerFactor()
 	{
 		return powerPercent / 100.0;
-	}
-
-	public int getHealPercent()
-	{
-		return healPercent;
-	}
-
-	public StatusCondition getInflicts()
-	{
-		return inflicts;
-	}
-
-	public List<StatChange> getStatChanges()
-	{
-		return statChanges;
-	}
-
-	public boolean isEndingStatus()
-	{
-		return endingStatus;
 	}
 
 	/**

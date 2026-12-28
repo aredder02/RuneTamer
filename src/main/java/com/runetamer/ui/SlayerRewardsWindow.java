@@ -4,19 +4,8 @@ import com.runetamer.data.ItemLocks;
 import com.runetamer.data.SlayerRewards;
 import com.runetamer.model.PlayerSave;
 import com.runetamer.service.GameStateManager;
-import java.awt.BorderLayout;
-import java.awt.Color;
-import java.awt.Component;
-import java.awt.Font;
-import javax.swing.BorderFactory;
-import javax.swing.Box;
-import javax.swing.BoxLayout;
-import javax.swing.Icon;
-import javax.swing.JButton;
-import javax.swing.JDialog;
-import javax.swing.JLabel;
-import javax.swing.JPanel;
-import javax.swing.JScrollPane;
+import java.awt.*;
+import javax.swing.*;
 
 /**
  * Trades Slayer points for rewards.
@@ -24,8 +13,8 @@ import javax.swing.JScrollPane;
 public class SlayerRewardsWindow extends JDialog
 {
 	private final GameStateManager gameState;
-	private final JLabel pointsLabel = ShopWindow.lbl("", ShopWindow.TEXT_LIGHT, 12f, Font.BOLD);
-	private final JPanel listPanel = new JPanel();
+	private final JLabel pointsLabel = Ui.label("", Ui.TEXT_LIGHT, 12f, Font.BOLD);
+	private final JPanel listPanel = Ui.column(new JPanel(), Ui.BG_DARK);
 	private final ItemPictures pictures;
 
 	/**
@@ -33,31 +22,17 @@ public class SlayerRewardsWindow extends JDialog
 	 */
 	public SlayerRewardsWindow(Component parent, GameStateManager gameState, OsrsItemSearch itemSearch)
 	{
-		super(WindowOwner.of(parent));
+		super(WindowOwner.of(parent), "Slayer Rewards");
 		this.gameState = gameState;
 		this.pictures = new ItemPictures(itemSearch == null ? null : itemSearch::getImage);
-		setTitle("Slayer Rewards");
 		setDefaultCloseOperation(DISPOSE_ON_CLOSE);
 		setSize(530, 520);
 		setLocationRelativeTo(WindowOwner.near(parent));
 
-		JPanel header = new JPanel(new BorderLayout(0, 4));
-		header.setBackground(ShopWindow.BG_DARK);
-		header.add(ShopWindow.lbl("Slayer Rewards", ShopWindow.ACCENT_GOLD, 15f, Font.BOLD), BorderLayout.WEST);
+		JPanel header = Ui.panel(new BorderLayout(0, 4), Ui.BG_DARK);
+		header.add(Ui.label("Slayer Rewards", Ui.GOLD, 15f, Font.BOLD), BorderLayout.WEST);
 		header.add(pointsLabel, BorderLayout.EAST);
-
-		listPanel.setLayout(new BoxLayout(listPanel, BoxLayout.Y_AXIS));
-		listPanel.setBackground(ShopWindow.BG_DARK);
-		JScrollPane scroll = new JScrollPane(listPanel, JScrollPane.VERTICAL_SCROLLBAR_ALWAYS, JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
-		scroll.setBorder(BorderFactory.createLineBorder(new Color(65, 65, 65)));
-		scroll.getVerticalScrollBar().setUnitIncrement(16);
-
-		JPanel root = new JPanel(new BorderLayout(8, 8));
-		root.setBackground(ShopWindow.BG_DARK);
-		root.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
-		root.add(header, BorderLayout.NORTH);
-		root.add(scroll, BorderLayout.CENTER);
-		setContentPane(root);
+		setContentPane(Ui.root(8, header, Ui.scrollList(listPanel, BorderFactory.createLineBorder(Ui.LINE)), null));
 		rebuild();
 	}
 
@@ -69,29 +44,22 @@ public class SlayerRewardsWindow extends JDialog
 		for (SlayerRewards.Reward reward : SlayerRewards.all())
 		{
 			int owned = reward.getBall() != null ? save.getBallCount(reward.getBall()) : save.getItemCount(reward.getItem().getId());
-			JPanel card = ShopWindow.card();
 			Icon picture = reward.getBall() != null ? ItemPictures.ofOrb(reward.getBall()) : pictures.ofItem(reward.getItem().getId(), this);
 			boolean unlocked = reward.getItem() == null || ItemLocks.isUnlocked(save, reward.getItem());
-			card.add(ShopWindow.info(picture, reward.getName() + " (Owned: " + owned + ")", reward.getDescription()), BorderLayout.CENTER);
-			JButton button = new JButton(reward.getCost() + " points");
+			JButton button = Ui.button(reward.getCost() + " points", () ->
+			{
+				gameState.buySlayerReward(reward);
+				rebuild();
+			});
 			if (!unlocked)
 			{
 				button.setIcon(new LockIcon(14));
 				button.setDisabledIcon(button.getIcon());
 				button.setToolTipText(ItemLocks.describeLock(reward.getItem()));
 			}
-			button.setFocusable(false);
 			button.setEnabled(unlocked && save.getSlayerPoints() >= reward.getCost());
-			button.addActionListener(e ->
-			{
-				gameState.buySlayerReward(reward);
-				rebuild();
-			});
-			card.add(button, BorderLayout.EAST);
-			listPanel.add(card);
-			listPanel.add(Box.createVerticalStrut(5));
+			Ui.add(listPanel, Ui.card(Ui.info(picture, reward.getName() + " (Owned: " + owned + ")", reward.getDescription()), button), 5);
 		}
-		listPanel.revalidate();
-		listPanel.repaint();
+		Ui.refresh(listPanel);
 	}
 }

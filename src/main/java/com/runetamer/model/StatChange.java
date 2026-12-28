@@ -2,27 +2,24 @@ package com.runetamer.model;
 
 import java.util.ArrayList;
 import java.util.List;
+import lombok.*;
 
 /**
  * A change to a stat that a move causes, in stages. Changes last until the monster leaves the battle.
  */
+@RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 public class StatChange
 {
 	/** Stats go up and down by at most this many stages. */
 	public static final int MAX_STAGE = 6;
 
 	private final boolean self;
+	@Getter
 	private final StatType stat;
+	@Getter
 	private final int stages;
+	@Getter
 	private final int chance;
-
-	private StatChange(boolean self, StatType stat, int stages, int chance)
-	{
-		this.self = self;
-		this.stat = stat;
-		this.stages = stages;
-		this.chance = chance;
-	}
 
 	/**
 	 * Reads a list such as "self:ATK:2:100,foe:DEF:-1:30".
@@ -56,21 +53,6 @@ public class StatChange
 	public boolean isSelf()
 	{
 		return self;
-	}
-
-	public StatType getStat()
-	{
-		return stat;
-	}
-
-	public int getStages()
-	{
-		return stages;
-	}
-
-	public int getChance()
-	{
-		return chance;
 	}
 
 	/**

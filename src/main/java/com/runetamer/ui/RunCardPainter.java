@@ -3,30 +3,17 @@ package com.runetamer.ui;
 import com.runetamer.battle.Leveling;
 import com.runetamer.data.GymRegistry;
 import com.runetamer.data.SpeciesRegistry;
-import com.runetamer.model.ChallengePreset;
-import com.runetamer.model.ChallengeRule;
-import com.runetamer.model.MonsterInstance;
-import com.runetamer.model.MonsterSpecies;
-import com.runetamer.model.PlayerSave;
-import com.runetamer.model.TrainerData;
+import com.runetamer.model.*;
 import com.runetamer.service.SpriteService;
-import java.awt.BasicStroke;
-import java.awt.Color;
-import java.awt.Font;
-import java.awt.FontMetrics;
-import java.awt.GradientPaint;
-import java.awt.Graphics2D;
-import java.awt.RenderingHints;
-import java.awt.Shape;
+import java.awt.*;
 import java.awt.geom.Path2D;
 import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.FormatStyle;
-import java.util.HashMap;
+import java.util.*;
 import java.util.List;
-import java.util.Map;
 import javax.swing.Icon;
 
 /**
@@ -92,7 +79,7 @@ class RunCardPainter
 	void paint(Graphics2D graphics)
 	{
 		Graphics2D g = (Graphics2D) graphics.create();
-		g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+		Ui.smooth(g);
 		g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
 		g.setPaint(new GradientPaint(0, 0, BG_TOP, 0, HEIGHT, BG_BOTTOM));
 		g.fillRect(0, 0, WIDTH, HEIGHT);

@@ -1,9 +1,6 @@
 package com.runetamer.ui;
 
-import java.awt.Graphics;
-import java.awt.Graphics2D;
-import java.awt.LayoutManager;
-import java.awt.Rectangle;
+import java.awt.*;
 import java.util.function.BooleanSupplier;
 import javax.swing.JPanel;
 import javax.swing.Timer;

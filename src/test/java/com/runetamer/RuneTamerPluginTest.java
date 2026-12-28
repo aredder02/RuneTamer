@@ -7,7 +7,7 @@ public class RuneTamerPluginTest
 {
 	public static void main(String[] args) throws Exception
 	{
-		ExternalPluginManager.loadBuiltin(RuneTamerPlugin.class);
+		ExternalPluginManager.loadBuiltin(RuneTamerPlugin.class, RuneTamerDebugPlugin.class);
 		RuneLite.main(args);
 	}
 }

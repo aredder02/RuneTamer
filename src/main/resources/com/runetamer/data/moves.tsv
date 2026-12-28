@@ -1,4 +1,39 @@
-# id	name	type	P=physical M=magic S=status	power	accuracy	RP	flags (see MoveRegistry.parseTraits; C=high crit, +=strikes first, -=strikes last)	status	status chance	stat changes as who:stat:stages:chance	description	field effect (a FieldEffect)	combo as CONDITION>EFFECT, see Combo
+# id	name	type	P=physical M=magic S=status	power	accuracy	RP	flags (see MoveRegistry.parseTraits; C=high crit, N=physical without contact, +=strikes first, -=strikes last)	status	status chance	stat changes as who:stat:stages:chance	description	field effect (a FieldEffect)	combo as CONDITION>EFFECT, see Combo
+slash	Slash	NORMAL	P	45	100	30					A swift melee slash.
+quick_attack	Swift Jab	NORMAL	P	40	100	30	+				Always strikes first (Priority +1).
+whip_lash	Whip Lash	NORMAL	P	75	100	15	C				High critical-hit ratio strike.
+crush_slam	Crush Slam	NORMAL	P	85	95	10		STUN	20		Heavy blow that may stun the foe.
+wind_strike	Wind Strike	AIR	M	40	100	30					A basic gust of Air rune magic.
+gust_wing	Gust Wing	AIR	P	55	100	25					Strikes with buffeting wings.
+wind_wave	Wind Wave	AIR	M	80	95	15					High-tier Air rune surge.
+water_strike	Water Strike	WATER	M	40	100	30					A splash of Water rune magic.
+ice_shard	Frost Splinter	WATER	P	40	100	25	+N	FREEZE	10		Priority +1 ice splinter; may freeze.
+ice_burst	Ice Burst	WATER	M	75	95	15		FREEZE	20		Chilling blast that may freeze the foe.
+tidal_surge	Tidal Surge	WATER	M	95	90	10					Massive wave of ocean energy.
+earth_strike	Earth Strike	EARTH	M	40	100	30					Hurls a chunk of jagged rock.
+rock_smash	Rubble Smash	EARTH	P	55	100	20		STUN	15		Staggering strike; may stun.
+granite_maul	Granite Maul	EARTH	P	90	85	10	C				High-crit crushing boulder blow.
+earth_surge	Earth Surge	EARTH	M	95	90	10					Unleashes a violent seismic spike.
+fire_strike	Fire Strike	FIRE	M	40	100	30		BURN	10		Basic Fire rune bolt; may burn.
+flame_claw	Flame Claw	FIRE	P	60	100	20		BURN	15		Scorching contact slash.
+fire_wave	Fire Wave	FIRE	M	85	95	12		BURN	20		Searing blast; 20% burn chance.
+jad_inferno	Jad Inferno	FIRE	M	105	85	5		BURN	30		TzTok-Jad's devastating magma blast.
+vine_lash	Bramble Lash	NATURE	P	45	100	25					Whips the target with thorny vines.
+poison_sting	Venom Sting	NATURE	P	35	100	30		POISON	35		Venomous strike; 35% poison chance.
+entangle	Entangle	NATURE	M	60	95	15		STUN	30		Binds the foe in magical roots.
+toxic_blow	Toxic Blow	NATURE	M	85	95	10		POISON	40		Deadly venom cloud; 40% poison chance.
+mind_spike	Mind Spike	MIND	M	45	100	25					Sharp mental pulse.
+confuse_hex	Confuse Hex	MIND	S	0	95	20		SLEEP	100		Lulls the target to sleep.
+psychic_bolt	Psychic Bolt	MIND	M	80	95	12		STUN	15		Overwhelming mental shock.
+chaos_bolt	Chaos Bolt	CHAOS	M	55	95	20	C				Unstable high-crit Chaos rune bolt.
+demonic_claw	Demonic Claw	CHAOS	P	70	95	15	C				Ferocious demonic rend.
+wild_rift	Wild Rift	CHAOS	M	95	85	8	C	STUN	20		Tears reality with unstable energy.
+shadow_strike	Shadow Strike	DEATH	P	50	100	25					Chilling strike from the shadows.
+death_bolt	Death Bolt	DEATH	M	75	95	15					Draining bolt of Death rune energy.
+shadow_barrage	Shadow Barrage	DEATH	M	90	90	10		SLEEP	20		Ancient spell of darkness.
+blood_bite	Blood Bite	BLOOD	P	50	100	25					Vampiric bite; contact move.
+blood_burst	Blood Burst	BLOOD	M	75	95	15					Crimson wave of Blood magic.
+blood_barrage	Blood Barrage	BLOOD	M	95	90	8		POISON	20		Ancient sanguinary torrent.
 shield_bash	Shield Bash	NORMAL	P	60	100	20				foe:DEF:-1:30	Slams the foe's guard open.
 reckless_charge	Reckless Charge	NORMAL	P	110	90	8				self:DEF:-1:100	An all-out charge that leaves the user exposed.
 arcane_pulse	Arcane Pulse	NORMAL	M	60	100	20					A plain pulse of raw essence.

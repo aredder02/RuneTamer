@@ -1,7 +1,10 @@
 package com.runetamer.model;
 
 import java.awt.Color;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 
+@RequiredArgsConstructor
 public enum StatusCondition
 {
 	NONE("Healthy", "", 1.0, 0, new Color(235, 235, 235)),
@@ -11,35 +14,15 @@ public enum StatusCondition
 	FREEZE("Frozen", "FROZEN", 2.0, 3, new Color(110, 210, 250)),
 	SLEEP("Asleep", "SLEEP", 2.0, 3, new Color(180, 160, 255));
 
+	@Getter
 	private final String displayName;
+	@Getter
 	private final String shortCode;
+	@Getter
 	private final double catchBonus;
 	private final int minutes;
+	@Getter
 	private final Color color;
-
-	StatusCondition(String displayName, String shortCode, double catchBonus, int minutes, Color color)
-	{
-		this.displayName = displayName;
-		this.shortCode = shortCode;
-		this.catchBonus = catchBonus;
-		this.minutes = minutes;
-		this.color = color;
-	}
-
-	public String getDisplayName()
-	{
-		return displayName;
-	}
-
-	public String getShortCode()
-	{
-		return shortCode;
-	}
-
-	public double getCatchBonus()
-	{
-		return catchBonus;
-	}
 
 	/**
 	 * After how many minutes outside of battle the condition wears off, or 0 if it has to be cured.
@@ -55,10 +38,5 @@ public enum StatusCondition
 	public boolean isDamaging()
 	{
 		return this == POISON || this == BURN;
-	}
-
-	public Color getColor()
-	{
-		return color;
 	}
 }

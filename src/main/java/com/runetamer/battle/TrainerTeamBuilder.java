@@ -1,30 +1,9 @@
 package com.runetamer.battle;
 
-import com.runetamer.data.HeldItemRegistry;
-import com.runetamer.data.MoveRegistry;
-import com.runetamer.data.SpeciesRegistry;
-import com.runetamer.model.Combo;
-import com.runetamer.model.ComboCondition;
-import com.runetamer.model.FieldEffect;
-import com.runetamer.model.MonsterInstance;
-import com.runetamer.model.MonsterSpecies;
-import com.runetamer.model.Move;
-import com.runetamer.model.MoveCategory;
-import com.runetamer.model.MoveSlot;
-import com.runetamer.model.MoveTrait;
-import com.runetamer.model.Nature;
-import com.runetamer.model.PassiveAbility;
-import com.runetamer.model.StatChange;
-import com.runetamer.model.StatType;
-import com.runetamer.model.StatusCondition;
-import com.runetamer.model.TrainerData;
+import com.runetamer.data.*;
+import com.runetamer.model.*;
 import com.runetamer.model.TrainerData.TeamEntry;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 /**
  * Creates the teams of trainers. Those of leaders have good IVs and EVs, a fitting nature, held items and moves that work together.

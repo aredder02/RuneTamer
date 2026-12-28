@@ -1,8 +1,12 @@
 package com.runetamer.model;
 
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+
 /**
  * Something that a move leaves behind on one side of the battle.
  */
+@RequiredArgsConstructor
 public enum FieldEffect
 {
 	SEEDS("Parasitic Seeds", true, 0, "Drains 1/12 of the foe's HP every turn until it leaves",
@@ -34,27 +38,14 @@ public enum FieldEffect
 	TOXIC_SPORES("Plague Spores", true, 0, "Monsters that join the foe's side are poisoned",
 		"Toxic spores drift around %s!", null);
 
+	@Getter
 	private final String displayName;
 	private final boolean onFoe;
 	private final int turns;
+	@Getter
 	private final String description;
 	private final String startMessage;
 	private final String endMessage;
-
-	FieldEffect(String displayName, boolean onFoe, int turns, String description, String startMessage, String endMessage)
-	{
-		this.displayName = displayName;
-		this.onFoe = onFoe;
-		this.turns = turns;
-		this.description = description;
-		this.startMessage = startMessage;
-		this.endMessage = endMessage;
-	}
-
-	public String getDisplayName()
-	{
-		return displayName;
-	}
 
 	/**
 	 * Whether the effect lies on the side of the foe, rather than on that of the monster that causes it.
@@ -70,11 +61,6 @@ public enum FieldEffect
 	public int getTurns()
 	{
 		return turns;
-	}
-
-	public String getDescription()
-	{
-		return description;
 	}
 
 	public String getStartMessage(String monsterName)

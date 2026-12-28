@@ -1,5 +1,9 @@
 package com.runetamer.model;
 
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+
+@RequiredArgsConstructor
 public enum BallTier
 {
 	BRONZE("Bronze Orb", 1.0, 0.65, "1 Bronze Bar or 2 Copper/Tin Ore", 120, 0),
@@ -20,33 +24,17 @@ public enum BallTier
 	private static final double RARE_CATCH_RATE = 60.0;
 	private static final double RAREST_CATCH_RATE = 15.0;
 
+	@Getter
 	private final String displayName;
+	@Getter
 	private final double bonusMultiplier;
 	/** The part of the bonus that is lost against the rarest species. */
 	private final double rarePenalty;
+	@Getter
 	private final String craftingHint;
+	@Getter
 	private final int shopPrice;
 	private final int requiredBadges;
-
-	BallTier(String displayName, double bonusMultiplier, double rarePenalty, String craftingHint, int shopPrice, int requiredBadges)
-	{
-		this.displayName = displayName;
-		this.bonusMultiplier = bonusMultiplier;
-		this.rarePenalty = rarePenalty;
-		this.craftingHint = craftingHint;
-		this.shopPrice = shopPrice;
-		this.requiredBadges = requiredBadges;
-	}
-
-	public String getDisplayName()
-	{
-		return displayName;
-	}
-
-	public double getBonusMultiplier()
-	{
-		return bonusMultiplier;
-	}
 
 	/**
 	 * The bonus against a species. Lower balls get worse the rarer the species is.
@@ -82,11 +70,6 @@ public enum BallTier
 		return bonusMultiplier + "x";
 	}
 
-	public String getCraftingHint()
-	{
-		return craftingHint;
-	}
-
 	/**
 	 * How to get this orb, for the bag.
 	 */
@@ -104,11 +87,6 @@ public enum BallTier
 				return "Get " + craftingHint + " in OSRS for one, or buy it in a shop for " + shopPrice + " gp"
 					+ (requiredBadges == 0 ? "." : " with " + requiredBadges + (requiredBadges == 1 ? " crest." : " crests."));
 		}
-	}
-
-	public int getShopPrice()
-	{
-		return shopPrice;
 	}
 
 	/**

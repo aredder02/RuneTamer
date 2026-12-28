@@ -3,6 +3,7 @@ package com.runetamer.ui;
 import java.awt.Component;
 import java.util.List;
 import javax.swing.JOptionPane;
+import lombok.RequiredArgsConstructor;
 
 /**
  * Asks the player to pick one of several texts, which may be HTML.
@@ -10,16 +11,11 @@ import javax.swing.JOptionPane;
 final class ChoiceDialog
 {
 	/** Two choices with the same text are still different. */
+	@RequiredArgsConstructor
 	private static final class Choice
 	{
 		private final int index;
 		private final String text;
-
-		private Choice(int index, String text)
-		{
-			this.index = index;
-			this.text = text;
-		}
 
 		@Override
 		public String toString()

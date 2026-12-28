@@ -1,11 +1,7 @@
 package com.runetamer.ui;
 
-import com.runetamer.data.EvolutionRegistry;
-import com.runetamer.data.ItemRegistry;
-import com.runetamer.data.SpeciesRegistry;
-import com.runetamer.model.Evolution;
-import com.runetamer.model.MonsterSpecies;
-import com.runetamer.model.PlayerSave;
+import com.runetamer.data.*;
+import com.runetamer.model.*;
 import java.util.StringJoiner;
 
 /**

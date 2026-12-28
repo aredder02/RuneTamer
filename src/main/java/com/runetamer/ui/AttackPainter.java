@@ -1,19 +1,10 @@
 package com.runetamer.ui;
 
 import com.runetamer.data.MoveEffects;
-import com.runetamer.model.Move;
-import com.runetamer.model.MoveCategory;
-import com.runetamer.model.MoveEffect;
-import com.runetamer.model.RuneType;
-import java.awt.AlphaComposite;
-import java.awt.BasicStroke;
-import java.awt.Color;
-import java.awt.Graphics2D;
-import java.awt.geom.Arc2D;
-import java.awt.geom.Line2D;
-import java.awt.geom.Path2D;
-import java.awt.geom.Point2D;
-import java.awt.geom.Rectangle2D;
+import com.runetamer.model.*;
+import java.awt.*;
+import java.awt.geom.*;
+import java.util.Map;
 
 /**
  * Draws one frame of the animation of a move. Many moves have one that fits them, which the other painters draw.
@@ -21,6 +12,10 @@ import java.awt.geom.Rectangle2D;
  */
 final class AttackPainter extends MovePainter
 {
+	/** The types whose physical moves look like others. */
+	private static final Map<RuneType, MoveEffect> PHYSICAL = Map.of(RuneType.WATER, MoveEffect.WAVE, RuneType.EARTH, MoveEffect.ROCKFALL,
+		RuneType.NATURE, MoveEffect.LASH, RuneType.BLOOD, MoveEffect.BITE);
+
 	private AttackPainter(Graphics2D g, Move move, Point2D from, Point2D to, double time)
 	{
 		super(g, move, from, to, time);
@@ -33,6 +28,10 @@ final class AttackPainter extends MovePainter
 	{
 		AttackPainter painter = new AttackPainter(g, move, from, to, time);
 		MoveEffect effect = MoveEffects.get(move);
+		if (effect == null && move.getCategory() == MoveCategory.PHYSICAL)
+		{
+			effect = PHYSICAL.get(move.getType());
+		}
 		if (charging)
 		{
 			painter.gatherPower(move.getType().getColor().brighter(), time);
@@ -40,14 +39,6 @@ final class AttackPainter extends MovePainter
 		else if (effect != null)
 		{
 			paintEffect(effect, g, move, from, to, time);
-		}
-		else if (move.getFieldEffect() != null)
-		{
-			painter.field(move, time);
-		}
-		else if (move.getCategory() == MoveCategory.STATUS)
-		{
-			painter.status(move, time);
 		}
 		else if (move.getCategory() == MoveCategory.PHYSICAL)
 		{
@@ -82,17 +73,8 @@ final class AttackPainter extends MovePainter
 			case AIR:
 				windBlades();
 				break;
-			case WATER:
-				crashingWave();
-				break;
-			case EARTH:
-				fallingBoulder();
-				break;
 			case FIRE:
 				burningClaws();
-				break;
-			case NATURE:
-				vineWhip();
 				break;
 			case MIND:
 				spectralFist();
@@ -102,9 +84,6 @@ final class AttackPainter extends MovePainter
 				break;
 			case DEATH:
 				scythe();
-				break;
-			case BLOOD:
-				bloodyJaws();
 				break;
 			default:
 				slashes();
@@ -168,62 +147,16 @@ final class AttackPainter extends MovePainter
 		for (int i = 0; i < 4; i++)
 		{
 			double progress = clamp(flight * 1.45 - i * 0.15) + burst * 0.22;
-			double x = lerp(fromX, toX, progress);
-			double y = lerp(fromY, toY, progress) + (i - 1.5) * 24;
+			double x = wayX(progress);
+			double y = wayY(progress) + (i - 1.5) * 24;
 			alpha((1 - burst) * clamp(progress * 5));
-			Path2D blade = new Path2D.Double();
-			blade.moveTo(x - 14 * side, y - 24);
-			blade.quadTo(x + 26 * side, y, x - 14 * side, y + 24);
-			blade.quadTo(x + 8 * side, y, x - 14 * side, y - 24);
-			g.setColor(new Color(215, 245, 255));
-			g.fill(blade);
+			Path2D blade = path("QQ", x - 14 * side, y - 24, x + 26 * side, y, x - 14 * side, y + 24, x + 8 * side, y, x - 14 * side, y - 24);
+			fill(new Color(215, 245, 255), blade);
 		}
 		for (int i = 0; i < 6 && burst > 0; i++)
 		{
 			feather(toX + cos(i * 60 + burst * 90) * 58 * burst, toY + sin(i * 60 + burst * 90) * 46 * burst, i * 60 + burst * 200, 1 - burst);
 		}
-	}
-
-	/** Water: a wave that breaks over the target. */
-	private void crashingWave()
-	{
-		double x = lerp(fromX + 40 * side, toX, flight);
-		double height = 30 + 44 * flight;
-		alpha(1 - burst);
-		Path2D wave = new Path2D.Double();
-		wave.moveTo(x - 86 * side, toY + 50);
-		wave.curveTo(x - 50 * side, toY + 44, x - 40 * side, toY + 50 - height * 1.5, x + 8 * side, toY + 46 - height * 1.5);
-		wave.curveTo(x + 36 * side, toY + 50 - height * 1.4, x + 34 * side, toY + 62 - height, x + 14 * side, toY + 64 - height);
-		wave.curveTo(x - 4 * side, toY + 62 - height, x - 2 * side, toY + 44, x + 28 * side, toY + 50);
-		wave.closePath();
-		g.setColor(new Color(50, 130, 220, 220));
-		g.fill(wave);
-		g.setColor(new Color(215, 240, 255));
-		stroke(4);
-		g.draw(new Arc2D.Double(x - 20, toY + 44 - height * 1.5, 52, 34, 20, 150, Arc2D.OPEN));
-		splash(new Color(120, 195, 255), 14, 74);
-	}
-
-	/** Earth: a boulder that falls on the target and breaks. */
-	private void fallingBoulder()
-	{
-		if (burst == 0)
-		{
-			double y = lerp(toY - 230, toY, flight * flight);
-			alpha(0.35 * flight);
-			g.setColor(Color.BLACK);
-			g.fill(circle(toX, toY + 50, 40 * flight, 9 * flight));
-			alpha(1);
-			rock(toX, y, 40, flight * 160);
-			return;
-		}
-		for (int i = 0; i < 9; i++)
-		{
-			double angle = 200 + i * 17.5;
-			alpha(1 - burst);
-			rock(toX + cos(angle) * 84 * burst, toY + 20 + sin(angle) * 70 * burst + 90 * burst * burst, 8 + noise(i) * 9, angle + burst * 300);
-		}
-		dust(new Color(150, 120, 85));
 	}
 
 	/** Fire: claw marks that burn. */
@@ -243,19 +176,12 @@ final class AttackPainter extends MovePainter
 		}
 	}
 
-	/** Nature: a thorny vine that lashes out from the attacker. */
-	private void vineWhip()
-	{
-		whip(new Color(35, 95, 40), new Color(95, 175, 70), new Color(200, 225, 150));
-		sparks(new Color(140, 215, 90), 9, 56);
-	}
-
 	/** Mind: a fist of pure thought. */
 	private void spectralFist()
 	{
 		Color violet = new Color(205, 120, 245);
 		double x = lerp(fromX + 30 * side, toX - 12 * side, flight * flight);
-		double y = lerp(fromY, toY, flight);
+		double y = wayY(flight);
 		for (int i = 3; i >= 0; i--)
 		{
 			alpha((1 - burst) * (i == 0 ? 0.95 : 0.28 - i * 0.06));
@@ -284,37 +210,20 @@ final class AttackPainter extends MovePainter
 	private void scythe()
 	{
 		double swing = lerp(-110, 22, clamp(flight * 1.7 - 0.7)) + burst * 45;
-		Graphics2D g2 = (Graphics2D) g.create();
-		g2.translate(toX - 72 * side, toY + 52);
-		g2.scale(side, 1);
-		g2.rotate(Math.toRadians(swing));
-		g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, (float) clamp(Math.min(flight * 4, 1 - burst))));
-		g2.setStroke(new BasicStroke(6, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-		g2.setColor(new Color(85, 65, 50));
-		g2.drawLine(0, 0, 0, -104);
-		Path2D blade = new Path2D.Double();
-		blade.moveTo(-6, -106);
-		blade.curveTo(40, -124, 80, -98, 90, -54);
-		blade.curveTo(66, -86, 34, -94, -4, -90);
-		blade.closePath();
-		g2.setColor(new Color(205, 215, 225));
-		g2.fill(blade);
-		g2.setStroke(new BasicStroke(2));
-		g2.setColor(new Color(95, 60, 130));
-		g2.draw(blade);
-		g2.dispose();
+		at(toX - 72 * side, toY + 52, swing, Math.min(flight * 4, 1 - burst));
+		draw(new Color(85, 65, 50), 6, line(0, 0, 0, -104));
+		Path2D blade = path("CCZ", -6, -106, 40, -124, 80, -98, 90, -54, 66, -86, 34, -94, -4, -90);
+		g.setColor(new Color(205, 215, 225));
+		g.fill(blade);
+		g.setStroke(new BasicStroke(2));
+		g.setColor(new Color(95, 60, 130));
+		g.draw(blade);
+		g = canvas;
 		if (burst > 0)
 		{
 			slash(toX - 62 * side, toY - 26, toX + 62 * side, toY + 22, 1, 12 * (1 - burst), new Color(150, 90, 205), 1 - burst);
 		}
 		sparks(new Color(165, 110, 215), 9, 62);
-	}
-
-	/** Blood: jaws that snap shut. */
-	private void bloodyJaws()
-	{
-		jaws(new Color(120, 10, 25));
-		splash(new Color(205, 20, 40), 12, 66);
 	}
 
 	// Magic moves
@@ -325,8 +234,8 @@ final class AttackPainter extends MovePainter
 		Color essence = new Color(235, 235, 215);
 		if (burst == 0)
 		{
-			double x = lerp(fromX, toX, flight);
-			double y = lerp(fromY, toY, flight);
+			double x = wayX(flight);
+			double y = wayY(flight);
 			glow(x, y, 30 + 5 * Math.sin(flight * 25), essence, 1);
 			for (int i = 0; i < 3; i++)
 			{
@@ -340,22 +249,14 @@ final class AttackPainter extends MovePainter
 	/** Air: a tornado that moves to the target. */
 	private void tornado()
 	{
-		double x = lerp(fromX, toX, clamp(flight * 1.15));
+		double x = wayX(clamp(flight * 1.15));
 		alpha(Math.min(clamp(flight * 4), 1 - burst));
 		for (int i = 0; i < 11; i++)
 		{
 			double width = 14 + i * 9;
 			double y = toY + 54 - i * 11;
 			double sway = Math.sin(flight * 14 + burst * 10 + i * 0.6) * (3 + i * 0.7);
-			g.setColor(i % 2 == 0 ? new Color(225, 245, 252, 225) : new Color(155, 205, 225, 225));
-			stroke(5);
-			g.draw(new Arc2D.Double(x + sway - width / 2, y - 7, width, 15, flight * 900 + burst * 700 + i * 45, 285, Arc2D.OPEN));
-		}
-		for (int i = 0; i < 8; i++)
-		{
-			double angle = flight * 800 + burst * 600 + i * 45;
-			g.setColor(new Color(240, 250, 255));
-			g.fill(circle(x + cos(angle) * (30 + 4 * i), toY + 40 - i * 13, 2.5, 2.5));
+			draw(i % 2 == 0 ? new Color(225, 245, 252, 225) : new Color(155, 205, 225, 225), 5, arc(x + sway - width / 2, y - 7, width, 15, flight * 900 + burst * 700 + i * 45, 285));
 		}
 	}
 
@@ -369,7 +270,7 @@ final class AttackPainter extends MovePainter
 			{
 				continue;
 			}
-			bubble(lerp(fromX, toX, progress), lerp(fromY, toY, progress) + Math.sin(progress * 9 + i) * 22, 7 + noise(i) * 9, 1);
+			bubble(wayX(progress), wayY(progress) + Math.sin(progress * 9 + i) * 22, 7 + noise(i) * 9, 1);
 		}
 		if (flight > 0.55)
 		{
@@ -405,8 +306,8 @@ final class AttackPainter extends MovePainter
 			for (int i = 11; i >= 0; i--)
 			{
 				double progress = Math.max(0, flight - i * 0.022);
-				double y = lerp(fromY, toY, progress) - Math.sin(progress * Math.PI) * 40;
-				glow(lerp(fromX, toX, progress), y, 30 - i * 1.9, i < 3 ? new Color(255, 220, 110) : new Color(240, 95, 25), 0.9 - i * 0.06);
+				double y = wayY(progress) - Math.sin(progress * Math.PI) * 40;
+				glow(wayX(progress), y, 30 - i * 1.9, i < 3 ? new Color(255, 220, 110) : new Color(240, 95, 25), 0.9 - i * 0.06);
 			}
 			return;
 		}
@@ -427,7 +328,7 @@ final class AttackPainter extends MovePainter
 			double radius = 40 * Math.sin(progress * Math.PI) + 10 + burst * 60;
 			double angle = i * 50 + flight * 520 + burst * 220;
 			double opacity = Math.min(clamp(progress * 6), 1 - burst);
-			leaf(lerp(fromX, toX, progress) + cos(angle) * radius * 0.7, lerp(fromY, toY, progress) + sin(angle) * radius, angle * 1.7, opacity,
+			leaf(wayX(progress) + cos(angle) * radius * 0.7, wayY(progress) + sin(angle) * radius, angle * 1.7, opacity,
 				i % 3 == 0 ? new Color(165, 210, 70) : new Color(70, 160, 65));
 		}
 		for (int i = 0; i < 6 && burst > 0; i++)
@@ -446,10 +347,7 @@ final class AttackPainter extends MovePainter
 			if (progress > 0 && progress < 1)
 			{
 				double size = 10 + 30 * progress;
-				alpha(0.9);
-				g.setColor(i % 2 == 0 ? pink : new Color(150, 100, 235));
-				stroke(4);
-				g.draw(circle(lerp(fromX, toX, progress), lerp(fromY, toY, progress), size * 0.45, size));
+				draw(i % 2 == 0 ? pink : new Color(150, 100, 235), 4, 0.9, circle(wayX(progress), wayY(progress), size * 0.45, size));
 			}
 		}
 		alpha(1 - burst);
@@ -457,20 +355,11 @@ final class AttackPainter extends MovePainter
 		double turns = clamp(flight * 2 - 1);
 		for (int i = 0; i <= 60 * turns; i++)
 		{
-			double angle = i * 18 + (flight + burst) * 540;
+			double angle = i * 18 + elapsed * 540;
 			double radius = i * (0.9 + burst * 0.7);
-			if (i == 0)
-			{
-				spiral.moveTo(toX, toY);
-			}
-			else
-			{
-				spiral.lineTo(toX + cos(angle) * radius, toY + sin(angle) * radius);
-			}
+			extend(spiral, toX + cos(angle) * radius, toY + sin(angle) * radius);
 		}
-		stroke(4);
-		g.setColor(pink);
-		g.draw(spiral);
+		draw(pink, 4, spiral);
 	}
 
 	/** Chaos: forked lightning that keeps changing. */
@@ -487,13 +376,8 @@ final class AttackPainter extends MovePainter
 			for (int fork = 0; fork < 3; fork++)
 			{
 				Path2D bolt = bolt(fork * 31 + flicker * 7, reach, (fork - 1) * 34);
-				alpha((1 - burst) * (fork == 1 ? 1 : 0.7));
-				g.setColor(new Color(150, 50, 235, 190));
-				stroke(fork == 1 ? 11 : 6);
-				g.draw(bolt);
-				g.setColor(new Color(250, 225, 255));
-				stroke(fork == 1 ? 4 : 2);
-				g.draw(bolt);
+				draw(new Color(150, 50, 235, 190), fork == 1 ? 11 : 6, (1 - burst) * (fork == 1 ? 1 : 0.7), bolt);
+				draw(new Color(250, 225, 255), fork == 1 ? 4 : 2, bolt);
 			}
 		}
 		glow(toX, toY, 70 * Math.sin(burst * Math.PI), new Color(230, 90, 200), 0.8);
@@ -503,30 +387,16 @@ final class AttackPainter extends MovePainter
 	/** Death: a skull of shadow that swallows the target. */
 	private void shadowSkull()
 	{
-		double x = lerp(fromX, toX, flight);
-		double y = lerp(fromY, toY, flight) - Math.sin(flight * Math.PI) * 26;
+		double x = wayX(flight);
+		double y = wayY(flight) - Math.sin(flight * Math.PI) * 26;
 		for (int i = 7; i > 0 && burst == 0; i--)
 		{
 			double back = Math.max(0, flight - i * 0.035);
-			glow(lerp(fromX, toX, back), lerp(fromY, toY, back) - Math.sin(back * Math.PI) * 26, 28 - i * 2, new Color(65, 30, 95), 0.6);
+			glow(wayX(back), wayY(back) - Math.sin(back * Math.PI) * 26, 28 - i * 2, new Color(65, 30, 95), 0.6);
 		}
 		double size = 0.75 + 0.35 * flight + burst * 0.9;
 		glow(x, y, 48 * size, new Color(60, 20, 95), 0.95 * (1 - burst));
-		alpha(1 - burst);
-		g.setColor(new Color(205, 190, 225));
-		g.fill(circle(x, y - 6 * size, 22 * size, 20 * size));
-		g.fill(new Rectangle2D.Double(x - 12 * size, y + 6 * size, 24 * size, 15 * size));
-		g.setColor(new Color(30, 10, 45));
-		g.fill(circle(x - 9 * size, y - 5 * size, 6 * size, 6 * size));
-		g.fill(circle(x + 9 * size, y - 5 * size, 6 * size, 6 * size));
-		stroke(2);
-		for (int i = -1; i <= 1; i++)
-		{
-			g.draw(new Line2D.Double(x + i * 7 * size, y + 12 * size, x + i * 7 * size, y + 21 * size));
-		}
-		g.setColor(new Color(170, 60, 255));
-		g.fill(circle(x - 9 * size, y - 5 * size, 2.4 * size, 2.4 * size));
-		g.fill(circle(x + 9 * size, y - 5 * size, 2.4 * size, 2.4 * size));
+		skull(x, y, size, new Color(205, 190, 225), new Color(170, 60, 255), 1 - burst);
 	}
 
 	/** Blood: an orb of blood that bursts, with drops flowing back to the attacker. */
@@ -538,9 +408,9 @@ final class AttackPainter extends MovePainter
 			for (int i = 0; i < 5; i++)
 			{
 				double angle = flight * 600 + i * 72;
-				drop(lerp(fromX, toX, flight) + cos(angle) * 26, lerp(fromY, toY, flight) + sin(angle) * 26, 9, blood, 1);
+				drop(wayX(flight) + cos(angle) * 26, wayY(flight) + sin(angle) * 26, 9, blood, 1);
 			}
-			glow(lerp(fromX, toX, flight), lerp(fromY, toY, flight), 24, new Color(235, 35, 55), 1);
+			glow(wayX(flight), wayY(flight), 24, new Color(235, 35, 55), 1);
 			return;
 		}
 		glow(toX, toY, 66 * Math.sin(Math.min(1, burst * 1.4) * Math.PI), new Color(205, 15, 40), 0.9);
@@ -554,35 +424,6 @@ final class AttackPainter extends MovePainter
 	}
 
 	// Status moves
-
-	/**
-	 * Arrows in the colour of the type: rising around the user, or sinking around the foe.
-	 */
-	private void status(Move move, double time)
-	{
-		boolean self = move.isSelfOnly();
-		double x = self ? fromX : toX;
-		double y = self ? fromY : toY;
-		Color color = move.getType().getColor().brighter();
-		double opacity = Math.min(clamp(time * 5), clamp((1 - time) * 3));
-		glow(x, y, 66, color, 0.45 * opacity);
-		alpha(opacity);
-		g.setColor(color);
-		stroke(3);
-		for (int i = 0; i < 3; i++)
-		{
-			double phase = (time * 1.5 + i / 3.0) % 1.0;
-			double ringY = self ? y + 48 - 96 * phase : y - 48 + 96 * phase;
-			g.draw(circle(x, ringY, 54, 12));
-		}
-		for (int i = 0; i < 7; i++)
-		{
-			double phase = (time * 1.7 + noise(i)) % 1.0;
-			double arrowY = self ? y + 50 - 100 * phase : y - 50 + 100 * phase;
-			alpha(opacity * Math.sin(phase * Math.PI));
-			arrow(x - 48 + i * 16, arrowY, self ? -1 : 1, color);
-		}
-	}
 
 	/** Sparks that are pulled into the user, which glows brighter and brighter. */
 	private void gatherPower(Color color, double time)
@@ -598,32 +439,8 @@ final class AttackPainter extends MovePainter
 			double outer = 95 * (1 - phase);
 			double inner = Math.max(0, outer - 14);
 			alpha(opacity * phase);
-			g.draw(new Line2D.Double(fromX + cos(angle) * outer, fromY + sin(angle) * outer,
+			g.draw(line(fromX + cos(angle) * outer, fromY + sin(angle) * outer,
 				fromX + cos(angle) * inner, fromY + sin(angle) * inner));
-		}
-	}
-
-	/** A ring that spreads over the ground of one side, with motes rising from it. */
-	private void field(Move move, double time)
-	{
-		boolean foe = move.getFieldEffect().isOnFoe();
-		double x = foe ? toX : fromX;
-		double y = (foe ? toY : fromY) + 44;
-		Color color = move.getType().getColor().brighter();
-		double opacity = Math.min(clamp(time * 5), clamp((1 - time) * 3));
-		double radius = 90 * Math.sqrt(Math.min(1, time * 1.6));
-		alpha(0.35 * opacity);
-		g.setColor(color);
-		g.fill(circle(x, y, radius, radius * 0.25));
-		alpha(opacity);
-		stroke(3);
-		g.draw(circle(x, y, radius, radius * 0.25));
-		for (int i = 0; i < 16; i++)
-		{
-			double phase = (time * 1.4 + noise(i)) % 1.0;
-			double size = 4 + 5 * noise(i + 20);
-			alpha(opacity * Math.sin(phase * Math.PI));
-			g.fill(circle(x + (noise(i + 40) * 2 - 1) * radius * 0.85, y - 80 * phase, size, size));
 		}
 	}
 }

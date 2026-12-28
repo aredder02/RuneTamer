@@ -1,5 +1,9 @@
 package com.runetamer.model;
 
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+
+@RequiredArgsConstructor
 public enum PassiveAbility
 {
 	PROTECT_MELEE("Protect from Melee", "Reduces incoming Physical move damage by 25%."),
@@ -54,22 +58,8 @@ public enum PassiveAbility
 	INVOCATION("Invocation", "Has a 30% chance every turn to raise its best attacking stat by 1 stage."),
 	FRACTURED_POWER("Fractured Power", "Takes 25% less damage from strong hits.");
 
+	@Getter
 	private final String displayName;
+	@Getter
 	private final String description;
-
-	PassiveAbility(String displayName, String description)
-	{
-		this.displayName = displayName;
-		this.description = description;
-	}
-
-	public String getDisplayName()
-	{
-		return displayName;
-	}
-
-	public String getDescription()
-	{
-		return description;
-	}
 }

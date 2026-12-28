@@ -1,8 +1,8 @@
 package com.runetamer.model;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
+import lombok.Getter;
+import lombok.Setter;
 
 public class MonsterInstance
 {
@@ -13,29 +13,56 @@ public class MonsterInstance
 	/** The highest IV of monsters from before MAX_IV was raised. */
 	private static final int OLD_MAX_IV = 15;
 
+	@Getter
 	private String uid;
+	@Getter
+	@Setter
 	private String speciesId;
+	@Getter
+	@Setter
 	private String nickname;
+	@Getter
 	private int level;
+	@Getter
 	private int xp;
+	@Getter
+	@Setter
 	private boolean shiny;
+	@Getter
+	@Setter
 	private boolean elite;
 	/** How much higher all stats are than those of others like it, in percent. */
+	@Setter
 	private int statBonus;
+	@Getter
+	@Setter
 	private Nature nature;
+	@Setter
 	private PassiveAbility ability;
+	@Getter
 	private int[] ivs = new int[6]; // 0-31
 	/** The maximum the IVs were rolled with, or 0 in saves that do not have it yet. */
 	private int ivScale;
+	@Getter
 	private int[] evs = new int[6]; // 0-100
+	@Getter
 	private int currentHp;
 	private StatusCondition status = StatusCondition.NONE;
 	/** How long the monster has had its status condition outside of battle. */
 	private int statusMinutes;
+	@Getter
+	@Setter
 	private List<MoveSlot> moves = new ArrayList<>();
+	@Getter
+	@Setter
 	private String heldItemId;
+	@Setter
 	private boolean evolutionStopped;
+	@Getter
+	@Setter
 	private transient boolean vengeanceUsed;
+	@Getter
+	@Setter
 	private transient String lastMoveUsedId;
 
 	public MonsterInstance()
@@ -122,11 +149,6 @@ public class MonsterInstance
 	private int withBonus(double stat)
 	{
 		return (int) Math.floor(stat * (100 + statBonus) / 100.0);
-	}
-
-	public void setStatBonus(int statBonus)
-	{
-		this.statBonus = statBonus;
 	}
 
 	public void addEv(StatType stat, int amount)
@@ -224,44 +246,9 @@ public class MonsterInstance
 		return Math.max(0, Math.min(100, (int) Math.round((getXpIntoCurrentLevel() * 100.0) / getXpNeededForCurrentLevel())));
 	}
 
-	public String getUid()
-	{
-		return uid;
-	}
-
-	public String getSpeciesId()
-	{
-		return speciesId;
-	}
-
-	public void setSpeciesId(String speciesId)
-	{
-		this.speciesId = speciesId;
-	}
-
-	public String getNickname()
-	{
-		return nickname;
-	}
-
-	public void setNickname(String nickname)
-	{
-		this.nickname = nickname;
-	}
-
-	public int getLevel()
-	{
-		return level;
-	}
-
 	public void setLevel(int level)
 	{
 		this.level = Math.max(1, Math.min(MAX_LEVEL, level));
-	}
-
-	public int getXp()
-	{
-		return xp;
 	}
 
 	public void setXp(int xp)
@@ -277,64 +264,9 @@ public class MonsterInstance
 		return evolutionStopped;
 	}
 
-	public void setEvolutionStopped(boolean evolutionStopped)
-	{
-		this.evolutionStopped = evolutionStopped;
-	}
-
-	public boolean isShiny()
-	{
-		return shiny;
-	}
-
-	public void setShiny(boolean shiny)
-	{
-		this.shiny = shiny;
-	}
-
-	public boolean isElite()
-	{
-		return elite;
-	}
-
-	public void setElite(boolean elite)
-	{
-		this.elite = elite;
-	}
-
-	public Nature getNature()
-	{
-		return nature;
-	}
-
-	public void setNature(Nature nature)
-	{
-		this.nature = nature;
-	}
-
 	public PassiveAbility getAbility()
 	{
 		return ability == null ? PassiveAbility.PROTECT_MELEE : ability;
-	}
-
-	public void setAbility(PassiveAbility ability)
-	{
-		this.ability = ability;
-	}
-
-	public int[] getIvs()
-	{
-		return ivs;
-	}
-
-	public int[] getEvs()
-	{
-		return evs;
-	}
-
-	public int getCurrentHp()
-	{
-		return currentHp;
 	}
 
 	public void setCurrentHp(int currentHp)
@@ -373,45 +305,5 @@ public class MonsterInstance
 		{
 			setStatus(StatusCondition.NONE);
 		}
-	}
-
-	public List<MoveSlot> getMoves()
-	{
-		return moves;
-	}
-
-	public void setMoves(List<MoveSlot> moves)
-	{
-		this.moves = moves;
-	}
-
-	public String getHeldItemId()
-	{
-		return heldItemId;
-	}
-
-	public void setHeldItemId(String heldItemId)
-	{
-		this.heldItemId = heldItemId;
-	}
-
-	public boolean isVengeanceUsed()
-	{
-		return vengeanceUsed;
-	}
-
-	public void setVengeanceUsed(boolean vengeanceUsed)
-	{
-		this.vengeanceUsed = vengeanceUsed;
-	}
-
-	public String getLastMoveUsedId()
-	{
-		return lastMoveUsedId;
-	}
-
-	public void setLastMoveUsedId(String lastMoveUsedId)
-	{
-		this.lastMoveUsedId = lastMoveUsedId;
 	}
 }

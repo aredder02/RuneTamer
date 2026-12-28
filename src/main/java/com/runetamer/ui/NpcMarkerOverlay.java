@@ -1,32 +1,20 @@
 package com.runetamer.ui;
 
 import com.runetamer.RuneTamerConfig;
-import com.runetamer.data.HealerRegistry;
-import com.runetamer.data.NpcTrainerRegistry;
-import com.runetamer.data.ShopRegistry;
+import com.runetamer.data.*;
 import com.runetamer.model.TrainerData;
 import com.runetamer.service.GameStateManager;
-import java.awt.BasicStroke;
-import java.awt.Color;
-import java.awt.Dimension;
-import java.awt.Font;
-import java.awt.Graphics2D;
-import java.awt.RenderingHints;
+import java.awt.*;
 import java.awt.geom.Path2D;
 import java.awt.image.BufferedImage;
-import java.util.EnumSet;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.function.Predicate;
 import javax.inject.Inject;
 import lombok.RequiredArgsConstructor;
 import net.runelite.api.NPC;
 import net.runelite.api.Point;
 import net.runelite.client.ui.FontManager;
-import net.runelite.client.ui.overlay.Overlay;
-import net.runelite.client.ui.overlay.OverlayLayer;
-import net.runelite.client.ui.overlay.OverlayPosition;
+import net.runelite.client.ui.overlay.*;
 import net.runelite.client.util.Text;
 
 /**
@@ -139,7 +127,7 @@ public class NpcMarkerOverlay extends Overlay
 	{
 		BufferedImage image = new BufferedImage(PIN_WIDTH * markers.size(), PIN_HEIGHT, BufferedImage.TYPE_INT_ARGB);
 		Graphics2D g = image.createGraphics();
-		g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+		Ui.smooth(g);
 		g.setFont(FontManager.getDefaultBoldFont().deriveFont(Font.BOLD, 13f));
 		for (Marker marker : markers)
 		{

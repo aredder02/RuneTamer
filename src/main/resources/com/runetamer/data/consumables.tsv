@@ -1,0 +1,33 @@
+# id	name	price (0 if no shop sells it)	crests	HP healed	cures	Y if it restores RP	stat changes, for potions that only work in battle	description
+cooked_trout	Cooked Trout	40	0	20				Heals 20 HP.
+cooked_salmon	Cooked Salmon	60	0	28				Heals 28 HP.
+cooked_tuna	Cooked Tuna	75	1	32				Heals 32 HP.
+lobster_food	Cooked Lobster	100	1	40				Heals 40 HP.
+cooked_bass	Cooked Bass	120	2	46				Heals 46 HP.
+cooked_swordfish	Cooked Swordfish	150	3	55				Heals 55 HP.
+cooked_monkfish	Cooked Monkfish	200	4	70				Heals 70 HP.
+cooked_karambwan	Cooked Karambwan	240	5	82				Heals 82 HP.
+shark_food	Cooked Shark	280	7	105				Heals 105 HP.
+cooked_sea_turtle	Cooked Sea Turtle	330	8	135				Heals 135 HP.
+cooked_manta_ray	Cooked Manta Ray	380	9	165				Heals 165 HP.
+cooked_dark_crab	Cooked Dark Crab	430	11	195				Heals 195 HP.
+cooked_anglerfish	Cooked Anglerfish	500	12	230				Heals 230 HP.
+anti_poison	Antipoison	90	0	0	POISON			Cures poison.
+super_antipoison	Super Antipoison	220	3	25	POISON			Cures poison and heals 25 HP.
+antifire_potion	Antifire Potion	110	1	0	BURN			Cures burns.
+curry	Curry	130	1	20	FREEZE			Thaws a frozen monster and heals 20 HP.
+energy_potion	Energy Potion	110	1	0	SLEEP			Wakes a sleeping monster.
+relicyms_balm	Relicym's Balm	110	1	0	STUN			Cures stuns.
+prayer_potion	Prayer Potion	260	1	0		Y		Restores the RP of all moves.
+super_restore	Super Restore	350	5	30		Y		Restores the RP of all moves and heals 30 HP.
+saradomin_brew	Saradomin Brew	600	10	280				Heals 280 HP.
+strength_potion	Strength Potion	120	0	0			self:ATK:1:100	
+magic_potion	Magic Potion	120	0	0			self:MAG_ATK:1:100	
+defence_potion	Defence Potion	140	1	0			self:DEF:1:100,self:MAG_DEF:1:100	
+stamina_potion	Stamina Potion	150	3	0			self:SPEED:1:100	
+super_strength	Super Strength	300	6	0			self:ATK:2:100	
+forgotten_brew	Forgotten Brew	300	6	0			self:MAG_ATK:2:100	
+super_combat_potion	Super Combat Potion	400	8	0			self:ATK:1:100,self:DEF:1:100,self:MAG_DEF:1:100	
+battlemage_potion	Battlemage Potion	400	8	0			self:MAG_ATK:1:100,self:DEF:1:100,self:MAG_DEF:1:100	
+overload	Overload	500	11	0			self:ATK:1:100,self:MAG_ATK:1:100,self:SPEED:1:100	
+sanfew_serum	Sanfew Serum	0	0	30	POISON,BURN,FREEZE,SLEEP,STUN	Y		Cures every status condition, restores the RP of all moves and heals 30 HP.

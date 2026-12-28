@@ -2,32 +2,13 @@ package com.runetamer.ui;
 
 import com.runetamer.data.ItemLocks;
 import com.runetamer.data.ItemRegistry;
-import com.runetamer.model.BallTier;
-import com.runetamer.model.ItemDefinition;
-import com.runetamer.model.PlayerSave;
+import com.runetamer.model.*;
 import com.runetamer.service.GameStateManager;
-import java.awt.BorderLayout;
-import java.awt.Color;
-import java.awt.Component;
-import java.awt.Dimension;
-import java.awt.Font;
-import java.util.ArrayList;
-import java.util.Collections;
+import java.awt.*;
+import java.util.*;
 import java.util.List;
-import java.util.Locale;
 import java.util.function.BooleanSupplier;
-import javax.swing.BorderFactory;
-import javax.swing.DefaultListModel;
-import javax.swing.JButton;
-import javax.swing.JDialog;
-import javax.swing.JList;
-import javax.swing.JOptionPane;
-import javax.swing.JPanel;
-import javax.swing.JScrollPane;
-import javax.swing.JTextField;
-import javax.swing.ListSelectionModel;
-import javax.swing.event.DocumentEvent;
-import javax.swing.event.DocumentListener;
+import javax.swing.*;
 import lombok.RequiredArgsConstructor;
 
 /**
@@ -66,52 +47,21 @@ class UnlockScrollDialog extends JDialog
 		this.gameState = gameState;
 		setDefaultCloseOperation(DISPOSE_ON_CLOSE);
 
-		searchField.getDocument().addDocumentListener(new DocumentListener()
-		{
-			@Override
-			public void insertUpdate(DocumentEvent e)
-			{
-				search();
-			}
-
-			@Override
-			public void removeUpdate(DocumentEvent e)
-			{
-				search();
-			}
-
-			@Override
-			public void changedUpdate(DocumentEvent e)
-			{
-			}
-		});
+		Ui.onChange(searchField.getDocument(), this::search);
 		list.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
 		list.setBackground(new Color(38, 38, 40));
-		list.setFont(ShopWindow.smoothFont(15f, Font.PLAIN));
-		searchField.setFont(ShopWindow.smoothFont(15f, Font.PLAIN));
+		list.setFont(Ui.smoothFont(15f, Font.PLAIN));
+		searchField.setFont(Ui.smoothFont(15f, Font.PLAIN));
 		list.addListSelectionListener(e -> unlockButton.setEnabled(list.getSelectedValue() != null));
 		unlockButton.setEnabled(false);
-		unlockButton.setFocusable(false);
-		unlockButton.addActionListener(e -> unlock());
+		Ui.setUp(unlockButton, this::unlock);
 
-		JPanel top = new JPanel(new BorderLayout(0, 6));
-		top.setBackground(ShopWindow.BG_DARK);
-		top.add(ShopWindow.smoothLbl("<html><body style='width:330px'>Pick <b>any one item</b> to unlock. You also receive one of it if it is a RuneTamer item. "
-			+ "Type at least " + MIN_QUERY_LENGTH + " letters to find real OSRS items as well.</body></html>", ShopWindow.TEXT_LIGHT, 14f, Font.PLAIN), BorderLayout.NORTH);
-		top.add(searchField, BorderLayout.SOUTH);
-
+		JLabel intro = Ui.smoothLabel(Ui.wrap(330, "Pick <b>any one item</b> to unlock. You also receive one of it if it is a RuneTamer item. "
+			+ "Type at least " + MIN_QUERY_LENGTH + " letters to find real OSRS items as well."), Ui.TEXT_LIGHT, 14f, Font.PLAIN);
 		JScrollPane scroll = new JScrollPane(list, JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED, JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
 		scroll.setPreferredSize(new Dimension(470, 380));
-		JPanel root = new JPanel(new BorderLayout(0, 8));
-		root.setBackground(ShopWindow.BG_DARK);
-		root.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
-		root.add(top, BorderLayout.NORTH);
-		root.add(scroll, BorderLayout.CENTER);
-		root.add(unlockButton, BorderLayout.SOUTH);
-		setContentPane(root);
 		search();
-		pack();
-		setLocationRelativeTo(WindowOwner.near(parent));
+		Ui.open(this, parent, Ui.root(8, Ui.stack(6, intro, null, searchField), scroll, unlockButton));
 		itemSearch.listTradeables(items ->
 		{
 			osrsItems = items;

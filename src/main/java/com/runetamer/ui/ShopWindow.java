@@ -3,48 +3,21 @@ package com.runetamer.ui;
 import com.runetamer.data.ItemLocks;
 import com.runetamer.data.ItemRegistry;
 import com.runetamer.data.ShopRegistry.ShopStock;
-import com.runetamer.model.BallTier;
-import com.runetamer.model.ItemDefinition;
-import com.runetamer.model.PlayerSave;
+import com.runetamer.model.*;
 import com.runetamer.service.GameStateManager;
-import java.awt.BorderLayout;
-import java.awt.Color;
-import java.awt.Component;
-import java.awt.Dimension;
-import java.awt.Font;
-import java.awt.GridLayout;
-import java.awt.Insets;
-import java.util.ArrayList;
-import java.util.Comparator;
+import java.awt.*;
+import java.util.*;
 import java.util.List;
 import java.util.function.IntConsumer;
 import java.util.stream.Collectors;
-import javax.swing.BorderFactory;
-import javax.swing.Box;
-import javax.swing.BoxLayout;
-import javax.swing.ButtonGroup;
-import javax.swing.Icon;
-import javax.swing.JButton;
-import javax.swing.JComboBox;
-import javax.swing.JDialog;
-import javax.swing.JLabel;
-import javax.swing.JOptionPane;
-import javax.swing.JPanel;
-import javax.swing.JScrollPane;
-import javax.swing.JToggleButton;
-import javax.swing.SwingConstants;
+import javax.swing.*;
 import lombok.RequiredArgsConstructor;
-import net.runelite.client.ui.FontManager;
 
 public class ShopWindow extends JDialog
 {
-	static final Color BG_DARK = new Color(30, 30, 30);
-	private static final Color BG_CARD = new Color(44, 44, 48);
-	static final Color ACCENT_GOLD = new Color(235, 185, 65);
-	static final Color TEXT_LIGHT = new Color(238, 238, 238);
-	static final Color TEXT_MUTED = new Color(180, 180, 180);
 	private static final int[] AMOUNTS = {1, 5, 10, 50};
 
+	@RequiredArgsConstructor
 	private enum Filter
 	{
 		ALL("All"),
@@ -54,13 +27,9 @@ public class ShopWindow extends JDialog
 		SCROLLS("Scrolls");
 
 		private final String text;
-
-		Filter(String text)
-		{
-			this.text = text;
-		}
 	}
 
+	@RequiredArgsConstructor
 	private enum Sort
 	{
 		SHOP("Shop order", null),
@@ -72,12 +41,6 @@ public class ShopWindow extends JDialog
 		private final String text;
 		/** Null keeps the order. */
 		private final Comparator<Ware> order;
-
-		Sort(String text, Comparator<Ware> order)
-		{
-			this.text = text;
-			this.order = order;
-		}
 
 		@Override
 		public String toString()
@@ -131,14 +94,12 @@ public class ShopWindow extends JDialog
 
 	private final GameStateManager gameState;
 	private final ShopStock stock;
-	private final String npcName;
-	private final JLabel coinLabel = new JLabel();
-	private final JPanel listPanel = new JPanel();
-	private final JScrollPane scroll = new JScrollPane(listPanel,
-		JScrollPane.VERTICAL_SCROLLBAR_ALWAYS, JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+	private final JLabel coinLabel = Ui.label("", Ui.TEXT_LIGHT, 12f, Font.BOLD);
+	private final JPanel listPanel = Ui.column(new JPanel(), Ui.BG_DARK);
+	private final JScrollPane scroll = Ui.scrollList(listPanel, BorderFactory.createLineBorder(Ui.LINE));
 	private final JToggleButton buyTab = new JToggleButton("Buy", true);
 	private final JToggleButton sellTab = new JToggleButton("Sell");
-	private final JPanel amountRow = new JPanel(new GridLayout(1, AMOUNTS.length + 1, 6, 0));
+	private final JPanel amountRow = Ui.panel(new GridLayout(1, AMOUNTS.length + 1, 6, 0), Ui.BG_DARK);
 	private final JComboBox<Sort> sortBox = new JComboBox<>(Sort.values());
 	private final ItemPictures pictures;
 	private Filter filter = Filter.ALL;
@@ -149,80 +110,48 @@ public class ShopWindow extends JDialog
 	 */
 	public ShopWindow(Component parent, GameStateManager gameState, String npcName, ShopStock stock, OsrsItemSearch itemSearch)
 	{
-		super(WindowOwner.of(parent));
+		super(WindowOwner.of(parent), npcName + " — " + stock.getShopName());
 		this.gameState = gameState;
-		this.npcName = npcName;
 		this.stock = stock;
 		this.pictures = new ItemPictures(itemSearch == null ? null : itemSearch::getImage);
 
-		setTitle(npcName + " — " + stock.getShopName());
 		setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
 		setSize(550, 600);
 		setLocationRelativeTo(WindowOwner.near(parent));
 
-		JPanel root = new JPanel(new BorderLayout(8, 8));
-		root.setBackground(BG_DARK);
-		root.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
-
-		JPanel header = new JPanel(new BorderLayout());
-		header.setBackground(BG_DARK);
-		JLabel title = new JLabel(stock.getShopName() + " (" + npcName + ")");
-		title.setForeground(ACCENT_GOLD);
-		title.setFont(title.getFont().deriveFont(Font.BOLD, 15f));
-		coinLabel.setForeground(TEXT_LIGHT);
-		coinLabel.setFont(coinLabel.getFont().deriveFont(Font.BOLD, 12f));
-		header.add(title, BorderLayout.WEST);
+		JPanel header = Ui.panel(new BorderLayout(), Ui.BG_DARK);
+		header.add(Ui.label(stock.getShopName() + " (" + npcName + ")", Ui.GOLD, 15f, Font.BOLD), BorderLayout.WEST);
 		header.add(coinLabel, BorderLayout.EAST);
-		JPanel modes = new JPanel(new GridLayout(1, 2, 6, 0));
-		amountRow.setBackground(BG_DARK);
 		amountRow.setBorder(BorderFactory.createEmptyBorder(6, 0, 0, 0));
-		amountRow.add(lbl("Amount:", TEXT_MUTED, 12f, Font.PLAIN));
+		amountRow.add(Ui.label("Amount:", Ui.TEXT_MUTED, 12f, Font.PLAIN));
 		ButtonGroup amounts = new ButtonGroup();
 		for (int option : AMOUNTS)
 		{
-			JToggleButton button = new JToggleButton("x" + option, option == amount);
-			button.setFocusable(false);
-			button.addActionListener(e ->
+			amountRow.add(toggle(new JToggleButton("x" + option, option == amount), amounts, () ->
 			{
 				amount = option;
 				rebuild();
-			});
-			amounts.add(button);
-			amountRow.add(button);
+			}));
 		}
-		modes.setBackground(BG_DARK);
+		JPanel modes = Ui.panel(new GridLayout(1, 2, 6, 0), Ui.BG_DARK);
 		modes.setBorder(BorderFactory.createEmptyBorder(8, 0, 0, 0));
 		ButtonGroup group = new ButtonGroup();
-		for (JToggleButton tab : new JToggleButton[]{buyTab, sellTab})
-		{
-			tab.setFocusable(false);
-			tab.addActionListener(e -> rebuildFromTop());
-			group.add(tab);
-			modes.add(tab);
-		}
-		JPanel controls = new JPanel(new BorderLayout());
-		controls.add(modes, BorderLayout.NORTH);
-		controls.add(createFilterRow(), BorderLayout.CENTER);
-		controls.add(amountRow, BorderLayout.SOUTH);
-		header.add(controls, BorderLayout.SOUTH);
-		root.add(header, BorderLayout.NORTH);
+		modes.add(toggle(buyTab, group, this::rebuildFromTop));
+		modes.add(toggle(sellTab, group, this::rebuildFromTop));
+		header.add(Ui.stack(0, modes, createFilterRow(), amountRow), BorderLayout.SOUTH);
 
-		listPanel.setLayout(new BoxLayout(listPanel, BoxLayout.Y_AXIS));
-		listPanel.setBackground(BG_DARK);
-		scroll.setBorder(BorderFactory.createLineBorder(new Color(65, 65, 65)));
-		scroll.getVerticalScrollBar().setUnitIncrement(16);
-		root.add(scroll, BorderLayout.CENTER);
-
-		JButton close = new JButton("Close");
-		close.setFocusable(false);
-		close.addActionListener(e -> dispose());
-		JPanel bottom = new JPanel();
-		bottom.setBackground(BG_DARK);
-		bottom.add(close);
-		root.add(bottom, BorderLayout.SOUTH);
-
-		setContentPane(root);
+		JPanel bottom = Ui.panel(new FlowLayout(), Ui.BG_DARK);
+		bottom.add(Ui.button("Close", this::dispose));
+		setContentPane(Ui.root(8, header, scroll, bottom));
 		rebuild();
+	}
+
+	private static JToggleButton toggle(JToggleButton button, ButtonGroup group, Runnable onClick)
+	{
+		button.setFocusable(false);
+		button.addActionListener(e -> onClick.run());
+		group.add(button);
+		return button;
 	}
 
 	/**
@@ -232,34 +161,27 @@ public class ShopWindow extends JDialog
 	{
 		JPanel filters = new JPanel();
 		filters.setLayout(new BoxLayout(filters, BoxLayout.X_AXIS));
-		filters.setBackground(BG_DARK);
+		filters.setBackground(Ui.BG_DARK);
 		ButtonGroup group = new ButtonGroup();
 		for (Filter option : Filter.values())
 		{
-			JToggleButton button = new JToggleButton(option.text, option == filter);
-			button.setFocusable(false);
-			button.setMargin(new Insets(2, 8, 2, 8));
-			button.addActionListener(e ->
+			JToggleButton button = toggle(new JToggleButton(option.text, option == filter), group, () ->
 			{
 				filter = option;
 				rebuildFromTop();
 			});
-			group.add(button);
+			button.setMargin(new Insets(2, 8, 2, 8));
 			filters.add(button);
 			filters.add(Box.createHorizontalStrut(5));
 		}
 		sortBox.setFocusable(false);
 		sortBox.addActionListener(e -> rebuildFromTop());
-		JPanel sort = new JPanel(new BorderLayout(6, 0));
-		sort.setBackground(BG_DARK);
-		sort.add(lbl("Sort by", TEXT_MUTED, 13f, Font.PLAIN), BorderLayout.WEST);
+		JPanel sort = Ui.panel(new BorderLayout(6, 0), Ui.BG_DARK);
+		sort.add(Ui.label("Sort by", Ui.TEXT_MUTED, 13f, Font.PLAIN), BorderLayout.WEST);
 		sort.add(sortBox, BorderLayout.CENTER);
 
-		JPanel row = new JPanel(new BorderLayout(0, 6));
-		row.setBackground(BG_DARK);
+		JPanel row = Ui.stack(6, filters, sort, null);
 		row.setBorder(BorderFactory.createEmptyBorder(6, 0, 0, 0));
-		row.add(filters, BorderLayout.NORTH);
-		row.add(sort, BorderLayout.CENTER);
 		return row;
 	}
 
@@ -284,8 +206,7 @@ public class ShopWindow extends JDialog
 		{
 			addStockCards(save);
 		}
-		listPanel.revalidate();
-		listPanel.repaint();
+		Ui.refresh(listPanel);
 	}
 
 	/**
@@ -310,7 +231,7 @@ public class ShopWindow extends JDialog
 		}
 		if (wares.isEmpty())
 		{
-			listPanel.add(lbl("Your bag is empty.", TEXT_MUTED, 16f, Font.PLAIN));
+			listPanel.add(Ui.label("Your bag is empty.", Ui.TEXT_MUTED, 16f, Font.PLAIN));
 			return;
 		}
 		for (Ware ware : filterAndSort(wares))
@@ -336,7 +257,7 @@ public class ShopWindow extends JDialog
 		}
 		if (shown.isEmpty())
 		{
-			listPanel.add(lbl("There is nothing of this kind here.", TEXT_MUTED, 16f, Font.PLAIN));
+			listPanel.add(Ui.label("There is nothing of this kind here.", Ui.TEXT_MUTED, 16f, Font.PLAIN));
 		}
 		return shown;
 	}
@@ -345,17 +266,11 @@ public class ShopWindow extends JDialog
 	{
 		String name = ware.getName();
 		int price = ware.price;
-		JPanel card = card();
-		card.add(info(ware.getPicture(pictures, this), name + " x" + count, price + " gp each"), BorderLayout.CENTER);
-
 		JPanel buttons = new JPanel(new GridLayout(1, 2, 4, 0));
 		buttons.setOpaque(false);
 		for (int sold : count > 1 ? new int[]{1, count} : new int[]{1})
 		{
-			JButton button = new JButton(sold == 1 ? "Sell" : "Sell all");
-			button.setFocusable(false);
-			button.setToolTipText("For " + sold * price + " gp");
-			button.addActionListener(e ->
+			JButton button = Ui.button(sold == 1 ? "Sell" : "Sell all", () ->
 			{
 				if (!unique || confirmSale(name, sold, sold * price))
 				{
@@ -363,11 +278,10 @@ public class ShopWindow extends JDialog
 					rebuild();
 				}
 			});
+			button.setToolTipText("For " + sold * price + " gp");
 			buttons.add(button);
 		}
-		card.add(buttons, BorderLayout.EAST);
-		listPanel.add(card);
-		listPanel.add(Box.createVerticalStrut(5));
+		Ui.add(listPanel, Ui.card(Ui.info(ware.getPicture(pictures, this), name + " x" + count, price + " gp each"), buttons), 5);
 	}
 
 	private boolean confirmSale(String name, int count, int coins)
@@ -399,12 +313,8 @@ public class ShopWindow extends JDialog
 				}
 				rebuild();
 			});
-			JPanel card = card();
-			card.add(info(ware.getPicture(pictures, this), ware.getName() + " (Owned: " + owned + ")",
-				orb ? ware.orb.getBonusMultiplier() + "x catch rate" : ware.item.getDescription()), BorderLayout.CENTER);
-			card.add(buy, BorderLayout.EAST);
-			listPanel.add(card);
-			listPanel.add(Box.createVerticalStrut(5));
+			Ui.add(listPanel, Ui.card(Ui.info(ware.getPicture(pictures, this), ware.getName() + " (Owned: " + owned + ")",
+				orb ? ware.orb.getBonusMultiplier() + "x catch rate" : ware.item.getDescription()), buy), 5);
 		}
 	}
 
@@ -425,63 +335,5 @@ public class ShopWindow extends JDialog
 		buy.setFocusable(false);
 		buy.setEnabled(unlocked && save.getCoins() >= price * amount);
 		return buy;
-	}
-
-	static JPanel card()
-	{
-		JPanel p = new JPanel(new BorderLayout(8, 0));
-		p.setBackground(BG_CARD);
-		p.setBorder(BorderFactory.createCompoundBorder(
-			BorderFactory.createLineBorder(new Color(65, 65, 65)),
-			BorderFactory.createEmptyBorder(7, 8, 7, 8)
-		));
-		p.setMaximumSize(new Dimension(Integer.MAX_VALUE, 90));
-		p.setAlignmentX(Component.LEFT_ALIGNMENT);
-		return p;
-	}
-
-	/**
-	 * A title above a description, next to a picture unless that is null.
-	 */
-	static JPanel info(Icon picture, String title, String description)
-	{
-		JPanel root = new JPanel(new BorderLayout(8, 0));
-		root.setOpaque(false);
-		if (picture != null)
-		{
-			JLabel pictureLabel = new JLabel(picture, SwingConstants.CENTER);
-			pictureLabel.setPreferredSize(new Dimension(36, 32));
-			root.add(pictureLabel, BorderLayout.WEST);
-		}
-		JPanel info = new JPanel();
-		info.setLayout(new BoxLayout(info, BoxLayout.Y_AXIS));
-		info.setOpaque(false);
-		info.add(lbl(title, TEXT_LIGHT, 16f, Font.BOLD));
-		info.add(lbl("<html><body style='width:175px'>" + description + "</body></html>", TEXT_MUTED, 16f, Font.PLAIN));
-		root.add(info, BorderLayout.CENTER);
-		return root;
-	}
-
-	/**
-	 * A label in a smooth font. The RuneScape font of the client is made of pixels and only looks right at its own size of 16.
-	 */
-	static JLabel smoothLbl(String text, Color color, float size, int style)
-	{
-		JLabel l = lbl(text, color, size, style);
-		l.setFont(smoothFont(size, style));
-		return l;
-	}
-
-	static Font smoothFont(float size, int style)
-	{
-		return FontManager.getDefaultFont().deriveFont(style, size);
-	}
-
-	static JLabel lbl(String text, Color color, float size, int style)
-	{
-		JLabel l = new JLabel(text);
-		l.setForeground(color);
-		l.setFont(l.getFont().deriveFont(style, size));
-		return l;
 	}
 }

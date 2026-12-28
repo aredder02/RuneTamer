@@ -2,58 +2,15 @@ package com.runetamer;
 
 import com.google.inject.Provides;
 import com.runetamer.battle.BattleEngine;
-import com.runetamer.battle.MonsterFactory;
-import com.runetamer.data.ArenaTrials;
-import com.runetamer.data.DropRegistry;
-import com.runetamer.data.EvolutionRegistry;
-import com.runetamer.data.HealerRegistry;
-import com.runetamer.data.ItemLocks;
-import com.runetamer.data.NpcTrainerRegistry;
-import com.runetamer.data.ShopRegistry;
+import com.runetamer.data.*;
 import com.runetamer.data.ShopRegistry.ShopStock;
-import com.runetamer.data.SpeciesRegistry;
-import com.runetamer.model.BallTier;
-import com.runetamer.model.ChallengeRule;
-import com.runetamer.model.Evolution;
-import com.runetamer.model.GameSound;
-import com.runetamer.model.Loot;
-import com.runetamer.model.MonsterInstance;
-import com.runetamer.model.MonsterSpecies;
-import com.runetamer.model.PlayerSave;
-import com.runetamer.model.TrainerData;
-import com.runetamer.service.BossMusicPlayer;
-import com.runetamer.service.GameStateManager;
-import com.runetamer.service.SpriteService;
-import com.runetamer.service.StatusWatcher;
-import com.runetamer.ui.AlertOverlay;
-import com.runetamer.ui.AlertStyle;
-import com.runetamer.ui.BallPainter;
-import com.runetamer.ui.BattleWindow;
-import com.runetamer.ui.DebugCommands;
-import com.runetamer.ui.GameAudio;
-import com.runetamer.ui.LockedItemOverlay;
-import com.runetamer.ui.NpcMarkerOverlay;
-import com.runetamer.ui.OsrsItemSearch;
-import com.runetamer.ui.RunOverlay;
-import com.runetamer.ui.RuneTamerPanel;
-import com.runetamer.ui.ShopWindow;
-import com.runetamer.ui.SlayerRewardsWindow;
-import java.awt.Graphics2D;
-import java.awt.RenderingHints;
-import java.awt.Window;
+import com.runetamer.model.*;
+import com.runetamer.service.*;
+import com.runetamer.ui.*;
+import java.awt.*;
 import java.awt.image.BufferedImage;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Iterator;
-import java.util.LinkedHashSet;
+import java.util.*;
 import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Random;
-import java.util.Set;
 import java.util.function.Consumer;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -62,35 +19,9 @@ import javax.inject.Inject;
 import javax.swing.JDialog;
 import javax.swing.SwingUtilities;
 import lombok.extern.slf4j.Slf4j;
-import net.runelite.api.Actor;
-import net.runelite.api.ChatMessageType;
-import net.runelite.api.Client;
-import net.runelite.api.GameState;
-import net.runelite.api.ItemComposition;
-import net.runelite.api.MenuAction;
-import net.runelite.api.MenuEntry;
-import net.runelite.api.NPC;
-import net.runelite.api.NPCComposition;
-import net.runelite.api.Player;
-import net.runelite.api.Skill;
-import net.runelite.api.SoundEffectVolume;
+import net.runelite.api.*;
 import net.runelite.api.coords.WorldPoint;
-import net.runelite.api.events.ActorDeath;
-import net.runelite.api.events.ChatMessage;
-import net.runelite.api.events.CommandExecuted;
-import net.runelite.api.events.GameStateChanged;
-import net.runelite.api.events.GameTick;
-import net.runelite.api.events.HitsplatApplied;
-import net.runelite.api.events.InteractingChanged;
-import net.runelite.api.events.ItemContainerChanged;
-import net.runelite.api.events.MenuEntryAdded;
-import net.runelite.api.events.MenuOpened;
-import net.runelite.api.events.MenuOptionClicked;
-import net.runelite.api.events.NpcChanged;
-import net.runelite.api.events.NpcDespawned;
-import net.runelite.api.events.NpcSpawned;
-import net.runelite.api.events.WidgetClosed;
-import net.runelite.api.events.WidgetLoaded;
+import net.runelite.api.events.*;
 import net.runelite.api.gameval.InterfaceID;
 import net.runelite.api.gameval.InventoryID;
 import net.runelite.api.widgets.Widget;
@@ -122,10 +53,11 @@ public class RuneTamerPlugin extends Plugin
 {
 	/** Shopkeepers often stand behind a counter, so this is slightly more than one tile. */
 	private static final int MAX_INTERACT_DISTANCE = 3;
+	/** Far enough to stay out of reach of most aggressive monsters, which notice players a few tiles away. */
+	private static final int MAX_CHALLENGE_DISTANCE = 10;
 	/** The OSRS combat level from which kills can make a Wilderness boss roam. */
 	private static final int MIN_ROAMER_KILL_LEVEL = 50;
 	private static final int BOSS_TOKEN_DENOMINATOR = 5;
-	private static final String DEBUG_COMMAND = "rt";
 	/** Raid bosses can die once per phase, so later deaths within 5 minutes count as the same kill. */
 	private static final int RAID_BOSS_KILL_TICKS = 500;
 	private static final int STATUS_TICKS = 100;
@@ -154,7 +86,7 @@ public class RuneTamerPlugin extends Plugin
 	private ClientToolbar clientToolbar;
 
 	@Inject
-	private GameStateManager gameState;
+	GameStateManager gameState;
 
 	@Inject
 	private SpriteService spriteService;
@@ -188,7 +120,7 @@ public class RuneTamerPlugin extends Plugin
 	/** Whether the overlay has the OSRS items it counts, or will get them. */
 	private volatile boolean osrsItemsRequested;
 	private NavigationButton navButton;
-	private RuneTamerPanel panel;
+	RuneTamerPanel panel;
 	/** Only used on the Swing thread, as is the trade window. */
 	private BattleWindow battleWindow;
 	/** The shop or the Slayer rewards, whichever was opened last. */
@@ -202,7 +134,7 @@ public class RuneTamerPlugin extends Plugin
 	private final Set<NPC> creditedNpcs = new HashSet<>();
 	/** Bosses credited on death whose loot has not arrived yet. */
 	private final Set<String> bossesAwaitingLoot = new HashSet<>();
-	private final Map<String, Integer> raidBossKillTicks = new HashMap<>();
+	final Map<String, Integer> raidBossKillTicks = new HashMap<>();
 	/** Game ticks since status conditions last acted on the party. */
 	private int statusTicks;
 	/** Only used on the Swing thread. */
@@ -372,7 +304,7 @@ public class RuneTamerPlugin extends Plugin
 	/**
 	 * Must be called on the Swing thread.
 	 */
-	private void openBattle(BattleEngine engine)
+	void openBattle(BattleEngine engine)
 	{
 		preloadSprites(engine.getEnemyTeamSpecies());
 		if (battleWindow == null)
@@ -536,7 +468,7 @@ public class RuneTamerPlugin extends Plugin
 	/**
 	 * Plays a sound, even if the game's own sound effects are muted, as RuneTamer has its own volume.
 	 */
-	private void playSound(GameSound sound)
+	void playSound(GameSound sound)
 	{
 		int volume = SoundEffectVolume.HIGH * config.soundVolume() / 100;
 		if (volume <= 0 || sound.isBlacklisted() || !isSoundOn(sound.getKind()))
@@ -678,21 +610,21 @@ public class RuneTamerPlugin extends Plugin
 	{
 		if (npc != null)
 		{
-			return isNear(npc);
+			return isWithin(npc, MAX_INTERACT_DISTANCE);
 		}
 		WorldPoint player = client.getLocalPlayer().getWorldLocation();
 		return player.distanceTo(WorldPoint.fromScene(client, sceneX, sceneY, player.getPlane())) <= MAX_INTERACT_DISTANCE;
 	}
 
-	private boolean isNear(NPC npc)
+	private boolean isWithin(NPC npc, int distance)
 	{
-		return npc.getWorldArea().distanceTo(client.getLocalPlayer().getWorldLocation()) <= MAX_INTERACT_DISTANCE;
+		return npc.getWorldArea().distanceTo(client.getLocalPlayer().getWorldLocation()) <= distance;
 	}
 
 	/**
 	 * Whether the player picked a starter. Tells them to do so if not.
 	 */
-	private boolean isStarterChosen()
+	boolean isStarterChosen()
 	{
 		if (gameState.getSave().isStarterChosen())
 		{
@@ -702,7 +634,7 @@ public class RuneTamerPlugin extends Plugin
 		return false;
 	}
 
-	private void sendMessage(String message)
+	void sendMessage(String message)
 	{
 		client.addChatMessage(ChatMessageType.GAMEMESSAGE, "", "<col=e6b840>RuneTamer:</col> " + message, null);
 	}
@@ -850,7 +782,7 @@ public class RuneTamerPlugin extends Plugin
 						{
 							return;
 						}
-						if (!isNear(npc))
+						if (!isWithin(npc, MAX_INTERACT_DISTANCE))
 						{
 							sendMessage("You need to be closer to " + npcName + " to trade.");
 							return;
@@ -896,9 +828,15 @@ public class RuneTamerPlugin extends Plugin
 				{
 					return;
 				}
-				if (!isNear(npc))
+				if (!isWithin(npc, MAX_CHALLENGE_DISTANCE))
 				{
 					sendMessage("You need to be closer to " + trainer.getName() + " to challenge them.");
+					return;
+				}
+				NPC attacker = getAttacker(client.getTopLevelWorldView().npcs(), client.getLocalPlayer());
+				if (attacker != null)
+				{
+					sendMessage("You can't start a battle while " + Text.removeTags(attacker.getName()) + " is attacking or talking to you.");
 					return;
 				}
 				if (!trainer.meetsRequirements(client.getLocalPlayer().getCombatLevel(), client.getRealSkillLevel(Skill.SLAYER)))
@@ -949,13 +887,28 @@ public class RuneTamerPlugin extends Plugin
 			});
 	}
 
+	/**
+	 * A monster or person that is after the player, who could die during a battle, or null. Those without a combat level can't attack.
+	 */
+	static NPC getAttacker(Iterable<? extends NPC> npcs, Player player)
+	{
+		for (NPC npc : npcs)
+		{
+			if (npc.getInteracting() == player && npc.getCombatLevel() > 0 && !npc.isDead() && npc.getName() != null)
+			{
+				return npc;
+			}
+		}
+		return null;
+	}
+
 	private void openSlayerRewards(NPC npc, TrainerData master)
 	{
 		if (!isStarterChosen())
 		{
 			return;
 		}
-		if (!isNear(npc))
+		if (!isWithin(npc, MAX_INTERACT_DISTANCE))
 		{
 			sendMessage("You need to be closer to " + master.getName() + " to spend your points.");
 			return;
@@ -1101,7 +1054,7 @@ public class RuneTamerPlugin extends Plugin
 	 * Banks an encounter token for a kill. Bosses only have a chance to drop one, and other strong monsters may make a
 	 * Wilderness boss roam instead.
 	 */
-	private void creditKill(MonsterSpecies species, int combatLevel)
+	void creditKill(MonsterSpecies species, int combatLevel)
 	{
 		String id = species.getId();
 		if (SpeciesRegistry.isRaidBoss(id))
@@ -1156,7 +1109,7 @@ public class RuneTamerPlugin extends Plugin
 			&& rng.nextInt(Math.max(1, config.roamerOdds())) == 0;
 	}
 
-	private void announceBossToken(MonsterSpecies boss)
+	void announceBossToken(MonsterSpecies boss)
 	{
 		if (config.tokenChat())
 		{
@@ -1172,7 +1125,7 @@ public class RuneTamerPlugin extends Plugin
 	/**
 	 * Tells the player about an orb that is too rare to miss.
 	 */
-	private void announceRareOrb(BallTier orb, String source)
+	void announceRareOrb(BallTier orb, String source)
 	{
 		AlertStyle style = orb == BallTier.GILDED ? AlertStyle.GILDED_ORB : AlertStyle.THIRD_AGE_ORB;
 		if (config.bagChat())
@@ -1187,7 +1140,7 @@ public class RuneTamerPlugin extends Plugin
 		notifier.notify(config.rareOrbNotification(), "RuneTamer: you received a " + orb.getDisplayName() + " from " + source + "!");
 	}
 
-	private void announceRoamer(MonsterSpecies roamer)
+	void announceRoamer(MonsterSpecies roamer)
 	{
 		if (config.roamerChat())
 		{
@@ -1203,7 +1156,7 @@ public class RuneTamerPlugin extends Plugin
 	/**
 	 * Tells the player that a caught monster went to the storage because the party was full. May be called from any thread.
 	 */
-	private void announceStored(MonsterInstance monster)
+	void announceStored(MonsterInstance monster)
 	{
 		clientThread.invoke(() ->
 		{
@@ -1224,7 +1177,7 @@ public class RuneTamerPlugin extends Plugin
 	/**
 	 * May be called from any thread.
 	 */
-	private void announceElite(MonsterInstance elite, boolean banner)
+	void announceElite(MonsterInstance elite, boolean banner)
 	{
 		clientThread.invoke(() ->
 		{
@@ -1244,7 +1197,7 @@ public class RuneTamerPlugin extends Plugin
 	/**
 	 * May be called from any thread.
 	 */
-	private void announceRadiant(MonsterInstance radiant)
+	void announceRadiant(MonsterInstance radiant)
 	{
 		clientThread.invoke(() ->
 		{
@@ -1299,102 +1252,6 @@ public class RuneTamerPlugin extends Plugin
 			client.addChatMessage(ChatMessageType.GAMEMESSAGE, "",
 				"<col=" + style.getChatColor() + ">RuneTamer: " + title + "</col> <col=e6b840>" + subject + "</col> " + text, null);
 		}
-	}
-
-	/**
-	 * Runs the ::rt commands of the debug mode.
-	 */
-	@Subscribe
-	public void onCommandExecuted(CommandExecuted event)
-	{
-		if (!config.debugMode() || !DEBUG_COMMAND.equalsIgnoreCase(event.getCommand()))
-		{
-			return;
-		}
-		String[] words = event.getArguments();
-		String first = words.length == 0 ? "" : words[0].toLowerCase(Locale.ROOT);
-		if ("kill".equals(first) || "alert".equals(first) || "sound".equals(first))
-		{
-			String rest = String.join(" ", Arrays.copyOfRange(words, 1, words.length));
-			sendMessage("kill".equals(first) ? simulateKill(rest) : "alert".equals(first) ? simulateAlert(rest) : testSound(rest));
-			return;
-		}
-		SwingUtilities.invokeLater(() ->
-		{
-			if (panel == null)
-			{
-				return;
-			}
-			List<String> answers = new DebugCommands(gameState, this::openBattle, panel::showEvolution).run(words);
-			clientThread.invoke(() -> answers.forEach(this::sendMessage));
-		});
-	}
-
-	private String simulateKill(String nameAndLevel)
-	{
-		if (!isStarterChosen())
-		{
-			return "No kill was simulated.";
-		}
-		String name = nameAndLevel.replaceAll("\\s+\\d{1,4}$", "");
-		MonsterSpecies species = DebugCommands.findSpecies(name);
-		if (species == null)
-		{
-			return "There is no monster called " + name + ".";
-		}
-		int combatLevel = name.length() == nameAndLevel.length()
-			? SpeciesRegistry.getCombatLevel(species.getId())
-			: Integer.parseInt(nameAndLevel.substring(name.length()).trim());
-		raidBossKillTicks.remove(species.getId());
-		creditKill(species, combatLevel);
-		return "Simulated a kill of " + species.getName() + " (level " + combatLevel + ").";
-	}
-
-	private String testSound(String id)
-	{
-		if (!id.matches("\\d{1,5}"))
-		{
-			return "Add the number of a sound, such as ::rt sound 2655.";
-		}
-		GameSound sound = GameSound.forTest(Integer.parseInt(id));
-		if (sound.isBlacklisted())
-		{
-			return "Sound " + id + " is on the blacklist and never plays.";
-		}
-		playSound(sound);
-		return "Played sound " + id + ".";
-	}
-
-	private String simulateAlert(String kind)
-	{
-		MonsterSpecies example = SpeciesRegistry.get("king_black_dragon");
-		switch (kind.toLowerCase(Locale.ROOT))
-		{
-			case "token":
-				announceBossToken(example);
-				break;
-			case "elite":
-				announceElite(MonsterFactory.create(example.getId(), 50, false, true), true);
-				break;
-			case "radiant":
-				announceRadiant(MonsterFactory.create(example.getId(), 50, true, false));
-				break;
-			case "roamer":
-				announceRoamer(example);
-				break;
-			case "storage":
-				announceStored(MonsterFactory.create(example.getId(), 50, false, false));
-				break;
-			case "gilded":
-				announceRareOrb(BallTier.GILDED, "your master clue");
-				break;
-			case "thirdage":
-				announceRareOrb(BallTier.THIRD_AGE, example.getName());
-				break;
-			default:
-				return "Choose token, elite, radiant, roamer, storage, gilded or thirdage.";
-		}
-		return "This was only a test.";
 	}
 
 	@Subscribe

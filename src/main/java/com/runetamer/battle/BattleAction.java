@@ -1,13 +1,16 @@
 package com.runetamer.battle;
 
 import com.runetamer.model.Move;
+import lombok.Getter;
 
 /**
  * A move that was used in battle, and how it went.
  */
 public class BattleAction
 {
+	@Getter
 	private final Move move;
+	@Getter
 	private final boolean byPlayer;
 	private final boolean charging;
 	private boolean hit;
@@ -19,16 +22,6 @@ public class BattleAction
 		this.move = move;
 		this.byPlayer = byPlayer;
 		this.charging = charging;
-	}
-
-	public Move getMove()
-	{
-		return move;
-	}
-
-	public boolean isByPlayer()
-	{
-		return byPlayer;
 	}
 
 	/**

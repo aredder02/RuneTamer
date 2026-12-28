@@ -1,17 +1,7 @@
 package com.runetamer.ui;
 
-import java.awt.AlphaComposite;
-import java.awt.Color;
-import java.awt.Composite;
-import java.awt.Graphics2D;
-import java.awt.LinearGradientPaint;
-import java.awt.MultipleGradientPaint;
-import java.awt.RadialGradientPaint;
-import java.awt.RenderingHints;
-import java.awt.geom.Ellipse2D;
-import java.awt.geom.Path2D;
-import java.awt.geom.Point2D;
-import java.awt.geom.Rectangle2D;
+import java.awt.*;
+import java.awt.geom.*;
 
 /**
  * Draws what makes radiant monsters stand out: twinkling stars, a glow and a shimmering frame.
@@ -42,7 +32,7 @@ final class Radiance
 	static void paintSparkles(Graphics2D graphics, Rectangle2D area, double seconds, int count, double size)
 	{
 		Graphics2D g = (Graphics2D) graphics.create();
-		g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+		Ui.smooth(g);
 		for (int i = 0; i < count; i++)
 		{
 			double period = 0.9 + 0.8 * random(i, 1);

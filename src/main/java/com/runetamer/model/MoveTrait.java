@@ -1,8 +1,12 @@
 package com.runetamer.model;
 
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+
 /**
  * Something special about how a move works.
  */
+@RequiredArgsConstructor
 public enum MoveTrait
 {
 	/** Heals its user for half of the damage it deals. */
@@ -28,15 +32,6 @@ public enum MoveTrait
 	/** Costs its user a quarter of its HP, and deals the same damage to all types. */
 	LAST_EFFORT("Costs a quarter of its user's HP. Ignores types");
 
+	@Getter
 	private final String description;
-
-	MoveTrait(String description)
-	{
-		this.description = description;
-	}
-
-	public String getDescription()
-	{
-		return description;
-	}
 }

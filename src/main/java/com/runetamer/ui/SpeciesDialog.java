@@ -3,42 +3,19 @@ package com.runetamer.ui;
 import com.runetamer.battle.BattleEngine;
 import com.runetamer.data.MoveRegistry;
 import com.runetamer.data.SpeciesRegistry;
-import com.runetamer.model.MonsterSpecies;
-import com.runetamer.model.Move;
-import com.runetamer.model.MoveCategory;
-import com.runetamer.model.PassiveAbility;
-import com.runetamer.model.PlayerSave;
-import com.runetamer.model.RuneType;
-import com.runetamer.model.StatType;
+import com.runetamer.model.*;
 import com.runetamer.service.SpriteService;
-import java.awt.BorderLayout;
-import java.awt.Color;
-import java.awt.Component;
-import java.awt.Dimension;
-import java.awt.Font;
-import java.awt.event.MouseEvent;
-import java.util.Map;
-import java.util.StringJoiner;
-import java.util.TreeMap;
-import javax.swing.BorderFactory;
-import javax.swing.JDialog;
-import javax.swing.JLabel;
-import javax.swing.JPanel;
-import javax.swing.JScrollPane;
-import javax.swing.JTable;
-import javax.swing.SwingConstants;
+import java.awt.*;
+import java.util.*;
+import java.util.List;
+import javax.swing.*;
 import javax.swing.table.DefaultTableCellRenderer;
-import javax.swing.table.DefaultTableModel;
 
 /**
  * Shows the base stats, evolutions and moves of a species.
  */
 class SpeciesDialog extends JDialog
 {
-	private static final Color BG_DARK = new Color(30, 30, 30);
-	private static final Color BG_CARD = new Color(44, 44, 44);
-	private static final Color ACCENT_GOLD = new Color(235, 185, 65);
-	private static final Color TEXT_LIGHT = new Color(238, 238, 238);
 	private static final String[] COLUMNS = {"Lv", "Move", "Type", "Kind", "Power", "Acc", "RP", "Effect"};
 	private static final int[] COLUMN_WIDTHS = {34, 150, 60, 66, 48, 48, 34, 300};
 
@@ -47,55 +24,37 @@ class SpeciesDialog extends JDialog
 
 	SpeciesDialog(Component parent, PlayerSave save, SpriteService spriteService, MonsterSpecies species, boolean shiny)
 	{
-		super(WindowOwner.of(parent));
-		setTitle("Runepedia - " + species.getName());
+		super(WindowOwner.of(parent), "Runepedia - " + species.getName());
 		setDefaultCloseOperation(DISPOSE_ON_CLOSE);
 
-		JLabel header = new JLabel("<html><body style='width:430px'><b>#" + species.getDexNumber() + " " + species.getName() + "</b> &nbsp; "
+		JLabel header = Ui.label(Ui.wrap(430, "<b>#" + species.getDexNumber() + " " + species.getName() + "</b> &nbsp; "
 			+ RuneType.formatColoredTypes(species.getPrimaryType(), species.getSecondaryType())
 			+ "<br>" + species.getDescription()
 			+ "<br>" + formatStats(species)
 			+ "<br>Defeating it trains <b>" + SpeciesRegistry.getEvStat(species).getDisplayName() + "</b> (+" + BattleEngine.EV_GAIN
 			+ " Training, +" + BattleEngine.ELITE_EV_GAIN + " from an elite)"
 			+ "<br>" + EvolutionText.format(species, save)
-			+ "<br>" + formatAbilities(species) + "</body></html>");
-		header.setForeground(TEXT_LIGHT);
-		header.setFont(header.getFont().deriveFont(Font.PLAIN, 14f));
+			+ "<br>" + formatAbilities(species)), Ui.TEXT_LIGHT, 14f, Font.PLAIN);
 		header.setIconTextGap(12);
 		header.setIcon(spriteService.getSprite(species, 80, shiny, header::setIcon));
 
 		JTable table = createMoveTable(species);
-		JScrollPane scroll = new JScrollPane(table);
-		scroll.getViewport().setBackground(BG_CARD);
-		scroll.setBorder(BorderFactory.createLineBorder(new Color(65, 65, 65)));
+		JScrollPane scroll = Ui.scrollTable(table);
 		scroll.setPreferredSize(new Dimension(750, table.getPreferredSize().height + ROW_HEIGHT + 8));
-
-		JPanel root = new JPanel(new BorderLayout(0, 10));
-		root.setBackground(BG_DARK);
-		root.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
-		root.add(header, BorderLayout.NORTH);
-		root.add(scroll, BorderLayout.CENTER);
-		setContentPane(root);
-		pack();
-		setLocationRelativeTo(WindowOwner.near(parent));
+		Ui.open(this, parent, Ui.root(10, header, scroll, null));
 	}
 
 	private static JTable createMoveTable(MonsterSpecies species)
 	{
-		DefaultTableModel model = new DefaultTableModel(COLUMNS, 0)
-		{
-			@Override
-			public boolean isCellEditable(int row, int column)
-			{
-				return false;
-			}
-		};
+		List<Object[]> rows = new ArrayList<>();
+		List<Move> moves = new ArrayList<>();
 		String bossMove = MoveRegistry.getBossMoveId(species.getId());
 		for (Map.Entry<Integer, String> learned : new TreeMap<>(species.getLearnset()).entrySet())
 		{
 			Move move = MoveRegistry.get(learned.getValue());
+			moves.add(move);
 			boolean unique = learned.getValue().equals(bossMove);
-			model.addRow(new Object[]{
+			rows.add(new Object[]{
 				learned.getKey(),
 				(unique ? "★ " : "") + move.getName(),
 				"<html>" + move.getType().getColoredHtml() + "</html>",
@@ -107,28 +66,11 @@ class SpeciesDialog extends JDialog
 			});
 		}
 
-		JTable table = new JTable(model)
-		{
-			@Override
-			public String getToolTipText(MouseEvent event)
-			{
-				int row = rowAtPoint(event.getPoint());
-				return row < 0 ? null : MoveRegistry.get(new TreeMap<>(species.getLearnset()).values().toArray(new String[0])[row]).getDescription();
-			}
-		};
-		table.setRowHeight(ROW_HEIGHT);
-		table.setBackground(BG_CARD);
-		table.setForeground(TEXT_LIGHT);
-		table.setGridColor(new Color(60, 60, 60));
-		table.setRowSelectionAllowed(false);
-		table.setFocusable(false);
-		table.getTableHeader().setReorderingAllowed(false);
-		table.getTableHeader().setForeground(ACCENT_GOLD);
+		JTable table = Ui.table(COLUMNS, COLUMN_WIDTHS, ROW_HEIGHT, rows, row -> moves.get(row).getDescription());
 		DefaultTableCellRenderer centered = new DefaultTableCellRenderer();
 		centered.setHorizontalAlignment(SwingConstants.CENTER);
 		for (int i = 0; i < COLUMN_WIDTHS.length; i++)
 		{
-			table.getColumnModel().getColumn(i).setPreferredWidth(COLUMN_WIDTHS[i]);
 			if (i != 1 && i != COLUMN_WIDTHS.length - 1)
 			{
 				table.getColumnModel().getColumn(i).setCellRenderer(centered);

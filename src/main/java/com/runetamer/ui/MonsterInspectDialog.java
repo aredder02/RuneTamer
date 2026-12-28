@@ -1,56 +1,19 @@
 package com.runetamer.ui;
 
 import com.runetamer.RuneTamerConfig;
-import com.runetamer.battle.Leveling;
-import com.runetamer.data.EvolutionRegistry;
-import com.runetamer.data.ItemRegistry;
-import com.runetamer.data.MoveRegistry;
-import com.runetamer.data.SpeciesRegistry;
-import com.runetamer.model.Evolution;
-import com.runetamer.model.EvolutionEvent;
-import com.runetamer.model.ItemDefinition;
-import com.runetamer.model.MonsterInstance;
-import com.runetamer.model.MonsterSpecies;
-import com.runetamer.model.Move;
-import com.runetamer.model.MoveSlot;
-import com.runetamer.model.RuneType;
-import com.runetamer.model.StatType;
+import com.runetamer.data.*;
+import com.runetamer.model.*;
 import com.runetamer.service.GameStateManager;
 import com.runetamer.service.SpriteService;
-import java.awt.BorderLayout;
-import java.awt.Color;
-import java.awt.Component;
-import java.awt.Dimension;
-import java.awt.FlowLayout;
-import java.awt.Font;
-import java.awt.GridLayout;
-import java.awt.Rectangle;
+import java.awt.*;
 import java.time.LocalTime;
-import java.util.ArrayList;
-import java.util.Collections;
+import java.util.*;
 import java.util.List;
 import java.util.stream.Collectors;
-import javax.swing.BorderFactory;
-import javax.swing.Box;
-import javax.swing.BoxLayout;
-import javax.swing.JButton;
-import javax.swing.JDialog;
-import javax.swing.JLabel;
-import javax.swing.JOptionPane;
-import javax.swing.JPanel;
-import javax.swing.JProgressBar;
-import javax.swing.JScrollPane;
-import javax.swing.SwingConstants;
+import javax.swing.*;
 
 public class MonsterInspectDialog extends JDialog
 {
-	private static final Color BG_DARK = new Color(30, 30, 30);
-	private static final Color BG_CARD = new Color(44, 44, 44);
-	private static final Color ACCENT_GOLD = new Color(235, 185, 65);
-	private static final Color XP_BLUE = new Color(75, 155, 235);
-	private static final Color TEXT_LIGHT = new Color(238, 238, 238);
-	private static final Color TEXT_MUTED = new Color(180, 180, 180);
-
 	private final RuneTamerConfig config;
 	private final GameAudio audio;
 
@@ -85,21 +48,14 @@ public class MonsterInspectDialog extends JDialog
 		setSize(410, 560);
 		setLocationRelativeTo(WindowOwner.near(parent));
 
-		JPanel root = new JPanel(new BorderLayout(8, 8));
-		root.setBackground(BG_DARK);
-		root.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
-
 		// Header: Sprite + Name + Types + HP/XP bars
 		MonsterCard header = new MonsterCard(new BorderLayout(10, 0), config::spriteAnimations);
 		if (mon.isShiny())
 		{
 			header.setRadiant(new Rectangle(11, 9, 76, 76));
 		}
-		header.setBackground(BG_CARD);
-		header.setBorder(BorderFactory.createCompoundBorder(
-			BorderFactory.createLineBorder(ACCENT_GOLD, 1),
-			BorderFactory.createEmptyBorder(8, 10, 8, 10)
-		));
+		header.setBackground(Ui.BG_CARD);
+		header.setBorder(Ui.frame(Ui.GOLD, 8, 10));
 
 		JLabel spriteLabel = new JLabel();
 		spriteLabel.setPreferredSize(new Dimension(76, 76));
@@ -107,176 +63,92 @@ public class MonsterInspectDialog extends JDialog
 		spriteLabel.setIcon(spriteService.getSprite(sp, 72, mon.isShiny(), spriteLabel::setIcon));
 		header.add(spriteLabel, BorderLayout.WEST);
 
-		JPanel hInfo = new JPanel();
-		hInfo.setLayout(new BoxLayout(hInfo, BoxLayout.Y_AXIS));
-		hInfo.setOpaque(false);
-
-		JLabel name = new JLabel(formatName(mon, sp));
-		name.setForeground(ACCENT_GOLD);
-		name.setFont(name.getFont().deriveFont(Font.BOLD, 16f));
-
+		JPanel hInfo = Ui.column(new JPanel(), Ui.BG_CARD);
+		JLabel name = Ui.label(formatName(mon, sp), Ui.GOLD, 16f, Font.BOLD);
 		JLabel types = new JLabel("<html>" + RuneType.formatColoredTypes(sp.getPrimaryType(), sp.getSecondaryType()) + "</html>");
 		types.setFont(types.getFont().deriveFont(Font.PLAIN, 16f));
-
-		int maxHp = mon.getMaxHp(sp);
-		int curHp = Math.min(maxHp, mon.getCurrentHp());
-		JProgressBar hpBar = new JProgressBar(0, maxHp);
-		hpBar.setValue(curHp);
-		hpBar.setStringPainted(true);
-		hpBar.setString("HP " + curHp + " / " + maxHp);
-		hpBar.setBorderPainted(false);
-		double pct = maxHp == 0 ? 0 : (double) curHp / maxHp;
-		hpBar.setForeground(pct > 0.5 ? new Color(70, 185, 85) : (pct > 0.25 ? new Color(225, 185, 55) : new Color(210, 65, 65)));
-		hpBar.setPreferredSize(new Dimension(240, 18));
-		hpBar.setMaximumSize(new Dimension(Integer.MAX_VALUE, 18));
-
-		int xpNeeded = mon.getXpNeededForCurrentLevel();
-		int xpInto = mon.getXpIntoCurrentLevel();
-		JProgressBar xpBar = new JProgressBar(0, xpNeeded);
-		xpBar.setValue(Math.min(xpNeeded, xpInto));
-		xpBar.setStringPainted(true);
-		xpBar.setString(mon.getLevel() >= MonsterInstance.MAX_LEVEL ? "MAX LEVEL"
-			: mon.getLevel() >= Leveling.getCap(gameState.getSave()) ? "LEVEL CAP (earn the next crest)" : ("XP " + xpInto + " / " + xpNeeded));
-		xpBar.setForeground(XP_BLUE);
-		xpBar.setBackground(new Color(30, 38, 52));
-		xpBar.setBorderPainted(false);
-		xpBar.setPreferredSize(new Dimension(240, 15));
-		xpBar.setMaximumSize(new Dimension(Integer.MAX_VALUE, 15));
-
-		hInfo.add(name);
-		hInfo.add(Box.createVerticalStrut(2));
-		hInfo.add(types);
-		hInfo.add(Box.createVerticalStrut(4));
-		hInfo.add(hpBar);
-		hInfo.add(Box.createVerticalStrut(3));
-		hInfo.add(xpBar);
+		Ui.add(hInfo, name, 2);
+		Ui.add(hInfo, types, 4);
+		Ui.add(hInfo, Ui.hpBar(mon, sp, " / ", 240, 18), 3);
+		hInfo.add(Ui.xpBar(mon, gameState.getSave(), " / ", "MAX LEVEL", "LEVEL CAP (earn the next crest)", 240, 15));
 		header.add(hInfo, BorderLayout.CENTER);
-		root.add(header, BorderLayout.NORTH);
-
-		// Center body
-		JPanel body = new JPanel();
-		body.setLayout(new BoxLayout(body, BoxLayout.Y_AXIS));
-		body.setBackground(BG_DARK);
 
 		// Nature & Ability & Held Item
+		JPanel body = Ui.column(new JPanel(), Ui.BG_DARK);
 		JPanel traitCard = card();
-		JLabel natureLabel = label("Temperament: " + mon.getNature().getDisplayName() + " (" + mon.getNature().getSummary() + ")", TEXT_LIGHT, 16f, Font.BOLD);
-		natureLabel.setToolTipText("Temperaments boost one non-HP stat by +10% (1.1x) and lower another by -10% (0.9x).");
-		traitCard.add(natureLabel);
+		addText(traitCard, "Temperament: " + mon.getNature().getDisplayName() + " (" + mon.getNature().getSummary() + ")", Ui.TEXT_LIGHT,
+			"Temperaments boost one non-HP stat by +10% (1.1x) and lower another by -10% (0.9x).");
 		traitCard.add(Box.createVerticalStrut(4));
-
-		JLabel abilityLabel = label("Ability: " + mon.getAbility().getDisplayName(), TEXT_LIGHT, 16f, Font.BOLD);
-		abilityLabel.setToolTipText(mon.getAbility().getDescription());
-		traitCard.add(abilityLabel);
-		JLabel abilityDesc = label("<html><body style='width:255px'>" + mon.getAbility().getDescription() + "</body></html>", TEXT_MUTED, 16f, Font.PLAIN);
+		addText(traitCard, "Ability: " + mon.getAbility().getDisplayName(), Ui.TEXT_LIGHT, mon.getAbility().getDescription());
+		JLabel abilityDesc = text(mon.getAbility().getDescription(), Ui.TEXT_MUTED);
 		abilityDesc.setToolTipText(mon.getAbility().getDescription());
 		traitCard.add(abilityDesc);
-
-		if (mon.getHeldItemId() != null)
+		ItemDefinition held = mon.getHeldItemId() == null ? null : ItemRegistry.get(mon.getHeldItemId());
+		if (held != null)
 		{
-			ItemDefinition held = ItemRegistry.get(mon.getHeldItemId());
-			if (held != null)
-			{
-				traitCard.add(Box.createVerticalStrut(4));
-				JLabel heldLabel = label("Held Item: " + held.getName(), ACCENT_GOLD, 16f, Font.BOLD);
-				heldLabel.setToolTipText(held.getDescription());
-				traitCard.add(heldLabel);
-				traitCard.add(label("<html><body style='width:255px'>" + held.getDescription() + "</body></html>", TEXT_MUTED, 16f, Font.PLAIN));
-			}
+			traitCard.add(Box.createVerticalStrut(4));
+			addText(traitCard, "Held Item: " + held.getName(), Ui.GOLD, held.getDescription());
+			traitCard.add(text(held.getDescription(), Ui.TEXT_MUTED));
 		}
-		body.add(traitCard);
-		body.add(Box.createVerticalStrut(8));
+		Ui.add(body, traitCard, 8);
 
 		// 6-Stat Breakdown Table
 		JPanel statsCard = card();
-		statsCard.add(label("Stats (Final  |  Base / Talent / Training)", ACCENT_GOLD, 16f, Font.BOLD));
-		statsCard.add(Box.createVerticalStrut(4));
+		addText(statsCard, "Stats (Final  |  Base / Talent / Training)", Ui.GOLD, null);
 		JPanel grid = new JPanel(new GridLayout(6, 2, 6, 3));
 		grid.setOpaque(false);
 		grid.setAlignmentX(Component.LEFT_ALIGNMENT);
 		for (StatType stat : StatType.values())
 		{
-			int finalVal = mon.getStat(sp, stat);
-			int baseVal = sp.getBaseStat(stat);
-			int ivVal = mon.getIvs()[stat.ordinal()];
-			int evVal = mon.getEvs()[stat.ordinal()];
-			JLabel sName = label(stat.getDisplayName() + ": " + finalVal, TEXT_LIGHT, 16f, Font.BOLD);
-			JLabel sBreak = label(baseVal + " / " + ivVal + " / " + evVal, TEXT_MUTED, 16f, Font.PLAIN);
 			String tip = statTooltip(stat);
-			sName.setToolTipText(tip);
-			sBreak.setToolTipText(tip);
-			grid.add(sName);
-			grid.add(sBreak);
+			addText(grid, stat.getDisplayName() + ": " + mon.getStat(sp, stat), Ui.TEXT_LIGHT, tip);
+			JLabel parts = Ui.label(sp.getBaseStat(stat) + " / " + mon.getIvs()[stat.ordinal()] + " / " + mon.getEvs()[stat.ordinal()],
+				Ui.TEXT_MUTED, 16f, Font.PLAIN);
+			parts.setToolTipText(tip);
+			grid.add(parts);
 		}
-		statsCard.add(grid);
-		body.add(statsCard);
-		body.add(Box.createVerticalStrut(8));
+		Ui.add(statsCard, 4, grid);
+		Ui.add(body, statsCard, 8);
 
 		// Moves
 		JPanel movesCard = card();
-		movesCard.add(label("Moves (Hover for details)", ACCENT_GOLD, 16f, Font.BOLD));
+		addText(movesCard, "Moves (Hover for details)", Ui.GOLD, null);
 		movesCard.add(Box.createVerticalStrut(4));
 		for (MoveSlot slot : mon.getMoves())
 		{
 			Move mv = MoveRegistry.get(slot.getMoveId());
-			JLabel mvLabel = label(
-				"<html><body style='width:255px'>" + mv.getType().getColoredHtml() + " &mdash; <b>" + mv.getName() + "</b>  ("
-					+ mv.getCategory().getDisplayName() + ", " + mv.describePower()
-					+ ", RP " + slot.getCurrentPp() + "/" + slot.getMaxPp() + ")</body></html>",
-				TEXT_LIGHT, 16f, Font.PLAIN
-			);
-			String tip = mv.getDescription() + " [Accuracy " + mv.getAccuracy() + "%]"
+			JLabel mvLabel = text(mv.getType().getColoredHtml() + " &mdash; <b>" + mv.getName() + "</b>  ("
+				+ mv.getCategory().getDisplayName() + ", " + mv.describePower()
+				+ ", RP " + slot.getCurrentPp() + "/" + slot.getMaxPp() + ")", Ui.TEXT_LIGHT);
+			mvLabel.setToolTipText(mv.getDescription() + " [Accuracy " + mv.getAccuracy() + "%]"
 				+ (mv.describeEffects().isEmpty() ? "" : " [" + mv.describeEffects() + "]")
-				+ (mv.isContact() ? " [Contact]" : "");
-			mvLabel.setToolTipText(tip);
-			movesCard.add(mvLabel);
-			movesCard.add(Box.createVerticalStrut(3));
+				+ (mv.isContact() ? " [Contact]" : ""));
+			Ui.add(movesCard, mvLabel, 3);
 		}
-		JButton changeMoves = new JButton("Change Moves...");
-		changeMoves.setFocusable(false);
+		JButton changeMoves = Ui.button("Change Moves...", () -> changeMove(gameState, mon));
 		changeMoves.setEnabled(!GameStateManager.getLearnableMoves(mon).isEmpty());
 		changeMoves.setToolTipText(changeMoves.isEnabled()
 			? "Learn another move this species knows at this level."
 			: "There is no other move to learn at this level.");
-		changeMoves.addActionListener(e -> changeMove(gameState, mon));
-		JButton allMoves = new JButton("Species Info");
-		allMoves.setFocusable(false);
-		allMoves.addActionListener(e -> new SpeciesDialog(this, gameState.getSave(), spriteService, sp, false).setVisible(true));
-		JPanel moveButtons = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 2));
-		moveButtons.setOpaque(false);
-		moveButtons.setAlignmentX(Component.LEFT_ALIGNMENT);
+		JPanel moveButtons = buttonRow();
 		moveButtons.add(changeMoves);
 		moveButtons.add(Box.createHorizontalStrut(6));
-		moveButtons.add(allMoves);
+		moveButtons.add(Ui.button("Species Info", () -> new SpeciesDialog(this, gameState.getSave(), spriteService, sp, false).setVisible(true)));
 		movesCard.add(moveButtons);
-		body.add(movesCard);
-		body.add(Box.createVerticalStrut(8));
+		Ui.add(body, movesCard, 8);
 		body.add(evolutionCard(gameState, spriteService, mon, sp));
 
-		JScrollPane scroll = new JScrollPane(body);
-		scroll.setBorder(BorderFactory.createEmptyBorder());
-		scroll.getVerticalScrollBar().setUnitIncrement(16);
-		root.add(scroll, BorderLayout.CENTER);
-
 		// Footer buttons
-		JPanel footer = new JPanel(new FlowLayout(FlowLayout.CENTER, 8, 2));
-		footer.setBackground(BG_DARK);
-
+		JPanel footer = Ui.panel(new FlowLayout(FlowLayout.CENTER, 8, 2), Ui.BG_DARK);
 		if (partyIndex > 0)
 		{
-			JButton leadBtn = new JButton("Set as Lead");
-			leadBtn.setFocusable(false);
-			leadBtn.addActionListener(e ->
+			footer.add(Ui.button("Set as Lead", () ->
 			{
 				gameState.moveToLead(partyIndex);
 				dispose();
-			});
-			footer.add(leadBtn);
+			}));
 		}
-		JButton renameBtn = new JButton("Rename");
-		renameBtn.setFocusable(false);
-		renameBtn.setToolTipText("Give it a nickname of up to " + GameStateManager.MAX_NAME_LENGTH + " characters.");
-		renameBtn.addActionListener(e ->
+		JButton renameBtn = Ui.button("Rename", () ->
 		{
 			Object chosen = JOptionPane.showInputDialog(this, "New name (leave empty to use " + sp.getName() + "):", "Rename",
 				JOptionPane.PLAIN_MESSAGE, null, null, mon.getNickname() == null ? sp.getName() : mon.getNickname());
@@ -287,15 +159,9 @@ public class MonsterInspectDialog extends JDialog
 				name.setText(formatName(mon, sp));
 			}
 		});
+		renameBtn.setToolTipText("Give it a nickname of up to " + GameStateManager.MAX_NAME_LENGTH + " characters.");
 		footer.add(renameBtn);
-		JButton releaseBtn = new JButton("Release");
-		releaseBtn.setFocusable(false);
-		releaseBtn.setBackground(new Color(120, 45, 45));
-		releaseBtn.setForeground(Color.WHITE);
-		boolean canRelease = gameState.getSave().getParty().size() > 1;
-		releaseBtn.setEnabled(canRelease);
-		releaseBtn.setToolTipText(canRelease ? "Let it go forever." : "You can't release your last party member.");
-		releaseBtn.addActionListener(e ->
+		JButton releaseBtn = Ui.color(Ui.button("Release", () ->
 		{
 			if (gameState.isInBattle())
 			{
@@ -305,15 +171,36 @@ public class MonsterInspectDialog extends JDialog
 			{
 				dispose();
 			}
-		});
+		}), new Color(120, 45, 45));
+		boolean canRelease = gameState.getSave().getParty().size() > 1;
+		releaseBtn.setEnabled(canRelease);
+		releaseBtn.setToolTipText(canRelease ? "Let it go forever." : "You can't release your last party member.");
 		footer.add(releaseBtn);
-		JButton closeBtn = new JButton("Close");
-		closeBtn.setFocusable(false);
-		closeBtn.addActionListener(e -> dispose());
-		footer.add(closeBtn);
-		root.add(footer, BorderLayout.SOUTH);
+		footer.add(Ui.button("Close", this::dispose));
+		setContentPane(Ui.root(8, header, Ui.scroll(body, BorderFactory.createEmptyBorder()), footer));
+	}
 
-		setContentPane(root);
+	/**
+	 * Adds a line of bold text, with a tooltip unless that is null.
+	 */
+	private static void addText(JPanel panel, String text, Color color, String tooltip)
+	{
+		JLabel label = Ui.label(text, color, 16f, Font.BOLD);
+		label.setToolTipText(tooltip);
+		panel.add(label);
+	}
+
+	private static JLabel text(String text, Color color)
+	{
+		return Ui.label(Ui.wrap(255, text), color, 16f, Font.PLAIN);
+	}
+
+	private static JPanel buttonRow()
+	{
+		JPanel row = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 2));
+		row.setOpaque(false);
+		row.setAlignmentX(Component.LEFT_ALIGNMENT);
+		return row;
 	}
 
 	/**
@@ -323,24 +210,18 @@ public class MonsterInspectDialog extends JDialog
 	{
 		JPanel card = card();
 		card.setMaximumSize(new Dimension(Integer.MAX_VALUE, Integer.MAX_VALUE));
-		card.add(label("Evolution", ACCENT_GOLD, 16f, Font.BOLD));
-		card.add(Box.createVerticalStrut(4));
-		card.add(label("<html><body style='width:255px'>" + EvolutionText.format(species, gameState.getSave()) + "</body></html>",
-			TEXT_LIGHT, 16f, Font.PLAIN));
+		addText(card, "Evolution", Ui.GOLD, null);
+		Ui.add(card, 4, text(EvolutionText.format(species, gameState.getSave()), Ui.TEXT_LIGHT));
 
-		JPanel buttons = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 2));
-		buttons.setOpaque(false);
-		buttons.setAlignmentX(Component.LEFT_ALIGNMENT);
+		JPanel buttons = buttonRow();
 		if (!EvolutionRegistry.getHiddenEvolutions(species.getId()).isEmpty())
 		{
 			int shards = gameState.getSave().getItemCount("gilded_shard");
-			JButton useShard = new JButton("Use Gilded Shard (" + shards + ")");
-			useShard.setFocusable(false);
+			JButton useShard = Ui.button("Use Gilded Shard (" + shards + ")", () -> useGildedShard(gameState, spriteService, mon));
 			useShard.setEnabled(shards > 0);
 			useShard.setToolTipText(shards > 0
 				? "The shard is only used up if the monster evolves."
 				: "Every elite you defeat drops a Gilded Shard.");
-			useShard.addActionListener(e -> useGildedShard(gameState, spriteService, mon));
 			buttons.add(useShard);
 			buttons.add(Box.createHorizontalStrut(6));
 		}
@@ -450,26 +331,12 @@ public class MonsterInspectDialog extends JDialog
 		}
 	}
 
-	private JPanel card()
+	private static JPanel card()
 	{
-		JPanel p = new JPanel();
-		p.setLayout(new BoxLayout(p, BoxLayout.Y_AXIS));
-		p.setBackground(BG_CARD);
-		p.setBorder(BorderFactory.createCompoundBorder(
-			BorderFactory.createLineBorder(new Color(65, 65, 65)),
-			BorderFactory.createEmptyBorder(8, 10, 8, 10)
-		));
-		p.setAlignmentX(Component.LEFT_ALIGNMENT);
-		p.setMaximumSize(new Dimension(Integer.MAX_VALUE, 320));
-		return p;
-	}
-
-	private JLabel label(String text, Color color, float size, int style)
-	{
-		JLabel l = new JLabel(text);
-		l.setForeground(color);
-		l.setFont(l.getFont().deriveFont(style, size));
-		l.setAlignmentX(Component.LEFT_ALIGNMENT);
-		return l;
+		JPanel card = Ui.column(new JPanel(), Ui.BG_CARD);
+		card.setBorder(Ui.frame(Ui.LINE, 8, 10));
+		card.setAlignmentX(Component.LEFT_ALIGNMENT);
+		card.setMaximumSize(new Dimension(Integer.MAX_VALUE, 320));
+		return card;
 	}
 }

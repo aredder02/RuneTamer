@@ -1,0 +1,152 @@
+# id	name	price (0 if no shop sells it)	crests	E if wild elites drop it	type (the first elite item of a type is the one that leaders use)	family	effects (a HeldEffect and its strength)
+leather_boots	Leather Boots	400	0				SPEED:5
+leather_gloves	Leather Gloves	400	0				ACCURACY:30
+leather_body	Leather Body	400	0				DEFENCE:5
+blue_wizard_hat	Blue Wizard Hat	400	0				MAGIC_DEFENCE:5
+iron_dagger	Iron Dagger	450	0				PHYSICAL_POWER:8
+wizards_staff	Staff	450	0				MAGIC_POWER:8
+purple_sweets	Purple Sweets	500	0				EMERGENCY_HEAL:30
+ring_of_recoil	Ring of Recoil	700	1				RECOIL:10
+amulet_of_magic	Amulet of Magic	800	1				MAGIC_POWER:12
+amulet_of_strength	Amulet of Strength	800	1				PHYSICAL_POWER:12
+amulet_of_accuracy	Amulet of Accuracy	750	1				ACCURACY:60,ALL_POWER:5
+rabbit_foot	Strung Rabbit Foot	800	1				CRIT:9
+steel_kiteshield	Steel Kiteshield	900	2				DEFENCE:13
+mystic_robes	Mystic Robes	900	2				MAGIC_DEFENCE:13
+amulet_of_defence	Amulet of Defence	900	2				DEFENCE:8,MAGIC_DEFENCE:8
+holy_symbol	Holy Symbol	900	2				CURE_ONCE:1
+boots_of_lightness	Boots of Lightness	900	2				FIELD_GUARD:1,SPEED:5
+spiny_helmet	Spiny Helmet	950	2				RECOIL:10,DEFENCE:5
+snakeskin_boots	Snakeskin Boots	950	3				SPEED:10
+amulet_of_power	Amulet of Power	1000	3				ALL_POWER:13
+ring_of_life	Ring of Life	1100	3				EMERGENCY_HEAL:40
+spotted_cape	Spotted Cape	1200	3				CATCH_BONUS:25
+skills_necklace	Skills Necklace	1500	3				XP_GAIN:25
+lucky_cutlass	Lucky Cutlass	1500	3				COIN_GAIN:50
+ring_of_wealth	Ring of Wealth	1200	4				CRIT:4
+climbing_boots	Climbing Boots	1200	4				QUICK:20
+reinforced_goggles	Reinforced Goggles	1200	4				STAT_GUARD:1
+combat_bracelet	Combat Bracelet	2000	4				EV_GAIN:2
+dodgy_necklace	Dodgy Necklace	1400	5				EVASION:8
+regen_bracelet	Regen Bracelet	1600	5				REGEN:6
+magic_secateurs	Magic Secateurs	1500	5				DRAIN_POWER:60
+binding_necklace	Binding Necklace	1500	5				FIELD_DURATION:3
+granite_helm	Granite Helm	1500	5				RECOIL_GUARD:1,DEFENCE:5
+salve_amulet	Salve Amulet	1500	5			The undead	FAMILY_POWER:16
+dragon_dagger	Dragon Dagger	1600	6				POISON_HIT:25
+bruma_torch	Bruma Torch	1600	6				BURN_HIT:25
+darklight	Darklight	1500	6			Demons	FAMILY_POWER:16
+keris	Keris	1500	6			Shellbacks and insects	FAMILY_POWER:16
+abyssal_bracelet	Abyssal Bracelet	1700	6				QUICK_CHARGE:1
+mirror_shield	Mirror Shield	1800	6				STRONG_GUARD:14
+amulet_of_glory	Amulet of Glory	1800	6				ALL_POWER:12,CRIT:10
+black_mask	Black Mask	2000	7				STRONG_POWER:16
+rune_defender	Rune Defender	1800	7				PHYSICAL_POWER:12,DEFENCE:7
+mystic_boots	Mystic Boots	1800	7				MAGIC_POWER:12,MAGIC_DEFENCE:7
+berserker_necklace	Berserker Necklace	1800	7				LOW_HP_POWER:17
+proselyte_sallet	Proselyte Sallet	1700	7				FULL_HP_GUARD:16
+phoenix_necklace	Phoenix Necklace	2400	8				ENDURE:1
+ice_gloves	Ice Gloves	1900	8				FREEZE_HIT:8
+barrelchest_anchor	Barrelchest Anchor	1900	8				STUN_HIT:15
+ancient_staff	Ancient Staff	1900	8				STATUS_EXPLOIT:16
+helm_of_neitiznot	Helm of Neitiznot	2100	9				DEFENCE:11,MAGIC_DEFENCE:11
+bronze_scimitar	Bronze Scimitar	600	1		NORMAL		TYPE_POWER:14
+air_tiara	Air Tiara	600	1		AIR		TYPE_POWER:14
+water_tiara	Water Tiara	600	1		WATER		TYPE_POWER:14
+earth_tiara	Earth Tiara	600	1		EARTH		TYPE_POWER:14
+fire_tiara	Fire Tiara	600	1		FIRE		TYPE_POWER:14
+nature_tiara	Nature Tiara	600	1		NATURE		TYPE_POWER:14
+mind_tiara	Mind Tiara	600	1		MIND		TYPE_POWER:14
+chaos_tiara	Chaos Tiara	600	1		CHAOS		TYPE_POWER:14
+death_tiara	Death Tiara	600	1		DEATH		TYPE_POWER:14
+blood_tiara	Blood Tiara	600	1		BLOOD		TYPE_POWER:14
+rock_shell_helm	Rock-shell Helm	900	2		NORMAL		TYPE_GUARD:18
+insulated_boots	Insulated Boots	900	2		AIR		TYPE_GUARD:18
+yak_hide_armour	Yak-hide Armour	900	2		WATER		TYPE_GUARD:18
+granite_shield	Granite Shield	900	2		EARTH		TYPE_GUARD:18
+anti_dragon_shield	Anti-dragon Shield	900	2		FIRE		TYPE_GUARD:18
+facemask	Facemask	900	2		NATURE		TYPE_GUARD:18
+earmuffs	Earmuffs	900	2		MIND		TYPE_GUARD:18
+book_of_balance	Book of Balance	900	2		CHAOS		TYPE_GUARD:18
+ghostspeak_amulet	Ghostspeak Amulet	900	2		DEATH		TYPE_GUARD:18
+garlic	Garlic	900	2		BLOOD		TYPE_GUARD:18
+berserker_ring	Berserker Ring	0	0	E			PHYSICAL_POWER:17
+seers_ring	Seers Ring	0	0	E			MAGIC_POWER:17
+amulet_of_fury	Amulet of Fury	0	0	E			ALL_POWER:15
+dragonfire_shield	Dragonfire Shield	0	0	E			DEFENCE:20
+spirit_shield	Spirit Shield	0	0	E			MAGIC_DEFENCE:20
+pegasian_boots	Pegasian Boots	0	0	E			SPEED:20
+blood_fury	Amulet of Blood Fury	0	0	E			LIFESTEAL:17
+ring_of_suffering	Ring of Suffering	0	0	E			RECOIL:18
+serpentine_helm	Serpentine Helm	0	0	E			STATUS_GUARD:1
+antique_lamp	Antique Lamp	0	0	E			SHARED_XP:50
+hydra_heart	Hydra Heart	0	0	E			REGEN:10
+amulet_of_torture	Amulet of Torture	0	0	E			PHYSICAL_POWER:14,ACCURACY:50
+tormented_bracelet	Tormented Bracelet	0	0	E			MAGIC_POWER:14,ACCURACY:50
+necklace_of_anguish	Necklace of Anguish	0	0	E			ALL_POWER:11,CRIT:8
+amulet_of_rancour	Amulet of Rancour	0	0	E			PHYSICAL_POWER:13,LIFESTEAL:8
+ultor_ring	Ultor Ring	0	0	E			PHYSICAL_POWER:13,CRIT:8
+magus_ring	Magus Ring	0	0	E			MAGIC_POWER:13,CRIT:8
+bellator_ring	Bellator Ring	0	0	E			STRONG_POWER:20
+venator_ring	Venator Ring	0	0	E			SPEED:13,CRIT:8
+lightbearer	Lightbearer	0	0	E			QUICK_CHARGE:1,PP_SAVE:30,ALL_POWER:5
+dharoks_greataxe	Dharok's Greataxe	0	0	E			LOW_HP_POWER:20
+veracs_flail	Verac's Flail	0	0	E			PIERCE:1,ALL_POWER:10
+guthans_warspear	Guthan's Warspear	0	0	E			LIFESTEAL:12,DEFENCE:8
+torags_hammers	Torag's Hammers	0	0	E			SLOW_HIT:40,PHYSICAL_POWER:10
+karils_crossbow	Karil's Crossbow	0	0	E			SPEED:10,PHYSICAL_POWER:10
+ahrims_staff	Ahrim's Staff	0	0	E			WEAKEN_HIT:25,MAGIC_POWER:10
+dragon_claws	Dragon Claws	0	0	E			MOMENTUM:5
+dragon_warhammer	Dragon Warhammer	0	0	E			BREAK_HIT:30
+scythe_of_vitur	Scythe of Vitur	0	0	E			ALL_POWER:20,STRAIN:4
+soulreaper_axe	Soulreaper Axe	0	0	E			PHYSICAL_POWER:20,STRAIN:3
+nightmare_staff	Nightmare Staff	0	0	E			MAGIC_POWER:20,STRAIN:3
+dark_bow	Dark Bow	0	0	E			PHYSICAL_POWER:20,CRIT:6,MOVE_LOCK:1
+tumekens_shadow	Tumeken's Shadow	0	0	E			MAGIC_POWER:20,ACCURACY:100,MOVE_LOCK:1
+graceful_cape	Graceful Cape	0	0	E			SPEED:20,EVASION:10,MOVE_LOCK:1
+zaryte_crossbow	Zaryte Crossbow	0	0	E			CRIT:6,CRIT_DAMAGE:20
+elysian_spirit_shield	Elysian Spirit Shield	0	0	E			DEFENCE:16,MAGIC_DEFENCE:16
+justiciar_chestguard	Justiciar Chestguard	0	0	E			STRONG_GUARD:20
+neitiznot_faceguard	Neitiznot Faceguard	0	0	E			FULL_HP_GUARD:20
+crystal_shield	Crystal Shield	0	0	E			CRIT_GUARD:1,DEFENCE:12
+imbued_heart	Imbued Heart	0	0	E			MAGIC_POWER:12,MAGIC_DEFENCE:12
+primordial_boots	Primordial Boots	0	0	E			PHYSICAL_POWER:10,SPEED:10
+eternal_boots	Eternal Boots	0	0	E			MAGIC_POWER:10,SPEED:10
+ferocious_gloves	Ferocious Gloves	0	0	E			VENGEFUL:20
+amulet_of_avarice	Amulet of Avarice	0	0	E			COIN_GAIN:100,ALL_POWER:7
+ring_of_endurance	Ring of Endurance	0	0	E			REGEN:6,PP_SAVE:40
+infinity_boots	Infinity Boots	0	0	E			QUICK:20,MAGIC_POWER:10
+avas_assembler	Ava's Assembler	0	0	E			ACCURACY:100,SPEED:10
+staff_of_the_dead	Staff of the Dead	0	0	E			MAGIC_POWER:10,RECOIL:10
+cape_of_skulls	Cape of Skulls	0	0	E			STATUS_FURY:20
+ring_of_the_gods	Ring of the Gods	0	0	E			REGEN:6,MAGIC_DEFENCE:10
+holy_book	Holy Book	0	0	E			CURE_ONCE:1,EMERGENCY_HEAL:35
+dragon_hunter_lance	Dragon Hunter Lance	0	0	E		Dragons	FAMILY_POWER:20
+arclight	Arclight	0	0	E		Demons	FAMILY_POWER:20
+dragon_scimitar	Dragon Scimitar	0	0	E	NORMAL		TYPE_POWER:20
+armadyl_crossbow	Armadyl Crossbow	0	0	E	AIR		TYPE_POWER:20
+trident_of_the_seas	Trident of the Seas	0	0	E	WATER		TYPE_POWER:20
+granite_ring	Granite Ring	0	0	E	EARTH		TYPE_POWER:20
+infernal_cape	Infernal Cape	0	0	E	FIRE		TYPE_POWER:20
+toxic_blowpipe	Toxic Blowpipe	0	0	E	NATURE		TYPE_POWER:20
+occult_necklace	Occult Necklace	0	0	E	MIND		TYPE_POWER:20
+zamorakian_hasta	Zamorakian Hasta	0	0	E	CHAOS		TYPE_POWER:20
+abyssal_whip	Abyssal Whip	0	0	E	CHAOS		TYPE_POWER:20
+amulet_of_the_damned	Amulet of the Damned	0	0	E	DEATH		TYPE_POWER:20
+sanguinesti_staff	Sanguinesti Staff	0	0	E	BLOOD		TYPE_POWER:20
+osmumtens_fang	Osmumten's Fang	0	0	E	NORMAL		TYPE_POWER:17,ACCURACY:60
+bow_of_faerdhinen	Bow of Faerdhinen	0	0	E	AIR		TYPE_POWER:17,SPEED:7
+blue_moon_spear	Blue Moon Spear	0	0	E	WATER		TYPE_POWER:17,FREEZE_HIT:5
+earth_tome	Tome of Earth	0	0	E	EARTH		TYPE_POWER:17,DEFENCE:7
+fire_tome	Tome of Fire	0	0	E	FIRE		TYPE_POWER:17,BURN_HIT:10
+noxious_halberd	Noxious Halberd	0	0	E	NATURE		TYPE_POWER:17,POISON_HIT:15
+eldritch_orb	Eldritch Orb	0	0	E	MIND		TYPE_POWER:17,PP_SAVE:30
+voidwaker	Voidwaker	0	0	E	CHAOS		TYPE_POWER:17,CRIT:9
+skull_sceptre	Skull Sceptre	0	0	E	DEATH		TYPE_POWER:17,WEAKEN_HIT:10
+bloodbark_helm	Bloodbark Helm	0	0	E	BLOOD		TYPE_POWER:17,LIFESTEAL:8
+dragon_defender	Dragon Defender	0	0				PHYSICAL_POWER:20,DEFENCE:10
+ancestral_hat	Ancestral Hat	0	0				MAGIC_POWER:20,MAGIC_DEFENCE:10
+oziachs_platebody	Oziach's Rune Platebody	0	0				DEFENCE:20,MAGIC_DEFENCE:10
+blue_partyhat	Blue Partyhat	0	0				ALL_POWER:20
+grim_reaper_hood	Grim Reaper Hood	0	0				LIFESTEAL:20
+slayer_helm	Slayer Helm	0	0				SLAYER_POWER:20

@@ -1,11 +1,7 @@
 package com.runetamer.model;
 
-import java.util.EnumSet;
-import java.util.List;
-import java.util.Set;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import java.util.*;
+import lombok.*;
 
 /**
  * An entry in the list of saves, with what the list shows about the save.

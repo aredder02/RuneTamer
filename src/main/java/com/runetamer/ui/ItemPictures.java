@@ -2,16 +2,12 @@ package com.runetamer.ui;
 
 import com.runetamer.data.ItemIcons;
 import com.runetamer.model.BallTier;
-import java.awt.Component;
-import java.awt.Graphics;
-import java.awt.Graphics2D;
-import java.awt.RenderingHints;
-import java.util.EnumMap;
-import java.util.HashMap;
-import java.util.Map;
+import java.awt.*;
+import java.util.*;
 import java.util.function.IntFunction;
 import javax.swing.Icon;
 import javax.swing.ImageIcon;
+import lombok.RequiredArgsConstructor;
 import net.runelite.client.util.AsyncBufferedImage;
 
 /**
@@ -30,20 +26,16 @@ final class ItemPictures
 		}
 	}
 
+	@RequiredArgsConstructor
 	private static final class OrbIcon implements Icon
 	{
 		private final BallTier orb;
-
-		private OrbIcon(BallTier orb)
-		{
-			this.orb = orb;
-		}
 
 		@Override
 		public void paintIcon(Component component, Graphics graphics, int x, int y)
 		{
 			Graphics2D g = (Graphics2D) graphics.create();
-			g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+			Ui.smooth(g);
 			g.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE);
 			BallPainter.paintBall(g, orb, x + ORB_SIZE / 2.0, y + ORB_SIZE / 2.0, ORB_SIZE / 2.0 - 2, 0, 0);
 			g.dispose();

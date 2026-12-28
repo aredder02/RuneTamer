@@ -1,33 +1,18 @@
 package com.runetamer.model;
 
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+
 /**
  * An OSRS NPC that trades with the player or heals their party, and where to find it.
  */
+@RequiredArgsConstructor
 public class ServiceNpc
 {
+	@Getter
 	private final String name;
+	@Getter
 	private final String service;
+	@Getter
 	private final String location;
-
-	public ServiceNpc(String name, String service, String location)
-	{
-		this.name = name;
-		this.service = service;
-		this.location = location;
-	}
-
-	public String getName()
-	{
-		return name;
-	}
-
-	public String getService()
-	{
-		return service;
-	}
-
-	public String getLocation()
-	{
-		return location;
-	}
 }

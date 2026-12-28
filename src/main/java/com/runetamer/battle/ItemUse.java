@@ -1,13 +1,7 @@
 package com.runetamer.battle;
 
-import com.runetamer.model.ItemDefinition;
-import com.runetamer.model.MonsterInstance;
-import com.runetamer.model.MonsterSpecies;
-import com.runetamer.model.MoveSlot;
-import com.runetamer.model.StatusCondition;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Locale;
+import com.runetamer.model.*;
+import java.util.*;
 
 /**
  * What food and potions do to a monster, in and out of battle.

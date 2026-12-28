@@ -1,8 +1,12 @@
 package com.runetamer.model;
 
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+
 /**
  * What has to be true for a combo move to do more than usual.
  */
+@RequiredArgsConstructor
 public enum ComboCondition
 {
 	CRIT("On a critical hit", null),
@@ -18,19 +22,9 @@ public enum ComboCondition
 	/** The user was hit earlier in the same turn. */
 	HURT("If its user was hit this turn", null);
 
+	@Getter
 	private final String description;
 	private final StatusCondition status;
-
-	ComboCondition(String description, StatusCondition status)
-	{
-		this.description = description;
-		this.status = status;
-	}
-
-	public String getDescription()
-	{
-		return description;
-	}
 
 	/**
 	 * The status condition that the foe must have, or null if it is about something else.

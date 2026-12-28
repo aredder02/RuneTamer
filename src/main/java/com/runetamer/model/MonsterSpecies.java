@@ -1,30 +1,49 @@
 package com.runetamer.model;
 
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
+import lombok.Getter;
 
 public class MonsterSpecies
 {
+	@Getter
 	private final String id;
+	@Getter
 	private final int dexNumber;
+	@Getter
 	private final String name;
+	@Getter
 	private final RuneType primaryType;
+	@Getter
 	private final RuneType secondaryType;
+	@Getter
 	private final int baseHp;
+	@Getter
 	private final int baseAtk;
+	@Getter
 	private final int baseDef;
+	@Getter
 	private final int baseMagAtk;
+	@Getter
 	private final int baseMagDef;
+	@Getter
 	private final int baseSpeed;
+	@Getter
 	private final int catchRate;
+	@Getter
 	private final Map<Integer, String> learnset;
+	@Getter
 	private final List<PassiveAbility> possibleAbilities;
+	@Getter
 	private final boolean starter;
+	@Getter
 	private final boolean legendary;
+	@Getter
 	private final List<String> osrsNpcNames;
+	@Getter
 	private final int coinDropMin;
+	@Getter
 	private final int coinDropMax;
+	@Getter
 	private final String description;
 
 	public MonsterSpecies(
@@ -104,105 +123,5 @@ public class MonsterSpecies
 			return primaryType.getDisplayName() + " / " + secondaryType.getDisplayName();
 		}
 		return primaryType.getDisplayName();
-	}
-
-	public String getId()
-	{
-		return id;
-	}
-
-	public int getDexNumber()
-	{
-		return dexNumber;
-	}
-
-	public String getName()
-	{
-		return name;
-	}
-
-	public RuneType getPrimaryType()
-	{
-		return primaryType;
-	}
-
-	public RuneType getSecondaryType()
-	{
-		return secondaryType;
-	}
-
-	public int getBaseHp()
-	{
-		return baseHp;
-	}
-
-	public int getBaseAtk()
-	{
-		return baseAtk;
-	}
-
-	public int getBaseDef()
-	{
-		return baseDef;
-	}
-
-	public int getBaseMagAtk()
-	{
-		return baseMagAtk;
-	}
-
-	public int getBaseMagDef()
-	{
-		return baseMagDef;
-	}
-
-	public int getBaseSpeed()
-	{
-		return baseSpeed;
-	}
-
-	public int getCatchRate()
-	{
-		return catchRate;
-	}
-
-	public Map<Integer, String> getLearnset()
-	{
-		return learnset;
-	}
-
-	public List<PassiveAbility> getPossibleAbilities()
-	{
-		return possibleAbilities;
-	}
-
-	public boolean isStarter()
-	{
-		return starter;
-	}
-
-	public boolean isLegendary()
-	{
-		return legendary;
-	}
-
-	public List<String> getOsrsNpcNames()
-	{
-		return osrsNpcNames;
-	}
-
-	public int getCoinDropMin()
-	{
-		return coinDropMin;
-	}
-
-	public int getCoinDropMax()
-	{
-		return coinDropMax;
-	}
-
-	public String getDescription()
-	{
-		return description;
 	}
 }

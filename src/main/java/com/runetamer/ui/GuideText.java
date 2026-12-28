@@ -1,10 +1,7 @@
 package com.runetamer.ui;
 
 import com.runetamer.data.NpcTrainerRegistry;
-import com.runetamer.model.ChallengeRule;
-import com.runetamer.model.FieldEffect;
-import com.runetamer.model.RuneType;
-import com.runetamer.model.TrainerData;
+import com.runetamer.model.*;
 import java.util.List;
 import java.util.StringJoiner;
 

@@ -1,13 +1,6 @@
 package com.runetamer.battle;
 
-import com.runetamer.model.MonsterInstance;
-import com.runetamer.model.MonsterSpecies;
-import com.runetamer.model.Move;
-import com.runetamer.model.MoveTrait;
-import com.runetamer.model.MoveCategory;
-import com.runetamer.model.PassiveAbility;
-import com.runetamer.model.RuneType;
-import com.runetamer.model.StatusCondition;
+import com.runetamer.model.*;
 
 /**
  * The abilities that change numbers, rather than doing something at a certain moment of the battle.

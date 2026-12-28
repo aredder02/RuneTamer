@@ -2,25 +2,16 @@ package com.runetamer.ui;
 
 import com.runetamer.RuneTamerConfig;
 import com.runetamer.battle.Leveling;
-import com.runetamer.data.ArenaTrials;
-import com.runetamer.data.GymRegistry;
-import com.runetamer.data.ItemLocks;
-import com.runetamer.model.ChallengeRule;
-import com.runetamer.model.PlayerSave;
-import com.runetamer.model.TrainerData;
+import com.runetamer.data.*;
+import com.runetamer.model.*;
 import com.runetamer.service.GameStateManager;
-import java.awt.Color;
-import java.awt.Dimension;
-import java.awt.Graphics2D;
-import java.util.ArrayList;
-import java.util.Collections;
+import java.awt.*;
+import java.util.*;
 import java.util.List;
 import javax.inject.Inject;
 import net.runelite.client.ui.overlay.OverlayPanel;
 import net.runelite.client.ui.overlay.OverlayPosition;
-import net.runelite.client.ui.overlay.components.LayoutableRenderableEntity;
-import net.runelite.client.ui.overlay.components.LineComponent;
-import net.runelite.client.ui.overlay.components.TitleComponent;
+import net.runelite.client.ui.overlay.components.*;
 
 /**
  * A small box over the game with the progress of a save and what its challenge rules make important, also for viewers who join late.

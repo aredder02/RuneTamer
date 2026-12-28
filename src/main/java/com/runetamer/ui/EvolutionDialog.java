@@ -1,27 +1,13 @@
 package com.runetamer.ui;
 
-import com.runetamer.model.EvolutionEvent;
-import com.runetamer.model.GameSound;
-import com.runetamer.model.MonsterSpecies;
+import com.runetamer.model.*;
 import com.runetamer.service.SpriteService;
-import java.awt.AlphaComposite;
-import java.awt.Color;
-import java.awt.Component;
-import java.awt.Composite;
-import java.awt.Dimension;
-import java.awt.Font;
-import java.awt.Graphics;
-import java.awt.Graphics2D;
-import java.awt.Image;
-import java.awt.RadialGradientPaint;
-import java.awt.RenderingHints;
+import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
 import java.util.List;
-import javax.swing.ImageIcon;
-import javax.swing.JDialog;
-import javax.swing.JPanel;
+import javax.swing.*;
 import javax.swing.Timer;
 
 /**
@@ -32,9 +18,7 @@ class EvolutionDialog extends JDialog
 {
 	private static final Color BG_CENTER = new Color(72, 62, 108);
 	private static final Color BG_EDGE = new Color(20, 18, 30);
-	private static final Color ACCENT_GOLD = new Color(235, 185, 65);
 	private static final Color TEXT_LIGHT = new Color(240, 240, 240);
-	private static final Color TEXT_MUTED = new Color(180, 180, 180);
 	private static final int WIDTH = 380;
 	private static final int HEIGHT = 320;
 	private static final int SPRITE_SIZE = 150;
@@ -62,7 +46,7 @@ class EvolutionDialog extends JDialog
 
 	private EvolutionDialog(Component parent, SpriteService spriteService, GameAudio audio, boolean animated, EvolutionEvent evolution)
 	{
-		super(WindowOwner.of(parent));
+		super(WindowOwner.of(parent), "Evolution");
 		this.animated = animated;
 		if (!animated)
 		{
@@ -71,7 +55,6 @@ class EvolutionDialog extends JDialog
 		this.audio = audio;
 		this.spriteService = spriteService;
 		this.evolution = evolution;
-		setTitle("Evolution");
 		setResizable(false);
 		setDefaultCloseOperation(DISPOSE_ON_CLOSE);
 
@@ -101,9 +84,7 @@ class EvolutionDialog extends JDialog
 				}
 			}
 		});
-		setContentPane(canvas);
-		pack();
-		setLocationRelativeTo(WindowOwner.near(parent));
+		Ui.open(this, parent, canvas);
 	}
 
 	private void skipTo(int ms)
@@ -201,7 +182,7 @@ class EvolutionDialog extends JDialog
 
 	private void paintFrame(Graphics2D g, int ms)
 	{
-		g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+		Ui.smooth(g);
 		g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
 		g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
 		g.setPaint(new RadialGradientPaint(WIDTH / 2f, SPRITE_CENTER_Y, WIDTH * 0.62f, new float[]{0f, 1f}, new Color[]{BG_CENTER, BG_EDGE}));
@@ -237,13 +218,13 @@ class EvolutionDialog extends JDialog
 		if (ms < MORPH_END)
 		{
 			drawCentered(g, evolution.getMonsterName() + " is taking a new form!", 256, 17f, Font.BOLD, TEXT_LIGHT);
-			drawCentered(g, "Click to skip", 296, 12f, Font.PLAIN, TEXT_MUTED);
+			drawCentered(g, "Click to skip", 296, 12f, Font.PLAIN, Ui.TEXT_MUTED);
 		}
 		else
 		{
 			drawCentered(g, evolution.getMonsterName() + " evolved into", 246, 16f, Font.PLAIN, TEXT_LIGHT);
-			drawCentered(g, evolution.getTo().getName() + "!", 272, 21f, Font.BOLD, ACCENT_GOLD);
-			drawCentered(g, "Click to close", 300, 12f, Font.PLAIN, TEXT_MUTED);
+			drawCentered(g, evolution.getTo().getName() + "!", 272, 21f, Font.BOLD, Ui.GOLD);
+			drawCentered(g, "Click to close", 300, 12f, Font.PLAIN, Ui.TEXT_MUTED);
 		}
 	}
 
@@ -291,7 +272,7 @@ class EvolutionDialog extends JDialog
 		}
 		Composite original = g.getComposite();
 		g.setComposite(AlphaComposite.SrcOver.derive((float) (1.0 - progress)));
-		g.setColor(ACCENT_GOLD);
+		g.setColor(Ui.GOLD);
 		for (int i = 0; i < SPARKLES; i++)
 		{
 			double angle = 2 * Math.PI * i / SPARKLES;

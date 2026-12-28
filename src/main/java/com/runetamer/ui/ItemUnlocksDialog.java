@@ -1,39 +1,14 @@
 package com.runetamer.ui;
 
-import com.runetamer.data.GymRegistry;
-import com.runetamer.data.ItemLocks;
-import com.runetamer.data.ItemRegistry;
-import com.runetamer.model.BallTier;
-import com.runetamer.model.ChallengeRule;
-import com.runetamer.model.ItemDefinition;
-import com.runetamer.model.PlayerSave;
+import com.runetamer.data.*;
+import com.runetamer.model.*;
 import com.runetamer.service.GameStateManager;
-import java.awt.BorderLayout;
-import java.awt.Color;
-import java.awt.Component;
-import java.awt.Dimension;
-import java.awt.Font;
-import java.awt.GridLayout;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
+import java.awt.*;
+import java.util.*;
 import java.util.List;
-import java.util.Locale;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import javax.swing.BorderFactory;
-import javax.swing.Icon;
-import javax.swing.JComboBox;
-import javax.swing.JDialog;
-import javax.swing.JLabel;
-import javax.swing.JList;
-import javax.swing.JPanel;
-import javax.swing.JScrollPane;
-import javax.swing.JTabbedPane;
-import javax.swing.ListCellRenderer;
-import javax.swing.SwingUtilities;
-import javax.swing.event.DocumentEvent;
-import javax.swing.event.DocumentListener;
+import javax.swing.*;
 import lombok.RequiredArgsConstructor;
 import net.runelite.client.ui.components.IconTextField;
 
@@ -42,13 +17,13 @@ import net.runelite.client.ui.components.IconTextField;
  */
 class ItemUnlocksDialog extends JDialog
 {
-	private static final Color UNLOCKED = new Color(90, 205, 105);
 	private static final Color LOCKED = new Color(235, 160, 80);
 	private static final Color BG_LIST = new Color(38, 38, 40);
 	private static final Color BG_STRIPE = new Color(46, 46, 50);
 	private static final Icon LOCK = new LockIcon(16);
 	private static final int ROW_HEIGHT = 38;
 
+	@RequiredArgsConstructor
 	private enum Filter
 	{
 		ALL("Locked and unlocked"),
@@ -56,11 +31,6 @@ class ItemUnlocksDialog extends JDialog
 		UNLOCKED("Only unlocked");
 
 		private final String text;
-
-		Filter(String text)
-		{
-			this.text = text;
-		}
 
 		@Override
 		public String toString()
@@ -95,8 +65,8 @@ class ItemUnlocksDialog extends JDialog
 	private final class RowRenderer extends JPanel implements ListCellRenderer<Row>
 	{
 		private final JLabel pictureLabel = new JLabel("", JLabel.CENTER);
-		private final JLabel nameLabel = ShopWindow.smoothLbl("", ShopWindow.TEXT_LIGHT, 16f, Font.PLAIN);
-		private final JLabel statusLabel = ShopWindow.smoothLbl("", ShopWindow.TEXT_MUTED, 14f, Font.PLAIN);
+		private final JLabel nameLabel = Ui.smoothLabel("", Ui.TEXT_LIGHT, 16f, Font.PLAIN);
+		private final JLabel statusLabel = Ui.smoothLabel("", Ui.TEXT_MUTED, 14f, Font.PLAIN);
 
 		private RowRenderer()
 		{
@@ -114,10 +84,10 @@ class ItemUnlocksDialog extends JDialog
 			setBackground(index % 2 == 0 ? BG_LIST : BG_STRIPE);
 			pictureLabel.setIcon(row.picture.apply(list));
 			nameLabel.setText(row.name);
-			nameLabel.setForeground(row.unlocked ? ShopWindow.TEXT_LIGHT : ShopWindow.TEXT_MUTED);
+			nameLabel.setForeground(row.unlocked ? Ui.TEXT_LIGHT : Ui.TEXT_MUTED);
 			statusLabel.setText(row.describe(save));
 			statusLabel.setIcon(row.unlocked ? null : LOCK);
-			statusLabel.setForeground(row.unlocked ? UNLOCKED : LOCKED);
+			statusLabel.setForeground(row.unlocked ? Ui.GREEN : LOCKED);
 			return this;
 		}
 	}
@@ -130,64 +100,35 @@ class ItemUnlocksDialog extends JDialog
 		private final IconTextField search = new IconTextField();
 		private final JComboBox<Filter> filterBox = new JComboBox<>(Filter.values());
 		private final JComboBox<String> stepBox = new JComboBox<>();
-		private final JLabel info = ShopWindow.smoothLbl("", ShopWindow.TEXT_LIGHT, 14f, Font.PLAIN);
-		private final JLabel summary = ShopWindow.smoothLbl("", ShopWindow.ACCENT_GOLD, 15f, Font.BOLD);
+		private final JLabel info = Ui.smoothLabel("", Ui.TEXT_LIGHT, 14f, Font.PLAIN);
+		private final JLabel summary = Ui.smoothLabel("", Ui.GOLD, 15f, Font.BOLD);
 		private final JList<Row> list = new JList<>();
 		private List<Row> rows = Collections.emptyList();
 
 		private Page()
 		{
 			super(new BorderLayout(0, 8));
-			setBackground(ShopWindow.BG_DARK);
-			setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+			setBackground(Ui.BG_DARK);
+			setBorder(Ui.padding(10));
 
 			search.setIcon(IconTextField.Icon.SEARCH);
 			search.setBackground(BG_STRIPE);
 			search.setPreferredSize(new Dimension(0, 32));
-			search.getDocument().addDocumentListener(new DocumentListener()
-			{
-				@Override
-				public void insertUpdate(DocumentEvent e)
-				{
-					showRows();
-				}
-
-				@Override
-				public void removeUpdate(DocumentEvent e)
-				{
-					showRows();
-				}
-
-				@Override
-				public void changedUpdate(DocumentEvent e)
-				{
-				}
-			});
+			Ui.onChange(search.getDocument(), this::showRows);
 			stepBox.addItem("Any unlock");
 			stepBox.addItem("From the start");
 			for (int step = 1; step <= ItemLocks.LAST_STEP; step++)
 			{
 				stepBox.addItem(ItemLocks.describeStep(step));
 			}
-			JPanel boxes = new JPanel(new GridLayout(1, 2, 8, 0));
-			boxes.setBackground(ShopWindow.BG_DARK);
+			JPanel boxes = Ui.panel(new GridLayout(1, 2, 8, 0), Ui.BG_DARK);
 			for (JComboBox<?> box : List.of(filterBox, stepBox))
 			{
-				box.setFont(ShopWindow.smoothFont(14f, Font.PLAIN));
+				box.setFont(Ui.smoothFont(14f, Font.PLAIN));
 				box.setFocusable(false);
 				box.addActionListener(e -> showRows());
 				boxes.add(box);
 			}
-			JPanel controls = new JPanel(new BorderLayout(0, 8));
-			controls.setBackground(ShopWindow.BG_DARK);
-			controls.add(search, BorderLayout.NORTH);
-			controls.add(boxes, BorderLayout.CENTER);
-			controls.add(summary, BorderLayout.SOUTH);
-			JPanel top = new JPanel(new BorderLayout(0, 8));
-			top.setBackground(ShopWindow.BG_DARK);
-			top.add(info, BorderLayout.NORTH);
-			top.add(controls, BorderLayout.CENTER);
-
 			list.setBackground(BG_LIST);
 			list.setFocusable(false);
 			list.setCellRenderer(new RowRenderer());
@@ -196,7 +137,7 @@ class ItemUnlocksDialog extends JDialog
 			list.setFixedCellWidth(100);
 			JScrollPane scroll = new JScrollPane(list, JScrollPane.VERTICAL_SCROLLBAR_ALWAYS, JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
 			scroll.setPreferredSize(new Dimension(620, 440));
-			add(top, BorderLayout.NORTH);
+			add(Ui.stack(8, info, Ui.stack(8, search, boxes, summary), null), BorderLayout.NORTH);
 			add(scroll, BorderLayout.CENTER);
 		}
 
@@ -240,13 +181,11 @@ class ItemUnlocksDialog extends JDialog
 		setDefaultCloseOperation(DISPOSE_ON_CLOSE);
 
 		JTabbedPane tabs = new JTabbedPane();
-		tabs.setFont(ShopWindow.smoothFont(14f, Font.BOLD));
+		tabs.setFont(Ui.smoothFont(14f, Font.BOLD));
 		tabs.addTab("RuneTamer items", ownPage);
 		tabs.addTab("OSRS items", osrsPage);
-		setContentPane(tabs);
 		followSave();
-		pack();
-		setLocationRelativeTo(WindowOwner.near(parent));
+		Ui.open(this, parent, tabs);
 		gameState.addListener(saveListener);
 		itemSearch.listTradeables(items ->
 		{
@@ -282,11 +221,6 @@ class ItemUnlocksDialog extends JDialog
 		}
 	}
 
-	private static String wrap(String text)
-	{
-		return "<html><body style='width:440px'>" + text + "</body></html>";
-	}
-
 	private void refreshOwn()
 	{
 		List<Row> rows = new ArrayList<>();
@@ -298,7 +232,7 @@ class ItemUnlocksDialog extends JDialog
 		{
 			rows.add(new Row(item.getName(), ItemLocks.getStep(item), ItemLocks.isUnlocked(save, item), user -> pictures.ofItem(item.getId(), user)));
 		}
-		ownPage.info.setText(wrap("The items of your RuneTamer bag. Each one unlocks with a number of crests, and the best ones with the Grandmasters."));
+		ownPage.info.setText(Ui.wrap(440, "The items of your RuneTamer bag. Each one unlocks with a number of crests, and the best ones with the Grandmasters."));
 		ownPage.setRows(rows);
 	}
 
@@ -310,7 +244,7 @@ class ItemUnlocksDialog extends JDialog
 			rows.add(new Row(item.getName(), ItemLocks.getStep(item.getItemId(), item.getValue()),
 				ItemLocks.isOsrsItemUnlocked(save, item.getItemId(), item.getValue()), user -> pictures.ofOsrsItem(item.getItemId(), user)));
 		}
-		osrsPage.info.setText(wrap(osrsItems.isEmpty() ? "Looking up all items..."
+		osrsPage.info.setText(Ui.wrap(440, osrsItems.isEmpty() ? "Looking up all items..."
 			: "Every tradeable item. Items of a higher store value need more crests, and endgame items need Grandmasters. " + describeNext(rows)));
 		osrsPage.setRows(rows);
 	}

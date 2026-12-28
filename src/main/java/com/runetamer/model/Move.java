@@ -1,51 +1,44 @@
 package com.runetamer.model;
 
-import java.util.Collections;
-import java.util.List;
-import java.util.Set;
-import java.util.StringJoiner;
+import java.util.*;
+import lombok.Getter;
 
 public class Move
 {
 	public static final int MIN_HITS = 2;
 	public static final int MAX_HITS = 4;
 
+	@Getter
 	private final String id;
+	@Getter
 	private final String name;
+	@Getter
 	private final RuneType type;
+	@Getter
 	private final MoveCategory category;
+	@Getter
 	private final int power;
+	@Getter
 	private final int accuracy;
+	@Getter
 	private final int maxPp;
+	@Getter
 	private final int priority;
+	@Getter
 	private final boolean highCrit;
+	@Getter
 	private final boolean contact;
+	@Getter
 	private final StatusCondition inflictsStatus;
+	@Getter
 	private final int statusChance;
+	@Getter
 	private final String description;
 	private final Set<MoveTrait> traits;
 	private final FieldEffect fieldEffect;
+	@Getter
 	private final List<StatChange> statChanges;
 	private final Combo combo;
-
-	public Move(
-		String id,
-		String name,
-		RuneType type,
-		MoveCategory category,
-		int power,
-		int accuracy,
-		int maxPp,
-		int priority,
-		boolean highCrit,
-		boolean contact,
-		StatusCondition inflictsStatus,
-		int statusChance,
-		String description)
-	{
-		this(id, name, type, category, power, accuracy, maxPp, priority, highCrit, contact, inflictsStatus, statusChance,
-			description, Collections.emptySet(), null, Collections.emptyList(), null);
-	}
 
 	public Move(
 		String id,
@@ -85,77 +78,12 @@ public class Move
 		this.combo = combo;
 	}
 
-	public String getId()
-	{
-		return id;
-	}
-
-	public String getName()
-	{
-		return name;
-	}
-
-	public RuneType getType()
-	{
-		return type;
-	}
-
 	/**
 	 * The damage multiplier of this move against a species.
 	 */
 	public double getEffectiveness(MonsterSpecies target)
 	{
 		return has(MoveTrait.LAST_EFFORT) ? 1.0 : RuneType.getEffectiveness(type, target.getPrimaryType(), target.getSecondaryType());
-	}
-
-	public MoveCategory getCategory()
-	{
-		return category;
-	}
-
-	public int getPower()
-	{
-		return power;
-	}
-
-	public int getAccuracy()
-	{
-		return accuracy;
-	}
-
-	public int getMaxPp()
-	{
-		return maxPp;
-	}
-
-	public int getPriority()
-	{
-		return priority;
-	}
-
-	public boolean isHighCrit()
-	{
-		return highCrit;
-	}
-
-	public boolean isContact()
-	{
-		return contact;
-	}
-
-	public StatusCondition getInflictsStatus()
-	{
-		return inflictsStatus;
-	}
-
-	public int getStatusChance()
-	{
-		return statusChance;
-	}
-
-	public String getDescription()
-	{
-		return description;
 	}
 
 	public boolean has(MoveTrait trait)
@@ -169,11 +97,6 @@ public class Move
 	public FieldEffect getFieldEffect()
 	{
 		return fieldEffect;
-	}
-
-	public List<StatChange> getStatChanges()
-	{
-		return statChanges;
 	}
 
 	/**

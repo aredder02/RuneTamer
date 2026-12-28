@@ -1,4 +1,4 @@
-package com.runetamer.ui;
+package com.runetamer;
 
 import com.runetamer.battle.BattleEngine;
 import com.runetamer.battle.EncounterLevels;
@@ -28,9 +28,9 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 
 /**
- * The chat commands for testing, which are only available in debug mode. They change the save directly.
+ * The chat commands for testing. They change the save directly.
  */
-public class DebugCommands
+final class DebugCommands
 {
 	private static final int MAX_AMOUNT = 1_000_000;
 	private static final int PARTY_SIZE = 6;
@@ -85,7 +85,7 @@ public class DebugCommands
 	/**
 	 * The evolution listener is given null if a monster gained XP without evolving.
 	 */
-	public DebugCommands(GameStateManager gameState, Consumer<BattleEngine> battleOpener, Consumer<EvolutionEvent> evolutionListener)
+	DebugCommands(GameStateManager gameState, Consumer<BattleEngine> battleOpener, Consumer<EvolutionEvent> evolutionListener)
 	{
 		this.evolutionListener = evolutionListener;
 		this.gameState = gameState;
@@ -95,7 +95,7 @@ public class DebugCommands
 	/**
 	 * Runs a command and returns what to tell the player. Must be called on the Swing thread.
 	 */
-	public List<String> run(String[] words)
+	List<String> run(String[] words)
 	{
 		if (words.length == 0 || "help".equalsIgnoreCase(words[0]))
 		{
@@ -192,7 +192,7 @@ public class DebugCommands
 		return name.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]", "");
 	}
 
-	public static MonsterSpecies findSpecies(String name)
+	static MonsterSpecies findSpecies(String name)
 	{
 		return find(SpeciesRegistry.all(), MonsterSpecies::getName, name);
 	}

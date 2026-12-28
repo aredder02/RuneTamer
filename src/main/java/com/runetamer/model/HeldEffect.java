@@ -1,8 +1,11 @@
 package com.runetamer.model;
 
+import lombok.RequiredArgsConstructor;
+
 /**
  * What a held item does in battle. In the descriptions %d is the strength of the effect, and {type} and {family} are what the item is for.
  */
+@RequiredArgsConstructor
 public enum HeldEffect
 {
 	PHYSICAL_POWER("Physical moves deal %d%% more damage."),
@@ -73,11 +76,6 @@ public enum HeldEffect
 	STRAIN("But every hit costs it %d%% of its HP.");
 
 	private final String description;
-
-	HeldEffect(String description)
-	{
-		this.description = description;
-	}
 
 	public String describe(int strength, RuneType type, String family)
 	{

@@ -3,15 +3,9 @@ package com.runetamer.ui;
 import com.runetamer.battle.BattleLogEntry;
 import java.awt.Color;
 import java.awt.Font;
-import java.util.EnumMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import javax.swing.JTextPane;
-import javax.swing.text.AttributeSet;
-import javax.swing.text.BadLocationException;
-import javax.swing.text.Document;
-import javax.swing.text.SimpleAttributeSet;
-import javax.swing.text.StyleConstants;
+import javax.swing.text.*;
 
 /**
  * The battle history, with a colour for every kind of line.

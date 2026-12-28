@@ -2,9 +2,7 @@ package com.runetamer.data;
 
 import com.runetamer.model.BallTier;
 import com.runetamer.model.ItemDefinition;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
+import java.util.*;
 import lombok.Value;
 
 /**

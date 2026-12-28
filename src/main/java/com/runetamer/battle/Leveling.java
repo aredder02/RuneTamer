@@ -1,17 +1,7 @@
 package com.runetamer.battle;
 
-import com.runetamer.data.EvolutionRegistry;
-import com.runetamer.data.GymRegistry;
-import com.runetamer.data.MoveRegistry;
-import com.runetamer.data.SpeciesRegistry;
-import com.runetamer.model.ChallengeRule;
-import com.runetamer.model.Evolution;
-import com.runetamer.model.EvolutionEvent;
-import com.runetamer.model.MonsterInstance;
-import com.runetamer.model.MonsterSpecies;
-import com.runetamer.model.Move;
-import com.runetamer.model.MoveSlot;
-import com.runetamer.model.PlayerSave;
+import com.runetamer.data.*;
+import com.runetamer.model.*;
 import java.util.function.Consumer;
 
 /**

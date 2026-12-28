@@ -2,17 +2,8 @@ package com.runetamer.battle;
 
 import com.runetamer.data.MoveRegistry;
 import com.runetamer.data.SpeciesRegistry;
-import com.runetamer.model.MonsterInstance;
-import com.runetamer.model.MonsterSpecies;
-import com.runetamer.model.Move;
-import com.runetamer.model.MoveSlot;
-import com.runetamer.model.Nature;
-import com.runetamer.model.PassiveAbility;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Random;
+import com.runetamer.model.*;
+import java.util.*;
 
 public final class MonsterFactory
 {

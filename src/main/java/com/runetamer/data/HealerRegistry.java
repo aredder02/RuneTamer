@@ -1,12 +1,7 @@
 package com.runetamer.data;
 
 import com.runetamer.model.ServiceNpc;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Locale;
-import java.util.Set;
+import java.util.*;
 
 /**
  * NPCs that heal the player's party. Altars heal as well.

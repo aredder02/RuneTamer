@@ -2,29 +2,14 @@ package com.runetamer.ui;
 
 import com.runetamer.model.PlayerSave;
 import com.runetamer.service.SpriteService;
-import java.awt.BorderLayout;
-import java.awt.Component;
-import java.awt.Dimension;
-import java.awt.FlowLayout;
-import java.awt.Font;
-import java.awt.Graphics;
-import java.awt.Graphics2D;
-import java.awt.Image;
-import java.awt.Toolkit;
-import java.awt.datatransfer.DataFlavor;
-import java.awt.datatransfer.Transferable;
-import java.awt.datatransfer.UnsupportedFlavorException;
+import java.awt.*;
+import java.awt.datatransfer.*;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.util.List;
 import javax.imageio.ImageIO;
-import javax.swing.BorderFactory;
-import javax.swing.JButton;
-import javax.swing.JComponent;
-import javax.swing.JDialog;
-import javax.swing.JLabel;
-import javax.swing.JPanel;
+import javax.swing.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.runelite.client.util.Filepath;
@@ -63,7 +48,7 @@ class RunCardDialog extends JDialog
 		}
 	}
 
-	private final JLabel status = ShopWindow.lbl("", ShopWindow.TEXT_MUTED, 13f, Font.PLAIN);
+	private final JLabel status = Ui.label("", Ui.TEXT_MUTED, 13f, Font.PLAIN);
 
 	RunCardDialog(Component parent, PlayerSave save, String name, SpriteService spriteService)
 	{
@@ -82,27 +67,14 @@ class RunCardDialog extends JDialog
 		painter[0] = new RunCardPainter(save, name, status.getFont(), spriteService, card::repaint);
 		card.setPreferredSize(new Dimension(RunCardPainter.WIDTH, RunCardPainter.HEIGHT));
 
-		JButton copy = new JButton("Copy image");
-		copy.setFocusable(false);
-		copy.addActionListener(e -> copy(painter[0].createImage()));
-		JButton export = new JButton("Save as PNG...");
-		export.setFocusable(false);
-		export.addActionListener(e -> save(painter[0].createImage(), name));
-
-		JPanel buttons = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
-		buttons.setBackground(ShopWindow.BG_DARK);
-		buttons.add(copy);
-		buttons.add(export);
+		JPanel buttons = Ui.panel(new FlowLayout(FlowLayout.LEFT, 8, 0), Ui.BG_DARK);
+		buttons.add(Ui.button("Copy image", () -> copy(painter[0].createImage())));
+		buttons.add(Ui.button("Save as PNG...", () -> save(painter[0].createImage(), name)));
 		buttons.add(status);
-		JPanel root = new JPanel(new BorderLayout(0, 8));
-		root.setBackground(ShopWindow.BG_DARK);
-		root.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
-		root.add(card, BorderLayout.CENTER);
-		root.add(buttons, BorderLayout.SOUTH);
-		setContentPane(root);
-		pack();
+		JPanel root = Ui.stack(8, null, card, buttons);
+		root.setBorder(Ui.padding(8));
+		Ui.open(this, parent, root);
 		setResizable(false);
-		setLocationRelativeTo(WindowOwner.near(parent));
 	}
 
 	private void copy(BufferedImage image)

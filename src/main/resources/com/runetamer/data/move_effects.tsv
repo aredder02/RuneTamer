@@ -1,0 +1,64 @@
+# animation (a MoveEffect)	moves	bosses whose own move has it
+PUNCH	lava_fist,mental_jab,ember_jab,rude_awakening,flurry_of_blows,stone_slam,brain_smash,mind_over_matter,opportunist,gale_kick	moss_guardian
+BITE	aqua_fang,lamprey_bite,venom_fang,savage_bite,go_for_the_throat,liquefy,fang_barrage,feeding_frenzy,pack_assault	muttadile,blood_moon
+THRUST	quick_attack,piercing_thrust,thorn_jab,poison_sting,tail_sting,spine_shot,peck,fester	guthan_the_infested,sol_heredit,vespula,scorpia
+VOLLEY	ice_shard,icicle_volley,needle_spray,rain_of_arrows,crystal_arrow,razor_feathers,thorn_barrage,feather_blade	karil_the_tainted,dagannoth_supreme,kalphite_queen
+HAMMER	crush_slam,granite_maul,heavy_swing,titans_swing,obsidian_maul,club_smash,frost_club,titanic_blow,pommel_strike,petrified_crush,pulverise,rock_smash,shatter,sunder_armour,bone_crush	tekton,torag_the_corrupted,obor,dagannoth_rex,archive_guardian
+GREATSWORD	executioners_swing,godswords_judgement,final_stand,mindblade,crusaders_strike,khopesh_sweep,soul_reaver,fractured_blade,raiders_bane,eclipse_strike,ancient_retribution	calvar_ion,eclipse_moon,nylocas_vasilias
+AXE	blazing_axe,cleave,drunken_swing,barbarian_assault,desperate_strength,timber_crash,obsidian_rings	dharok_the_wretched,vardorvis
+LASH	whip_lash,infernal_whip,tentacle_lash,tail_whip,tail_splash,sweep_aside,defilers_flail	the_hueycoatl,verac_the_defiled
+STOMP	earthshaker,giants_stomp,tectonic_slam,shamans_leap,chaos_slam,mind_crush,rexs_rage	tztok_jad,general_graardor,bork,k_ril_tsutsaroth,dreadnoth_the_jellied
+CHARGE	reckless_charge,berserk_blow,burning_rush,bramble_charge,gore,run_down,abyssal_onslaught	brutus,demonic_brutus,the_smorks,callisto
+DIVE	talon_dive,meteor_dive,skyfall,dive_bomb	shellbane_gryphon
+BATS	swarm_of_bats	
+SWARM		maggot_king,doom_of_mokhaiotl,bryophyta,verzik_vitur
+TENTACLES	undertow,abyssal_dive,riptide,zombie_grasp	kraken
+SHIELD_BASH	shield_bash,shield_rush,riposte	vanguard,vet_ion
+BURROW	burrow	giant_mole
+ROCK_THROW	stone_throw,rock_toss,boulder_hurl,gravel_storm,bone_throw	ba_ba,the_leviathan,penance_queen,ice_demon
+ROCKFALL	rock_slide,cinder_flurry	scurrius,zalcano,pestilent_bloat
+MISSILES	arcane_missiles,mayhem_missiles,chaos_spark,chaos_blast,mind_spike	chaos_elemental,salarin_the_twisted,moia,corporeal_beast
+BEAM	spirit_beam,xerics_light,prismatic_beam,thought_lance,essence_flare	ocellus,tumekens_warden,elidinis_warden,mad_angel
+ICE	ice_rush,ice_burst,ice_blitz,ice_barrage,deep_chill,moonfall	amoxliatl,blue_moon,eldric_the_ice_king
+CLOUD	smoke_rush,smoke_barrage,toxic_blow,barrow_blight,spore_cloud,blood_boil	zulrah,thermonuclear_smoke_devil,abyssal_sire,hespori
+FIRE_BREATH	dragonfire,hellfire,scorched_armour	king_black_dragon,galvek,vorkath
+ICE_BREATH	icy_breath,frost_wave	
+TOXIC_BREATH	noxious_breath	
+ERUPTION	volcanic_eruption,detonate	tzkal_zuk
+METEOR	jad_inferno,meteor_fist	kephri,sotetseg,dawn
+RIFT	wild_rift,rift_collapse,entropy,cataclysm,devourers_wrath,unravel,life_siphon	xarth,vasa_nistirio,skotizo
+GHOSTS	haunt,harvest_souls,soul_drain,soul_sacrifice,wail_of_the_dead,whispers_of_zaros	cerberus,revenant_maledictus,ahrim_the_blighted,the_maiden_of_sugadinti
+SKY_BOLT	thunderclap,static_charge,saradomin_strike,gathering_storm,divine_storm	commander_zilyana
+WAVE	tidal_surge,waterbirth_surge,sanguine_burst	zebak
+GAZE	stone_stare,nightmare_feast,feedback	duke_sucellus,xarpus,akkha
+ROOTS	entangle,leech_seed,natures_wrath,quicksand	artio
+WEB		spindel,venenatis,sarachnis
+CRYSTALS	crystal_splinters,fossil_shard	great_olm,crystalline_hunllef,phantom_muspah,dagannoth_prime
+ACID	acid_spit,magma_spit,ink_spray,mud_blast,virulence	araxxor,alchemical_hydra
+SCREAM	piercing_shriek	the_whisperer,chaos_fanatic
+PAGES	forbidden_page	crazy_archaeologist,deranged_archaeologist,ezekiel
+SPECTRAL_CLAWS	claws_of_guthix,claws_of_the_dream	the_nightmare,phosani_s_nightmare
+FIRE_PILLAR	flames_of_zamorak	branda_the_fire_queen,yama
+BELL	death_knell	
+HEAL	second_wind,regrowth,transfusion,moonlight,reassemble,troll_blood,roost,song_of_seren,healing_pool	
+CLEANSE	soothing_rain,shed_skin	
+ARMOUR	stone_skin,barkskin,ice_armour,shell_up,bulwark,crystal_lattice,sword_oath	
+PRAYER	overhead_prayer	
+ROAR	war_cry,dragon_roar,feral_roar,howl,rallying_cry,mocking_jeer,psychic_scream	
+SLEEP	confuse_hex,husk_dream,mesmerise	
+CURSE	blood_curse,enfeeble,vulnerability,mark_of_darkness,unnerve,grave_chill,overwhelm,mind_fog	
+FOCUS	deadeye,foresight,clarity,calm_mind,eagle_stance	
+EMPOWER	frenzy,blood_rage,kindle,molten_core,overload,battle_trance,abyssal_might,blood_spectacle	
+SHARPEN	sharpen	
+RITUAL	bone_ritual,sanguine_ritual,dark_bargain,demonic_pact,path_of_het,war_council,charge	
+GALE	tailwind,swift_wind,clear_skies,feather_dance	
+IGNITE	ignite	
+SNARE	silk_snare,crystal_cage	
+FIRE_FIELD	burning_ground	
+SPIKE_FIELD	caltrops	
+DOME	arcane_ward,sanctuary	
+BANNER	battle_banner	
+MIST	heat_haze,shadow_veil,toxic_spores	
+VINE_FIELD	grasping_vines,parasitic_seeds	
+ICE_FIELD	thin_ice	
+GRAVES	cursed_ground	

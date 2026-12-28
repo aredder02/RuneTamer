@@ -1,5 +1,6 @@
 package com.runetamer.model;
 
+import lombok.Getter;
 import net.runelite.api.gameval.SoundEffectID;
 
 /**
@@ -85,8 +86,11 @@ public enum MoveEffect
 		AURA
 	}
 
+	@Getter
 	private final Group group;
+	@Getter
 	private final int startSound;
+	@Getter
 	private final int hitSound;
 
 	MoveEffect(Group group, int startSound)
@@ -99,20 +103,5 @@ public enum MoveEffect
 		this.group = group;
 		this.startSound = startSound;
 		this.hitSound = hitSound;
-	}
-
-	public Group getGroup()
-	{
-		return group;
-	}
-
-	public int getStartSound()
-	{
-		return startSound;
-	}
-
-	public int getHitSound()
-	{
-		return hitSound;
 	}
 }

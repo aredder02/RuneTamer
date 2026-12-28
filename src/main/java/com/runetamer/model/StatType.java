@@ -1,5 +1,9 @@
 package com.runetamer.model;
 
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+
+@RequiredArgsConstructor
 public enum StatType
 {
 	HP("HP", "HP"),
@@ -9,22 +13,8 @@ public enum StatType
 	MAG_DEF("Magic Def", "M.Def"),
 	SPEED("Speed", "Spd");
 
+	@Getter
 	private final String displayName;
+	@Getter
 	private final String shortName;
-
-	StatType(String displayName, String shortName)
-	{
-		this.displayName = displayName;
-		this.shortName = shortName;
-	}
-
-	public String getDisplayName()
-	{
-		return displayName;
-	}
-
-	public String getShortName()
-	{
-		return shortName;
-	}
 }

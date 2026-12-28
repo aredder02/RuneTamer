@@ -2,12 +2,7 @@ package com.runetamer.ui;
 
 import com.runetamer.data.ItemIcons;
 import com.runetamer.model.Loot;
-import java.awt.AlphaComposite;
-import java.awt.Color;
-import java.awt.Font;
-import java.awt.FontMetrics;
-import java.awt.Graphics2D;
-import java.awt.Point;
+import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.List;

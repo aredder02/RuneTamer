@@ -1,44 +1,11 @@
 package com.runetamer.battle;
 
 import com.runetamer.battle.BattleLogEntry.Kind;
-import com.runetamer.data.HeldItemRegistry;
-import com.runetamer.data.ItemLocks;
-import com.runetamer.data.ItemRegistry;
-import com.runetamer.data.MoveRegistry;
-import com.runetamer.data.SpeciesRegistry;
-import com.runetamer.model.BallTier;
-import com.runetamer.model.ChallengeRule;
-import com.runetamer.model.Combo;
-import com.runetamer.model.ComboCondition;
-import com.runetamer.model.EvolutionEvent;
-import com.runetamer.model.FallenMonster;
-import com.runetamer.model.FieldEffect;
-import com.runetamer.model.HeldEffect;
-import com.runetamer.model.ItemDefinition;
-import com.runetamer.model.Loot;
-import com.runetamer.model.MonsterInstance;
-import com.runetamer.model.MonsterSpecies;
-import com.runetamer.model.Move;
-import com.runetamer.model.MoveCategory;
-import com.runetamer.model.MoveSlot;
-import com.runetamer.model.MoveTrait;
-import com.runetamer.model.PassiveAbility;
-import com.runetamer.model.PlayerSave;
-import com.runetamer.model.StatChange;
-import com.runetamer.model.StatType;
-import com.runetamer.model.StatusCondition;
-import com.runetamer.model.TrainerData;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.EnumMap;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Random;
-import java.util.Set;
+import com.runetamer.data.*;
+import com.runetamer.model.*;
+import java.util.*;
 import java.util.stream.Collectors;
+import lombok.Getter;
 
 public class BattleEngine
 {
@@ -90,20 +57,27 @@ public class BattleEngine
 	private static final StatType[] BATTLE_STATS = {StatType.ATK, StatType.DEF, StatType.MAG_ATK, StatType.MAG_DEF, StatType.SPEED};
 
 	private final Random rng = new Random();
+	@Getter
 	private final PlayerSave save;
+	@Getter
 	private final boolean trainerBattle;
+	@Getter
 	private final TrainerData trainer;
 	private final List<MonsterInstance> enemyTeam;
 	private int enemyIndex;
 	private int leaderHealsLeft;
+	@Getter
 	private MonsterInstance playerMon;
+	@Getter
 	private Outcome outcome = Outcome.ONGOING;
 	/** The coins for the monsters of a tamer that were beaten so far. They are paid after the battle. */
 	private int purse;
 	private final List<BattleLogEntry> log = new ArrayList<>();
 	private final List<Loot> loot = new ArrayList<>();
 	private BallThrow lastThrow;
+	@Getter
 	private boolean playerHitFlash;
+	@Getter
 	private boolean enemyHitFlash;
 	private BattleAction lastAction;
 	private final List<EvolutionEvent> evolutions = new ArrayList<>();
@@ -1905,11 +1879,6 @@ public class BattleEngine
 		}
 	}
 
-	public MonsterInstance getPlayerMon()
-	{
-		return playerMon;
-	}
-
 	public MonsterSpecies getPlayerSpecies()
 	{
 		return playerMon == null ? null : SpeciesRegistry.get(playerMon.getSpeciesId());
@@ -1928,21 +1897,6 @@ public class BattleEngine
 	{
 		MonsterInstance enemy = getEnemyMon();
 		return enemy == null ? null : SpeciesRegistry.get(enemy.getSpeciesId());
-	}
-
-	public boolean isTrainerBattle()
-	{
-		return trainerBattle;
-	}
-
-	public TrainerData getTrainer()
-	{
-		return trainer;
-	}
-
-	public Outcome getOutcome()
-	{
-		return outcome;
 	}
 
 	public List<String> getLog()
@@ -2011,16 +1965,6 @@ public class BattleEngine
 		return taken;
 	}
 
-	public boolean isPlayerHitFlash()
-	{
-		return playerHitFlash;
-	}
-
-	public boolean isEnemyHitFlash()
-	{
-		return enemyHitFlash;
-	}
-
 	/**
 	 * Whether this is an encounter with a radiant monster, and not one that belongs to a tamer.
 	 */
@@ -2043,10 +1987,5 @@ public class BattleEngine
 	public List<MonsterSpecies> getEnemyTeamSpecies()
 	{
 		return enemyTeam.stream().map(mon -> SpeciesRegistry.get(mon.getSpeciesId())).collect(Collectors.toList());
-	}
-
-	public PlayerSave getSave()
-	{
-		return save;
 	}
 }

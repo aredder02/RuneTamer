@@ -1,16 +1,7 @@
 package com.runetamer.data;
 
-import com.runetamer.model.ChallengeRule;
-import com.runetamer.model.Evolution;
-import com.runetamer.model.MonsterSpecies;
-import com.runetamer.model.PlayerSave;
-import com.runetamer.model.TrainerData;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import com.runetamer.model.*;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**

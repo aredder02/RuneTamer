@@ -2,48 +2,18 @@ package com.runetamer.service;
 
 import com.google.gson.Gson;
 import com.runetamer.RuneTamerConfig;
-import com.runetamer.battle.BattleEngine;
-import com.runetamer.battle.EncounterLevels;
-import com.runetamer.battle.EncounterRandomizer;
-import com.runetamer.battle.ItemUse;
-import com.runetamer.battle.Leveling;
-import com.runetamer.battle.MonsterFactory;
-import com.runetamer.battle.TrainerTeamBuilder;
-import com.runetamer.data.ArenaTrials;
-import com.runetamer.data.EvolutionRegistry;
-import com.runetamer.data.GymRegistry;
-import com.runetamer.data.ItemLocks;
-import com.runetamer.data.ItemRegistry;
-import com.runetamer.data.MoveRegistry;
-import com.runetamer.data.SlayerRewards;
-import com.runetamer.data.SpeciesRegistry;
-import com.runetamer.model.BallTier;
-import com.runetamer.model.ChallengeRule;
-import com.runetamer.model.Evolution;
-import com.runetamer.model.EvolutionEvent;
-import com.runetamer.model.ItemDefinition;
-import com.runetamer.model.MonsterInstance;
-import com.runetamer.model.MonsterSpecies;
-import com.runetamer.model.Move;
-import com.runetamer.model.MoveSlot;
-import com.runetamer.model.PlayerSave;
-import com.runetamer.model.SaveSlot;
-import com.runetamer.model.StatusCondition;
-import com.runetamer.model.TrainerData;
+import com.runetamer.battle.*;
+import com.runetamer.data.*;
+import com.runetamer.model.*;
 import java.time.LocalTime;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Random;
-import java.util.Set;
+import java.util.*;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 import java.util.regex.Pattern;
 import javax.inject.Inject;
 import javax.inject.Singleton;
+import lombok.Getter;
+import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import net.runelite.api.Item;
 import net.runelite.api.ItemContainer;
@@ -67,14 +37,21 @@ public class GameStateManager
 	private final List<Runnable> leaveListeners = new ArrayList<>();
 	private final List<SaveSlot> slots = new ArrayList<>(Collections.singletonList(new SaveSlot(SaveSlot.MAIN_ID, "Main save")));
 
+	@Getter
 	private volatile SaveSlot activeSlot = slots.get(0);
+	@Getter
 	private volatile PlayerSave save = new PlayerSave();
 	private Map<Integer, Integer> previousInventoryCounts = new HashMap<>();
 	private boolean inventoryInitialized;
+	@Getter
 	private volatile boolean atBank;
 	/** Where the player is in OSRS, or null. */
+	@Getter
+	@Setter
 	private volatile WorldPoint location;
 	/** Whether a battle is on screen and not decided yet. */
+	@Getter
+	@Setter
 	private volatile boolean inBattle;
 
 	@Inject
@@ -163,11 +140,6 @@ public class GameStateManager
 	public List<SaveSlot> getSlots()
 	{
 		return Collections.unmodifiableList(slots);
-	}
-
-	public SaveSlot getActiveSlot()
-	{
-		return activeSlot;
 	}
 
 	/**
@@ -288,11 +260,6 @@ public class GameStateManager
 		save.getRules().clear();
 		save();
 		notifyListeners();
-	}
-
-	public PlayerSave getSave()
-	{
-		return save;
 	}
 
 	public void addListener(Runnable listener)
@@ -1153,31 +1120,6 @@ public class GameStateManager
 		mon.setEvolutionStopped(stopped);
 		save();
 		notifyListeners();
-	}
-
-	public boolean isInBattle()
-	{
-		return inBattle;
-	}
-
-	public void setInBattle(boolean inBattle)
-	{
-		this.inBattle = inBattle;
-	}
-
-	public WorldPoint getLocation()
-	{
-		return location;
-	}
-
-	public void setLocation(WorldPoint location)
-	{
-		this.location = location;
-	}
-
-	public boolean isAtBank()
-	{
-		return atBank;
 	}
 
 	public void setAtBank(boolean atBank)

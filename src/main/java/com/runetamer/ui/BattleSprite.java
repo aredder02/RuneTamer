@@ -2,19 +2,12 @@ package com.runetamer.ui;
 
 import com.runetamer.model.BallTier;
 import com.runetamer.model.MonsterInstance;
-import java.awt.AlphaComposite;
-import java.awt.Color;
-import java.awt.Graphics;
-import java.awt.Graphics2D;
-import java.awt.Rectangle;
-import java.awt.RenderingHints;
+import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.util.Objects;
 import javax.swing.Icon;
 import javax.swing.JLabel;
-import lombok.AccessLevel;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.*;
 
 /**
  * The sprite of a monster in battle. It can shrink into a ball, and fades once the monster is knocked out.
@@ -97,7 +90,7 @@ class BattleSprite extends JLabel
 		double centerY = getHeight() / 2.0;
 		if (ball != null)
 		{
-			g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+			Ui.smooth(g);
 			BallPainter.paintBall(g, ball, centerX, centerY + BallPainter.GROUND, BallPainter.RADIUS, 0, 0);
 		}
 		else if (shrink < 1.0)

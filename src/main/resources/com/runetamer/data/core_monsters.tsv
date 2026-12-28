@@ -1,0 +1,46 @@
+# id	name	type	second type	combat level	HP	attack	defence	magic attack	magic defence	speed	catch rate	flags (T=starter, L=legendary, B=boss, R=raid boss, S=Slayer monster)	abilities	OSRS NPC names	least coins	most coins	description
+imp	Imp	AIR	CHAOS	2	45	55	45	65	50	75	190	T	SMITE,VENGEANCE	imp	30	65	A mischievous starter creature woven from Air and Chaos runes.
+giant_frog	Giant Frog	WATER		13	55	50	50	60	55	55	190	T	DRAGONHIDE,PROTECT_MAGIC	giant frog	30	65	A sturdy Lumbridge swamp starter with reliable Water magic.
+giant_spider	Giant Spider	NATURE		2	50	60	50	45	50	65	190	T	VENOMOUS,PROTECT_MELEE	giant spider|spider	30	65	A quick Nature-type starter capable of poisoning foes early.
+goblin	Goblin	NORMAL		2	45	50	42	40	40	55	220		PROTECT_MELEE,VENGEANCE	goblin	20	50	A common Lumbridge nuisance that loves shiny coins.
+cow	Cow	NORMAL		2	65	48	55	40	48	40	220		DRAGONHIDE,PROTECT_MELEE	cow|cow calf	15	40	Sturdy farmyard tank with high HP for an early catch.
+guard	Guard	NORMAL		21	68	72	68	45	55	58	150		PROTECT_MELEE,SMITE	guard|varrock guard|falador guard|al kharid warrior	45	95	Disciplined city sentinel with balanced physical stats.
+barbarian	Barbarian	NORMAL		10	75	85	65	45	50	70	130		VENGEANCE,PROTECT_MELEE	barbarian|gunthor the brave	60	120	Fierce warrior of Barbarian Village hitting hard up close.
+hill_giant	Hill Giant	NORMAL	EARTH	28	90	92	78	45	55	45	110		PROTECT_MELEE,DRAGONHIDE	hill giant	75	150	Towering club-wielder whose looks depend on where it lives.
+terrorbird	Terrorbird	AIR		28	62	68	52	48	50	92	160		PROTECT_MAGIC,SMITE	terrorbird	40	85	Blazing-fast flightless bird prized by Gnome couriers.
+bat	Bat	AIR	DEATH	6	50	58	45	58	52	85	180		VENOMOUS,PROTECT_MAGIC	bat|giant bat	35	75	Nocturnal cave dweller that darts between attacks.
+aviancie	Aviansie	AIR		92	78	84	72	78	72	95	95		PROTECT_MAGIC,SMITE	aviansie	110	210	Ancient Armadylean warrior ruling the high skies.
+lobster	Lobster	WATER		32	60	58	78	45	62	48	175		DRAGONHIDE,PROTECT_MELEE	lobster	40	80	Armored crustacean from Karamja with solid Defence.
+mogre	Mogre	WATER	EARTH	60	80	75	72	68	70	55	120	S	DRAGONHIDE,PROTECT_MAGIC	mogre	70	140	Amphibious brute packing surprising Water and Earth force.
+ice_warrior	Ice Warrior	WATER	NORMAL	57	88	88	85	75	80	72	90		DRAGONHIDE,PROTECT_MELEE	ice warrior	100	190	Frozen knight of the Ice Dungeon wielding chilling strikes.
+rock_crab	Rock Crab	EARTH		13	75	55	88	45	60	40	175		PROTECT_MELEE,DRAGONHIDE	rock crab|sand crab|ammonite crab	45	90	Classic training partner with ironclad Defence.
+moss_giant	Moss Giant	EARTH	NATURE	42	98	88	80	62	70	48	95		DRAGONHIDE,VENOMOUS	moss giant	90	180	Ancient forest giant harnessing both Earth and Nature runes.
+gargoyle	Gargoyle	EARTH	AIR	111	85	94	96	65	75	72	80	S	PROTECT_MELEE,VENGEANCE	gargoyle	120	240	Winged Slayer Tower stone sentinel with immense Defence.
+tzhaar_ket	TzHaar-Ket	EARTH	FIRE	149	102	104	98	72	70	58	65		DRAGONHIDE,VENGEANCE	tzhaar-ket	150	300	Obsidian guardian forged in the heart of TzHaar City.
+pyrefiend	Pyrefiend	FIRE		43	68	74	58	86	68	82	120	S	DRAGONHIDE,SMITE	pyrefiend	75	145	Volatile flame elemental radiating intense Magic heat.
+fire_giant	Fire Giant	FIRE	NORMAL	86	96	98	78	80	72	62	85		DRAGONHIDE,VENGEANCE	fire giant	110	220	Blazing colossus of the Brimhaven Dungeon.
+hellhound	Hellhound	FIRE	CHAOS	122	80	92	66	70	68	96	95		SMITE,VENGEANCE	hellhound	95	185	Relentless fiery hound known for ferocious speed.
+zygomite	Zygomite	NATURE		74	76	72	68	82	74	70	120	S	VENOMOUS,PROTECT_MAGIC	zygomite|mutated zygomite	70	140	Fungal creature spreading potent Nature spores.
+hespori	Hespori	NATURE	EARTH	284	105	86	90	94	88	56	65	B	VENOMOUS,DRAGONHIDE	hespori	160	320	Demiboss plant of the Farming Guild armed with deadly venom.
+dark_wizard	Dark Wizard	MIND		20	58	45	50	82	70	68	150		PROTECT_MAGIC,SMITE	dark wizard	50	100	Robe-clad mage haunting the southern entrance of Varrock.
+chaos_druid	Chaos Druid	MIND	NATURE	13	70	58	62	86	80	74	120		SMITE,PROTECT_MAGIC	chaos druid	80	150	Zamorakian herbalist channeling Mind and Nature energy.
+banshee	Banshee	MIND	DEATH	23	78	62	68	96	92	88	85	S	PROTECT_MAGIC,SMITE	banshee|twisted banshee	105	210	Shriek-wielding spirit whose wail pierces the mind.
+lesser_demon	Lesser Demon	CHAOS	FIRE	82	78	82	66	76	66	72	110		SMITE,VENGEANCE	lesser demon	85	170	Fierce Karamja volcano demon channeling Chaos energy.
+greater_demon	Greater Demon	CHAOS	FIRE	92	96	102	78	92	74	80	70		SMITE,VENGEANCE	greater demon	140	280	Towering demon wreathed in wild Chaos flames.
+skeleton	Skeleton	DEATH		22	55	62	58	50	50	62	180		PROTECT_MELEE,VENGEANCE	skeleton	35	70	Reanimated bones immune to Normal-type blows.
+zombie	Zombie	DEATH		24	72	68	65	45	58	42	180		VENOMOUS,PROTECT_MELEE	zombie	35	75	Relentless undead shambler with solid staying power.
+ankou	Ankou	DEATH	MIND	75	88	86	76	94	84	88	80		SMITE,PROTECT_MAGIC	ankou	120	230	Skeletal specter of the Stronghold of Security.
+werewolf	Werewolf	BLOOD	NORMAL	88	78	88	66	52	62	86	120		VENOMOUS,VENGEANCE	werewolf	75	145	Savage Canifis lycanthrope thriving on Blood strikes.
+bloodveld	Bloodveld	BLOOD		76	96	82	70	86	76	78	95	S	DRAGONHIDE,VENGEANCE	bloodveld|mutated bloodveld	100	195	Ravenous Slayer Tower beast with massive HP.
+vyrewatch	Vyrewatch	BLOOD	DEATH	120	92	94	80	98	88	94	70		PROTECT_MAGIC,SMITE	vyrewatch|vyrewatch sentinel	150	290	Aristocratic vampire of Morytania mastering Blood magic.
+black_dragon	Black Dragon	AIR	FIRE	227	110	108	98	102	92	86	45	L	DRAGONHIDE,PROTECT_MAGIC	black dragon|king black dragon	250	500	Apex dragon wreathed in dark flames.
+chaos_elemental	Chaos Elemental	CHAOS	MIND	305	105	92	88	118	105	104	35	LB	SMITE,PROTECT_MAGIC	chaos elemental	300	600	Wilderness anomaly distorting stats and reality.
+kraken	Kraken	WATER	DEATH	291	118	88	98	116	112	65	35	LBS	OVERWHELMING_PRESENCE,DRAGONHIDE,PROTECT_MAGIC	kraken	320	640	Abyssal sea horror surfacing only to the boldest tamers.
+zulrah	Zulrah	NATURE	FIRE	725	115	95	95	125	108	110	25	LB	OVERWHELMING_PRESENCE,VENOMOUS,DRAGONHIDE	zulrah	400	800	Serpent of the poisoned swamp, worshipped by the people of Zul-Andra.
+vorkath	Vorkath	WATER	DEATH	732	126	115	108	120	105	82	25	LB	OVERWHELMING_PRESENCE,DRAGONHIDE,VENOMOUS	vorkath	450	850	Undead dragon of Ungael, raised to guard the island.
+tztok_jad	TzTok-Jad	FIRE	EARTH	702	130	124	112	124	100	80	20	LB	OVERWHELMING_PRESENCE,DRAGONHIDE,VENGEANCE	tztok-jad	500	1000	Lord of the Fight Caves. Commands unmatched Fire & Earth power.
+rune_dragon	Rune Dragon	AIR	NORMAL	380	112	110	114	102	94	78	45		DRAGONHIDE,PROTECT_MAGIC	rune dragon	260	520	Runite-scaled dragon of Lithkren crackling with electricity.
+great_olm	Great Olm	EARTH	FIRE	0	140	112	116	126	112	70	15	LBR	DRAGONHIDE,PROTECT_MAGIC	great olm	600	1200	Ancient guardian slumbering beneath the Chambers of Xeric.
+verzik_vitur	Verzik Vitur	BLOOD	DEATH	0	132	118	104	130	112	96	15	LBR	SMITE,VENGEANCE	verzik vitur	600	1200	Vampyre matriarch presiding over the Theatre of Blood.
+tumekens_warden	Tumeken's Warden	MIND	FIRE	0	136	120	118	124	110	74	15	LBR	PROTECT_MELEE,PROTECT_MAGIC	tumeken's warden	600	1200	Colossal sentinel corrupted within the Tombs of Amascut.
+ocellus	Ocellus	CHAOS	NATURE	0	138	122	112	132	114	92	12	LBR	PROTECT_MAGIC,VENGEANCE	ocellus	650	1300	Fallen Guardian of Guthix seeking godhood in the Fractured Archive.

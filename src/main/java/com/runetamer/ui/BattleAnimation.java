@@ -1,13 +1,11 @@
 package com.runetamer.ui;
 
-import java.awt.Graphics;
-import java.awt.Graphics2D;
-import java.awt.RenderingHints;
-import java.util.ArrayList;
-import java.util.Comparator;
+import java.awt.*;
+import java.util.*;
 import java.util.List;
 import javax.swing.JComponent;
 import javax.swing.Timer;
+import lombok.RequiredArgsConstructor;
 
 /**
  * A see-through layer over the battle window that plays the animations of a battle, several at once if needed.
@@ -29,16 +27,11 @@ class BattleAnimation extends JComponent
 	 */
 	static final class Clip
 	{
+		@RequiredArgsConstructor
 		private static final class Event
 		{
 			private final double time;
 			private final Runnable task;
-
-			private Event(double time, Runnable task)
-			{
-				this.time = time;
-				this.task = task;
-			}
 		}
 
 		private final Painter painter;
@@ -136,7 +129,7 @@ class BattleAnimation extends JComponent
 			if (clip.painter != null)
 			{
 				Graphics2D g2 = (Graphics2D) g.create();
-				g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+				Ui.smooth(g2);
 				g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
 				clip.painter.paint(g2, clip.getTime());
 				g2.dispose();

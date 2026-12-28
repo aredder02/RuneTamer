@@ -2,17 +2,8 @@ package com.runetamer.ui;
 
 import com.runetamer.battle.BallThrow;
 import com.runetamer.model.BallTier;
-import java.awt.AlphaComposite;
-import java.awt.BasicStroke;
-import java.awt.Color;
-import java.awt.Graphics2D;
-import java.awt.Point;
-import java.awt.RadialGradientPaint;
-import java.awt.geom.AffineTransform;
-import java.awt.geom.Arc2D;
-import java.awt.geom.Ellipse2D;
-import java.awt.geom.Line2D;
-import java.awt.geom.Path2D;
+import java.awt.*;
+import java.awt.geom.*;
 
 /**
  * Draws a ball that is thrown at a monster: it flies, pulls the monster in, shakes, and either holds it or bursts open.
